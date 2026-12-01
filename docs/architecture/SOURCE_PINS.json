@@ -141,7 +141,7 @@
     {
       "id": "physics-interface",
       "repository": "RGD-Physics/kernel",
-      "commit": "265d79839fc3f86b4290f65597be38d40e86d97",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
       "path": "src/rgd_physics/chronon/interfaces.py",
       "git_blob_sha1": "19ee48d8dc868541b002b8639068974fe62d10ce",
       "maturity": "historical-code"
@@ -149,7 +149,7 @@
     {
       "id": "physics-codec",
       "repository": "RGD-Physics/kernel",
-      "commit": "265d79839fc3f86b4290f65597be38d40e86d97",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
       "path": "src/rgd_physics/chronon/codec.py",
       "git_blob_sha1": "bd5f621515f9ac777c439a2944ab7ed68758865a",
       "maturity": "historical-code"
