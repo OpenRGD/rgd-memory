@@ -166,15 +166,27 @@ def lookup_query(view, qid):
     return next((q for q in view["queries"] if q["id"] == qid), None)
 
 
+def scope_descriptor(view):
+    """Trusted-by-fixture query context; no factor tables in projection queries.
+
+    This is not a credential, authorization service or authenticated receipt.
+    The local experiment compiler is the only producer.
+    """
+    return {"case": view["case"], "principal": view["principal"],
+            "view_digest": digest(view), "allowed": [q["id"] for q in view["queries"]]}
+
+
 def result(values, refs=(), work=0, fallback=False, reason=None):
     vals = tuple(sorted(set(values)))
     return {"status": LABEL[vals], "answer_set": list(vals), "support_refs": sorted(refs),
-            "query_work": work, "fallback_used": fallback, "reason": reason}
+            "query_work": work, "fallback_used": fallback, "fallback_work": 0,
+            "fallback_bytes": 0, "reason": reason}
 
 
 def denied():
     return {"status": "ACCESS_DENIED", "answer_set": [], "support_refs": [],
-            "query_work": 0, "fallback_used": False, "reason": "QUERY_NOT_ALLOWED"}
+            "query_work": 0, "fallback_used": False, "fallback_work": 0,
+            "fallback_bytes": 0, "reason": "QUERY_NOT_ALLOWED"}
 
 
 def oracle(view, qid):
@@ -262,11 +274,11 @@ def build_projection(view, relational):
     return projection, visits
 
 
-def query_projection(view, projection, qid):
-    """Evaluate factorized relation or Cartesian marginal relaxation."""
-    if lookup_query(view, qid) is None:
+def query_projection(scope, projection, qid):
+    """Evaluate only the projection and compiler-supplied scope descriptor."""
+    if qid not in scope["allowed"]:
         return denied()
-    require(projection["view_digest"] == digest(view), "projection scope mismatch")
+    require(projection["view_digest"] == scope["view_digest"], "projection scope mismatch")
     query = next(q for q in projection["queries"] if q["id"] == qid)
     if projection["inconsistent"]:
         return result((), projection["refs"])
@@ -280,8 +292,9 @@ def query_projection(view, projection, qid):
     return result(values, projection["refs"], visited)
 
 
-def query_fallback(view, projection, qid):
-    base = query_projection(view, projection, qid)
+def query_fallback(view, scope, projection, qid):
+    require(scope == scope_descriptor(view), "fallback scope mismatch")
+    base = query_projection(scope, projection, qid)
     if base["status"] != "UNKNOWN":
         return base
     if not view["fallback"]:
@@ -293,7 +306,9 @@ def query_fallback(view, projection, qid):
     # Reuse the independent exact source enumerator as the authorized fallback;
     # explicitly charge its work. No access to hidden or inactive factors.
     exact = oracle(view, qid)
-    exact["query_work"] += base["query_work"]
+    exact["fallback_work"] = exact["query_work"]
+    exact["query_work"] = base["query_work"]
+    exact["fallback_bytes"] = len(wire(view))
     exact["fallback_used"] = True
     exact["reason"] = "EXACT_AUTHORIZED_VIEW"
     return exact
@@ -304,10 +319,18 @@ class RevisionCache:
     def __init__(self):
         self._entries = {}
 
+    def lookup(self, scope):
+        key = (scope["case"], scope["principal"])
+        entry = self._entries.get(key)
+        require(entry is not None and entry["view_digest"] == scope["view_digest"],
+                "cache entry unavailable or stale")
+        return entry
+
     def get(self, view):
-        key = (view["case"], view["principal"])
+        scope = scope_descriptor(view)
+        key = (scope["case"], scope["principal"])
         old = self._entries.get(key)
-        if old is not None and old["view_digest"] == digest(view):
+        if old is not None and old["view_digest"] == scope["view_digest"]:
             return old, 0, "HIT"
         if old is None and len(self._entries) >= 64:
             raise ValueError("cache entry budget")
@@ -325,6 +348,7 @@ def run_study(data, expectations):
     for case in data["cases"]:
         for snapshot in case["snapshots"]:
             view = compile_view(case, snapshot)
+            scope = scope_descriptor(view)
             # Fixed seeded method-order shuffle per snapshot; chronological snapshot
             # order preserved for the cache. Build work counted once per method/view.
             order = list(METHODS)
@@ -343,17 +367,23 @@ def run_study(data, expectations):
                     if method == "B0":
                         answer = oracle(view, qid)
                     elif method == "B3":
-                        answer = query_fallback(view, projection, qid)
+                        answer = query_fallback(view, scope, projection, qid)
+                    elif method == "B4":
+                        if qid not in scope["allowed"]:
+                            answer = denied()
+                        else:
+                            answer = query_projection(scope, cache.lookup(scope), qid)
                     else:
-                        answer = query_projection(view, projection, qid)
+                        answer = query_projection(scope, projection, qid)
                     elapsed = perf_counter_ns() - t0
                     rows.append({"case": case["id"], "snapshot": snapshot["id"],
-                                 "method": method, "query": qid, "scope_digest": digest(view),
+                                 "method": method, "query": qid, "scope_digest": scope["view_digest"],
                                  "eligible_view_bytes": len(wire(view)),
                                  "projection_bytes": len(wire(projection)) if projection is not None else 0,
                                  "build_work": build if index == 0 else 0,
                                  "build_ns": build_ns if index == 0 else 0,
-                                 "query_ns": elapsed, "cache_status": cache_status, **answer})
+                                 "query_ns": elapsed, "cache_status": cache_status if index == 0 else
+                                 ("HIT" if method == "B4" and qid in scope["allowed"] else "N/A"), **answer})
     # Scoring only after all methods run; expected labels are not consulted
     # by the oracle, projection construction, fallback or query methods.
     by_key = {(r["case"], r["snapshot"], r["query"]): r
@@ -370,8 +400,57 @@ def run_study(data, expectations):
         row["denied_leak"] = reference["status"] == "ACCESS_DENIED" and (
             row["status"] != "ACCESS_DENIED" or bool(row["answer_set"] or row["support_refs"]))
         row["oracle_matches_expectation"] = reference["status"] == expectations["cases"][key[0]][key[1]][key[2]]
+        row["inconsistency_misclassification"] = (
+            (reference["status"] == "INCONSISTENT_INPUT") != (row["status"] == "INCONSISTENT_INPUT"))
+        row["unexpected_access_denial"] = (row["status"] == "ACCESS_DENIED"
+                                           and reference["status"] != "ACCESS_DENIED")
+        row["unnecessary_abstention"] = (row["status"] == "UNKNOWN" and
+                                          reference["status"] in {"PROVED_TRUE", "PROVED_FALSE"})
+        row["invalid_support_ref"] = not set(row["support_refs"]) <= set(reference["support_refs"])
+    errors = ("false_certain", "omitted_possible_answer", "denied_leak",
+              "inconsistency_misclassification", "unexpected_access_denial", "invalid_support_ref")
+    summaries = {}
+    for method in METHODS:
+        selected = [r for r in rows if r["method"] == method]
+        summaries[method] = {"queries": len(selected),
+                             "certain": sum(r["status"] in {"PROVED_TRUE", "PROVED_FALSE"} for r in selected),
+                             "exact_agreement": sum(r["exact_agreement"] for r in selected),
+                             "unnecessary_abstention": sum(r["unnecessary_abstention"] for r in selected),
+                             "fallback_count": sum(r["fallback_used"] for r in selected),
+                             "fallback_bytes": sum(r["fallback_bytes"] for r in selected),
+                             "rebuild_count": sum(r["cache_status"] == "REBUILD" for r in selected),
+                             **{k: sum(r[k] for r in selected) for k in errors}}
+    gates = {"oracle_matches_manual_labels": all(r["oracle_matches_expectation"] for r in rows),
+             **{"zero_" + k: not any(r[k] for r in rows) for k in errors}}
+    # Deliberately wrong, analytically scoped controls. Only permitted synthetic
+    # F03/F07 query units; no cached source content or protected evidence emitted.
+    negatives = []
+    for case in data["cases"]:
+        if case["id"] not in {"F03", "F07"}:
+            continue
+        for snapshot in case["snapshots"]:
+            view = compile_view(case, snapshot)
+            if case["id"] == "F03" and lookup_query(view, "recorded") is not None:
+                status = "PROVED_TRUE" if case["domains"]["claimed_time"][0] <= snapshot["cut"] else "PROVED_FALSE"
+                ref = by_key[(case["id"], snapshot["id"], "recorded")]
+                negatives.append({"method": "N1_NAIVE_EVENT_TIME", "case": case["id"],
+                                  "snapshot": snapshot["id"], "query": "recorded",
+                                  "status": status, "oracle_status": ref["status"],
+                                  "wrong_certainty": status != ref["status"]})
+            elif case["id"] == "F07" and snapshot["id"] != "initial":
+                for qid in ("past", "future"):
+                    if lookup_query(view, qid) is None:
+                        continue
+                    status = by_key[("F07", "initial", qid)]["status"]
+                    ref = by_key[("F07", snapshot["id"], qid)]
+                    negatives.append({"method": "N2_UNVERSIONED_CACHE", "case": case["id"],
+                                      "snapshot": snapshot["id"], "query": qid, "status": status,
+                                      "oracle_status": ref["status"],
+                                      "wrong_certainty": status in {"PROVED_TRUE", "PROVED_FALSE"}
+                                      and status != ref["status"]})
     return {"profile": "mem-chr-01b-finite-synthetic-study-v1", "synthetic_only": True,
-            "seed": SEED, "rows": rows}
+            "seed": SEED, "rows": rows, "negative_controls": negatives,
+            "method_summary": summaries, "gates": gates, "all_gates_pass": all(gates.values())}
 
 
 def read_json(path):
@@ -413,6 +492,10 @@ def main():
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, sort_keys=True, indent=2)
         stream.write("\n")
+    print(json.dumps({"synthetic_only": True, "all_gates_pass": report["all_gates_pass"],
+                      "row_count": len(report["rows"]), "output": str(args.output)}, sort_keys=True))
+    if not report["all_gates_pass"]:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":
