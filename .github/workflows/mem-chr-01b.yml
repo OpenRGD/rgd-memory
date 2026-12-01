@@ -1,0 +1,21 @@
+name: Memory query sufficiency preparation
+on:
+  pull_request:
+    branches: [main, feat/mem-foundation-01a]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-preparation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate fixture structure only
+        run: PYTHONPATH=src python3 -m rgd_memory.research.mem_chr_01b --check-fixtures
+      - name: Retained foundation and unit characterization tests
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v

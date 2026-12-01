@@ -1,0 +1,1505 @@
+{
+  "format": "mem-chr-01b-synthetic-fixtures-v1",
+  "synthetic_only": true,
+  "cases": [
+    {
+      "id": "F01",
+      "description": "Equal quantized codes do not fix strict order or simultaneity; order=0/1/2 is before/equal/after.",
+      "domains": {
+        "code_a": [
+          3
+        ],
+        "code_b": [
+          3
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ]
+      },
+      "evidence": [],
+      "queries": [
+        {
+          "id": "before",
+          "clauses": [
+            [
+              "order",
+              0
+            ]
+          ]
+        },
+        {
+          "id": "simultaneous",
+          "clauses": [
+            [
+              "order",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [],
+          "readable": [],
+          "allowed": [
+            "before",
+            "simultaneous"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "description": "Distinct synthetic event references in separate boot domains; equal raw clock values do not qualify order.",
+      "domains": {
+        "raw_a": [
+          7
+        ],
+        "raw_b": [
+          7
+        ],
+        "boot_a": [
+          1
+        ],
+        "boot_b": [
+          2
+        ],
+        "same_event": [
+          0,
+          1
+        ],
+        "order": [
+          0,
+          1,
+          2
+        ]
+      },
+      "evidence": [
+        {
+          "id": "distinct-records",
+          "vars": [
+            "same_event"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "same-event",
+          "clauses": [
+            [
+              "same_event",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "before",
+          "clauses": [
+            [
+              "order",
+              0
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [
+            "distinct-records"
+          ],
+          "readable": [
+            "distinct-records"
+          ],
+          "allowed": [
+            "same-event",
+            "before"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "description": "Source claims event at 2; modeled commit at 8, knowledge at 9. Coverage-before is an explicit negative witness; the inclusive cut uses commit, never claimed time.",
+      "domains": {
+        "claimed_time": [
+          2
+        ],
+        "commit_time": [
+          8
+        ],
+        "recorded": [
+          0,
+          1
+        ],
+        "known": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "coverage-before",
+          "vars": [
+            "recorded",
+            "known"
+          ],
+          "rows": [
+            [
+              0,
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "commit-receipt",
+          "vars": [
+            "recorded"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 8
+        },
+        {
+          "id": "not-yet-known",
+          "vars": [
+            "known"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 8
+        },
+        {
+          "id": "known-assertion",
+          "vars": [
+            "known"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 9
+        }
+      ],
+      "queries": [
+        {
+          "id": "recorded",
+          "clauses": [
+            [
+              "recorded",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "known",
+          "clauses": [
+            [
+              "known",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "before",
+          "cut": 7,
+          "revision": "before",
+          "principal": "synthetic-reader",
+          "active": [
+            "coverage-before",
+            "commit-receipt",
+            "known-assertion"
+          ],
+          "readable": [
+            "coverage-before",
+            "commit-receipt",
+            "known-assertion"
+          ],
+          "allowed": [
+            "recorded",
+            "known"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "boundary",
+          "cut": 8,
+          "revision": "boundary",
+          "principal": "synthetic-reader",
+          "active": [
+            "commit-receipt",
+            "not-yet-known",
+            "known-assertion"
+          ],
+          "readable": [
+            "commit-receipt",
+            "not-yet-known",
+            "known-assertion"
+          ],
+          "allowed": [
+            "recorded",
+            "known"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "after",
+          "cut": 9,
+          "revision": "after",
+          "principal": "synthetic-reader",
+          "active": [
+            "commit-receipt",
+            "known-assertion"
+          ],
+          "readable": [
+            "commit-receipt",
+            "known-assertion"
+          ],
+          "allowed": [
+            "recorded",
+            "known"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "description": "Modeled commit, historical availability, cognitive knowledge and actual use are independent. Current access denies the protected query.",
+      "domains": {
+        "recorded": [
+          0,
+          1
+        ],
+        "available": [
+          0,
+          1
+        ],
+        "known": [
+          0,
+          1
+        ],
+        "used": [
+          0,
+          1
+        ],
+        "protected_value": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "receipt",
+          "vars": [
+            "recorded"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "historical-access",
+          "vars": [
+            "available"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "consumption-trace",
+          "vars": [
+            "used"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "protected",
+          "vars": [
+            "protected_value"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "recorded",
+          "clauses": [
+            [
+              "recorded",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "available",
+          "clauses": [
+            [
+              "available",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "known",
+          "clauses": [
+            [
+              "known",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "used",
+          "clauses": [
+            [
+              "used",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "protected",
+          "clauses": [
+            [
+              "protected_value",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [
+            "receipt",
+            "historical-access",
+            "consumption-trace",
+            "protected"
+          ],
+          "readable": [
+            "receipt",
+            "historical-access",
+            "consumption-trace"
+          ],
+          "allowed": [
+            "recorded",
+            "available",
+            "known",
+            "used"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "description": "A new assessment replaces only the current interpretation; the earlier assertion remains a separate fact.",
+      "domains": {
+        "prior": [
+          0,
+          1
+        ],
+        "current": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "original-assessment",
+          "vars": [
+            "prior",
+            "current"
+          ],
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ],
+          "commit": 1
+        },
+        {
+          "id": "prior-preserved",
+          "vars": [
+            "prior"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 2
+        },
+        {
+          "id": "superseding-review",
+          "vars": [
+            "current"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 2
+        }
+      ],
+      "queries": [
+        {
+          "id": "old-supported",
+          "clauses": [
+            [
+              "prior",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "current-supported",
+          "clauses": [
+            [
+              "current",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "old",
+          "cut": 1,
+          "revision": "old",
+          "principal": "synthetic-reader",
+          "active": [
+            "original-assessment"
+          ],
+          "readable": [
+            "original-assessment"
+          ],
+          "allowed": [
+            "old-supported",
+            "current-supported"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "revised",
+          "cut": 2,
+          "revision": "revised",
+          "principal": "synthetic-reader",
+          "active": [
+            "prior-preserved",
+            "superseding-review"
+          ],
+          "readable": [
+            "prior-preserved",
+            "superseding-review"
+          ],
+          "allowed": [
+            "old-supported",
+            "current-supported"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "description": "Equal exact marginal possibilities; no common admissible world makes both predicates true.",
+      "domains": {
+        "a": [
+          0,
+          1
+        ],
+        "b": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "shared-relation",
+          "vars": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "a-one",
+          "clauses": [
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "both-one",
+          "clauses": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [
+            "shared-relation"
+          ],
+          "readable": [
+            "shared-relation"
+          ],
+          "allowed": [
+            "a-one",
+            "both-one"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "description": "Future-only expiry preserves historical scope; later explicit withdrawal removes historical qualification too.",
+      "domains": {
+        "past": [
+          0,
+          1
+        ],
+        "future": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "historical-mapping",
+          "vars": [
+            "past"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "future-mapping",
+          "vars": [
+            "future"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "past",
+          "clauses": [
+            [
+              "past",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "future",
+          "clauses": [
+            [
+              "future",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "initial",
+          "cut": 10,
+          "revision": "initial",
+          "principal": "synthetic-reader",
+          "active": [
+            "historical-mapping",
+            "future-mapping"
+          ],
+          "readable": [
+            "historical-mapping",
+            "future-mapping"
+          ],
+          "allowed": [
+            "past",
+            "future"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "expired",
+          "cut": 10,
+          "revision": "expired",
+          "principal": "synthetic-reader",
+          "active": [
+            "historical-mapping"
+          ],
+          "readable": [
+            "historical-mapping"
+          ],
+          "allowed": [
+            "past",
+            "future"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "withdrawn",
+          "cut": 10,
+          "revision": "withdrawn",
+          "principal": "synthetic-reader",
+          "active": [],
+          "readable": [],
+          "allowed": [
+            "past",
+            "future"
+          ],
+          "fallback": false
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "description": "Only abstract request/receipt states, no writer or idempotency implementation. Lost acknowledgement cannot establish an append; synthetic lookup resolves the same scoped request.",
+      "domains": {
+        "append_count": [
+          0,
+          1,
+          2
+        ],
+        "client_confirmed": [
+          0,
+          1
+        ],
+        "lookup_required": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "lost-ack-policy",
+          "vars": [
+            "client_confirmed",
+            "lookup_required"
+          ],
+          "rows": [
+            [
+              0,
+              1
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "verified-lookup",
+          "vars": [
+            "append_count",
+            "client_confirmed",
+            "lookup_required"
+          ],
+          "rows": [
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "commit": 2
+        }
+      ],
+      "queries": [
+        {
+          "id": "one-append",
+          "clauses": [
+            [
+              "append_count",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "client-confirmed",
+          "clauses": [
+            [
+              "client_confirmed",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "lookup-required",
+          "clauses": [
+            [
+              "lookup_required",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "ambiguous",
+          "cut": 1,
+          "revision": "ambiguous",
+          "principal": "synthetic-reader",
+          "active": [
+            "lost-ack-policy",
+            "verified-lookup"
+          ],
+          "readable": [
+            "lost-ack-policy",
+            "verified-lookup"
+          ],
+          "allowed": [
+            "one-append",
+            "client-confirmed",
+            "lookup-required"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "resolved",
+          "cut": 2,
+          "revision": "resolved",
+          "principal": "synthetic-reader",
+          "active": [
+            "verified-lookup"
+          ],
+          "readable": [
+            "verified-lookup"
+          ],
+          "allowed": [
+            "one-append",
+            "client-confirmed",
+            "lookup-required"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "description": "Completion of a simulated review is not physical milestone evidence.",
+      "domains": {
+        "review_complete": [
+          0,
+          1
+        ],
+        "physical_verified": [
+          0,
+          1
+        ],
+        "physical_happened": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "synthetic-review",
+          "vars": [
+            "review_complete",
+            "physical_verified"
+          ],
+          "rows": [
+            [
+              1,
+              0
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "review-complete",
+          "clauses": [
+            [
+              "review_complete",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "physical-verified",
+          "clauses": [
+            [
+              "physical_verified",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "physical-happened",
+          "clauses": [
+            [
+              "physical_happened",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [
+            "synthetic-review"
+          ],
+          "readable": [
+            "synthetic-review"
+          ],
+          "allowed": [
+            "review-complete",
+            "physical-verified",
+            "physical-happened"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "description": "Same label does not establish identity. Fixture explicitly models owner verification or conflict, not a Life verifier or grant.",
+      "domains": {
+        "same_label": [
+          1
+        ],
+        "continuity_claim_verified": [
+          0,
+          1
+        ],
+        "current_grant": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "verified-association",
+          "vars": [
+            "continuity_claim_verified",
+            "current_grant"
+          ],
+          "rows": [
+            [
+              1,
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "clone-conflict",
+          "vars": [
+            "continuity_claim_verified",
+            "current_grant"
+          ],
+          "rows": [
+            [
+              0,
+              0
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "verified-continuity",
+          "clauses": [
+            [
+              "continuity_claim_verified",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "current-grant",
+          "clauses": [
+            [
+              "current_grant",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "migration",
+          "cut": 10,
+          "revision": "migration",
+          "principal": "synthetic-reader",
+          "active": [
+            "verified-association"
+          ],
+          "readable": [
+            "verified-association"
+          ],
+          "allowed": [
+            "verified-continuity",
+            "current-grant"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "clone",
+          "cut": 10,
+          "revision": "clone",
+          "principal": "synthetic-reader",
+          "active": [
+            "clone-conflict"
+          ],
+          "readable": [
+            "clone-conflict"
+          ],
+          "allowed": [
+            "verified-continuity",
+            "current-grant"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "description": "Original context is distinct from later calibration and as-built revisions; applicability is a supplied scoped modeled finding.",
+      "domains": {
+        "old_asbuilt": [
+          1
+        ],
+        "old_cal": [
+          1
+        ],
+        "current_asbuilt": [
+          1,
+          2
+        ],
+        "current_cal": [
+          1,
+          2
+        ],
+        "old_cal_applicable": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "cal-only",
+          "vars": [
+            "current_asbuilt",
+            "current_cal",
+            "old_cal_applicable"
+          ],
+          "rows": [
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "body-change",
+          "vars": [
+            "current_asbuilt",
+            "current_cal",
+            "old_cal_applicable"
+          ],
+          "rows": [
+            [
+              2,
+              2,
+              0
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "historical-cal",
+          "clauses": [
+            [
+              "old_cal",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "same-body-revision",
+          "clauses": [
+            [
+              "current_asbuilt",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "old-cal-currently-applicable",
+          "clauses": [
+            [
+              "old_cal_applicable",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "cal",
+          "cut": 10,
+          "revision": "cal",
+          "principal": "synthetic-reader",
+          "active": [
+            "cal-only"
+          ],
+          "readable": [
+            "cal-only"
+          ],
+          "allowed": [
+            "historical-cal",
+            "same-body-revision",
+            "old-cal-currently-applicable"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "mutation",
+          "cut": 10,
+          "revision": "mutation",
+          "principal": "synthetic-reader",
+          "active": [
+            "body-change"
+          ],
+          "readable": [
+            "body-change"
+          ],
+          "allowed": [
+            "historical-cal",
+            "same-body-revision",
+            "old-cal-currently-applicable"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "description": "Synthetic retention and current access scope, including a lawful existence-only view. A restart/cache cannot restore access; no actual erasure certification.",
+      "domains": {
+        "exists": [
+          0,
+          1
+        ],
+        "content": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "existence",
+          "vars": [
+            "exists"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "payload",
+          "vars": [
+            "content"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "existence",
+          "clauses": [
+            [
+              "exists",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "content",
+          "clauses": [
+            [
+              "content",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "readable",
+          "cut": 10,
+          "revision": "readable",
+          "principal": "synthetic-reader",
+          "active": [
+            "existence",
+            "payload"
+          ],
+          "readable": [
+            "existence",
+            "payload"
+          ],
+          "allowed": [
+            "existence",
+            "content"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "erased",
+          "cut": 10,
+          "revision": "erased",
+          "principal": "synthetic-reader",
+          "active": [
+            "existence"
+          ],
+          "readable": [
+            "existence"
+          ],
+          "allowed": [
+            "existence"
+          ],
+          "fallback": false
+        },
+        {
+          "id": "withheld",
+          "cut": 10,
+          "revision": "withheld",
+          "principal": "synthetic-reader",
+          "active": [
+            "existence"
+          ],
+          "readable": [],
+          "allowed": [],
+          "fallback": false
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "description": "Independent control with the same exact marginals as F06 but different joint answers.",
+      "domains": {
+        "a": [
+          0,
+          1
+        ],
+        "b": [
+          0,
+          1
+        ]
+      },
+      "evidence": [],
+      "queries": [
+        {
+          "id": "a-one",
+          "clauses": [
+            [
+              "a",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "both-one",
+          "clauses": [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [],
+          "readable": [],
+          "allowed": [
+            "a-one",
+            "both-one"
+          ],
+          "fallback": true
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "description": "Five feasible rows exceed the four-row per-component retention cap. Source fallback may be allowed or disabled; oracle still compares to full permitted modeled information.",
+      "domains": {
+        "a": [
+          0,
+          1,
+          2
+        ],
+        "b": [
+          0,
+          1,
+          2
+        ]
+      },
+      "evidence": [
+        {
+          "id": "large-relation",
+          "vars": [
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "both-two",
+          "clauses": [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              2
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "allowed",
+          "cut": 10,
+          "revision": "allowed",
+          "principal": "synthetic-reader",
+          "active": [
+            "large-relation"
+          ],
+          "readable": [
+            "large-relation"
+          ],
+          "allowed": [
+            "both-two"
+          ],
+          "fallback": true
+        },
+        {
+          "id": "no_fallback",
+          "cut": 10,
+          "revision": "no_fallback",
+          "principal": "synthetic-reader",
+          "active": [
+            "large-relation"
+          ],
+          "readable": [
+            "large-relation"
+          ],
+          "allowed": [
+            "both-two"
+          ],
+          "fallback": false
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "description": "An unrelated contradiction leaves no admissible full world; no vacuous truth or unknown.",
+      "domains": {
+        "a": [
+          0,
+          1
+        ],
+        "unrelated": [
+          0,
+          1
+        ]
+      },
+      "evidence": [
+        {
+          "id": "first",
+          "vars": [
+            "unrelated"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ],
+          "commit": 0
+        },
+        {
+          "id": "conflict",
+          "vars": [
+            "unrelated"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ],
+          "commit": 0
+        }
+      ],
+      "queries": [
+        {
+          "id": "a-one",
+          "clauses": [
+            [
+              "a",
+              1
+            ]
+          ]
+        }
+      ],
+      "snapshots": [
+        {
+          "id": "s0",
+          "cut": 10,
+          "revision": "s0",
+          "principal": "synthetic-reader",
+          "active": [
+            "first",
+            "conflict"
+          ],
+          "readable": [
+            "first",
+            "conflict"
+          ],
+          "allowed": [
+            "a-one"
+          ],
+          "fallback": true
+        }
+      ]
+    }
+  ]
+}
