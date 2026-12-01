@@ -1,0 +1,15 @@
+{
+  "component": "rgd-memory",
+  "version": "0.1.0a1",
+  "milestone": "MEM-FOUNDATION-01A",
+  "maturity": "experimental",
+  "normative": false,
+  "accepted": false,
+  "runtime_implemented": false,
+  "history_authority": false,
+  "time_authority": false,
+  "identity_authority": false,
+  "actuation_authority": false,
+  "real_evidence_access": false,
+  "deployment_allowed": false
+}

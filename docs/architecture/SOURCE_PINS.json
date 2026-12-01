@@ -1,0 +1,182 @@
+{
+  "format": "rgd-memory-public-source-pins-v1",
+  "purpose": "review-only",
+  "sources": [
+    {
+      "id": "agent-temporal",
+      "repository": "OpenRGD/openrgd",
+      "commit": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+      "path": "contracts/agent/v0.1.0/contracts/00_TEMPORAL_CHRONON_PROFILE.md",
+      "git_blob_sha1": "867e42a8830266daa10468ea8eba19df87341688",
+      "maturity": "historical-candidate"
+    },
+    {
+      "id": "agent-memory",
+      "repository": "OpenRGD/openrgd",
+      "commit": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+      "path": "contracts/agent/v0.1.0/contracts/03_CHRONON_MEMORY_CONTRACT.md",
+      "git_blob_sha1": "7ee2b56473f9684d1e817b53061a504452fb8bc9",
+      "maturity": "historical-candidate"
+    },
+    {
+      "id": "agent-projection",
+      "repository": "OpenRGD/openrgd",
+      "commit": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+      "path": "contracts/agent/v0.1.0/schemas/memory-projection.schema.json",
+      "git_blob_sha1": "52df8bbe82db57488a457a83d0f7b8c310b50237",
+      "maturity": "historical-candidate"
+    },
+    {
+      "id": "agent-cognition",
+      "repository": "OpenRGD/openrgd",
+      "commit": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+      "path": "contracts/agent/v0.1.0/contracts/01_COGNITION_CONTRACT.md",
+      "git_blob_sha1": "6d888a7bc4528c9272725d30ce7d8355be68e5ae",
+      "maturity": "historical-candidate"
+    },
+    {
+      "id": "oneiric-policy",
+      "repository": "OpenRGD/openrgd",
+      "commit": "afe1a831b950a4e6560f0285a0103fc4eaa343b7",
+      "path": "spec/03_agency/oneiric_state.jsonc",
+      "git_blob_sha1": "c9f25bc5e1954e90cbe2e35f1759a35e1fe24bd9",
+      "maturity": "reference-policy"
+    },
+    {
+      "id": "core-b",
+      "repository": "OpenRGD/openrgd",
+      "commit": "55a034ceb1cdaab8bed6848fcdde85c9436bc9e0",
+      "path": "contracts/kernel/v0.1.0/schemas/kernel-goal-effect.schema.json",
+      "git_blob_sha1": "ac1eb0809384214f81164bfc5a9daf8ad7ec66e0",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-c",
+      "repository": "OpenRGD/openrgd",
+      "commit": "fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0",
+      "path": "contracts/identity/v0.1.0/schemas/identity.schema.json",
+      "git_blob_sha1": "0a6820a809c053cf4fa46c850826636cdf671107",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-c-status",
+      "repository": "OpenRGD/openrgd",
+      "commit": "fa5e8ff713a28b69b7d39b2c18e8c9e0f6c72ee0",
+      "path": "contracts/identity/v0.1.0/STATUS.json",
+      "git_blob_sha1": "2888ff6846b211f222ec45dfb63bdb384ddc801f",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-c-association",
+      "repository": "OpenRGD/openrgd",
+      "commit": "4286f632120d94d8f042737fcf5ce92e55adaeb4",
+      "path": "contracts/identity/embodiment-association/v0.1.0/README.md",
+      "git_blob_sha1": "1949ca95db73a85778e764f747bbdcf00c0896e7",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-d",
+      "repository": "OpenRGD/openrgd",
+      "commit": "7b15fda5c825f9359ce0045377ec38364de19efb",
+      "path": "contracts/temporal-memory/v0.1.0/schemas/temporal-memory.schema.json",
+      "git_blob_sha1": "9ed412fb8749cd7aeb8eeb23f2305d98ecfc0de8",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-d-status",
+      "repository": "OpenRGD/openrgd",
+      "commit": "7b15fda5c825f9359ce0045377ec38364de19efb",
+      "path": "contracts/temporal-memory/v0.1.0/STATUS.json",
+      "git_blob_sha1": "1addcda79c00767724ab42a9c4051c749a0d21c3",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-d-query",
+      "repository": "OpenRGD/openrgd",
+      "commit": "7b15fda5c825f9359ce0045377ec38364de19efb",
+      "path": "contracts/temporal-memory/v0.1.0/COMMIT_AND_QUERY.md",
+      "git_blob_sha1": "7627452fe81b9282a242b526abd9b0a7f42a1171",
+      "maturity": "candidate"
+    },
+    {
+      "id": "core-d-delta",
+      "repository": "OpenRGD/openrgd",
+      "commit": "7b15fda5c825f9359ce0045377ec38364de19efb",
+      "path": "contracts/temporal-memory/v0.1.0/TEMPORAL_DELTA.md",
+      "git_blob_sha1": "04d96cbff42c242779bc76d267b14ad620c5f2f0",
+      "maturity": "candidate"
+    },
+    {
+      "id": "cog-oneiric",
+      "repository": "OpenRGD/rgd-cognition",
+      "commit": "3b78e835ca963ea80ee20885d3552e5f200c2b99",
+      "path": "src/rgd_cognition/core_d_projection.py",
+      "git_blob_sha1": "c698d44f46d1ddf593d5dd8a8967a25e84dbb051",
+      "maturity": "candidate-code"
+    },
+    {
+      "id": "ri-observation",
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "commit": "5372f758df79c93fc887f3858d878635447f4a4d",
+      "path": "contracts/consumer-observation-ref.v0.1-candidate.schema.json",
+      "git_blob_sha1": "3d92e074e71593bf6db0a735394c628ea131668d",
+      "maturity": "candidate"
+    },
+    {
+      "id": "ri-temporal",
+      "repository": "OpenRGD/rgd-reality-ingress",
+      "commit": "60c41b333527dfed6205d4bf0bae4926a6e3bae3",
+      "path": "docs/RI-A06-FRESHNESS-TIME-REPLAY.md",
+      "git_blob_sha1": "b665764361b8d0cca48dc4a4d7d78c9ece048ea8",
+      "maturity": "candidate"
+    },
+    {
+      "id": "chronograf-model",
+      "repository": "RobotChronograf/chronograf-spec",
+      "commit": "21a262f6688f89db571fac42a1071995e57ba85f",
+      "path": "docs/rfc/CHR-0.3A/TEMPORAL_MODEL.md",
+      "git_blob_sha1": "3997e118fc36e611cd486e2f7f08df6998f1baaa",
+      "maturity": "candidate"
+    },
+    {
+      "id": "physics-interface",
+      "repository": "RGD-Physics/kernel",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
+      "path": "src/rgd_physics/chronon/interfaces.py",
+      "git_blob_sha1": "19ee48d8dc868541b002b8639068974fe62d10ce",
+      "maturity": "historical-code"
+    },
+    {
+      "id": "physics-codec",
+      "repository": "RGD-Physics/kernel",
+      "commit": "265d79839fc3f86b4290f65597be38d40e86d97d",
+      "path": "src/rgd_physics/chronon/codec.py",
+      "git_blob_sha1": "bd5f621515f9ac777c439a2944ab7ed68758865a",
+      "maturity": "historical-code"
+    },
+    {
+      "id": "evol-history",
+      "repository": "OpenRGD/openrgd",
+      "commit": "ad58afe7019ecfb02bc0a4dfd37b79805ad689a4",
+      "path": "contracts/evolution/v0.2.0/MUTATION_HISTORY.md",
+      "git_blob_sha1": "ae7ccf56e746f4a7ba30e5ab852049f2e178d531",
+      "maturity": "candidate"
+    },
+    {
+      "id": "evol-evidence",
+      "repository": "OpenRGD/openrgd",
+      "commit": "e1b2440d18f0d177df407b3f7198cf0d839ca5f9",
+      "path": "contracts/evolution/v0.2.0/EVIDENCE_PROVENANCE.md",
+      "git_blob_sha1": "b2a40e7bf7f12be4de4fbcd355982b4eb5174a0c",
+      "maturity": "candidate"
+    },
+    {
+      "id": "cal-instance",
+      "repository": "OpenRGD/rgd-calibration",
+      "commit": "1e2031bb896768f9d8544492a88c95cd52342f93",
+      "path": "docs/CAL_SCHEMA_01B_INSTANCE_ARCHITECTURE.md",
+      "git_blob_sha1": "641bf2035ab91adabb52d68eec5335e43aaa532d",
+      "maturity": "candidate"
+    }
+  ]
+}
