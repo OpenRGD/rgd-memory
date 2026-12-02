@@ -77,6 +77,8 @@ class Demand:
     weights: tuple[tuple[str, int], ...]
     # Ordered exact local review refs and ordinals of accepted decisions.
     adopted: tuple[tuple[str, int], ...] = ()
+    # Conservative union of requirements behind adopted demand. Not a grant.
+    dependencies: frozenset[str] = frozenset()
 
 
 def weight_map(c, pairs, complete):
@@ -96,6 +98,8 @@ def weight_map(c, pairs, complete):
 def validate_demand(c, d):
     require(type(d) is Demand and d.catalog == c, "demand catalog mismatch")
     weight_map(c, d.weights, True)
+    require_closed_refs(c, d.dependencies)
+    require(bool(d.adopted) or not d.dependencies, "initial demand has no adopted dependencies")
     require(type(d.adopted) is tuple and len(d.adopted) <= MAX_REVIEWS, "adoption budget")
     seen, last = set(), -1
     for row in d.adopted:
@@ -118,6 +122,13 @@ def initial_demand(c, weights):
 def ref_set(c, refs):
     require(type(refs) is frozenset and all(type(r) is str for r in refs), "immutable refs required")
     require(refs <= c.refs, "refs outside exact catalog")
+
+
+def require_closed_refs(c, refs):
+    ref_set(c, refs)
+    for factor in c.factors:
+        if factor.ref in refs:
+            require(factor.requirements <= refs, "missing required dependency")
 
 
 @dataclass(frozen=True)
@@ -268,7 +279,7 @@ def validate_episode(c, episode):
     bounded_int(episode.capture_step, 0, MAX_STEP, "event ordinal")
     require(type(episode.trace_refs) is tuple and len(episode.trace_refs) <= dep.MAX_REFS,
             "trace references")
-    ref_set(c, frozenset(episode.trace_refs))
+    require_closed_refs(c, frozenset(episode.trace_refs))
     require(len(episode.trace_refs) == len(set(episode.trace_refs)), "duplicate trace ref")
     text(episode.action)
     text(episode.observed_outcome)
@@ -294,7 +305,7 @@ def validate_review(c, episode, review, prior):
     require(type(review.outcome) is str and review.outcome in OUTCOMES, "review outcome")
     require(type(review.evidence) is tuple and len(review.evidence) <= dep.MAX_REFS, "review evidence")
     refs = frozenset(review.evidence)
-    ref_set(c, refs)
+    require_closed_refs(c, refs)
     require(len(refs) == len(review.evidence), "duplicate evidence")
     require(type(review.artifacts) is tuple and len(review.artifacts) <= MAX_ARTIFACTS, "artifact budget")
     ids = {q.id for q in c.queries}
@@ -319,6 +330,10 @@ def validate_journal(c, journal):
         validate_review(c, journal.episode, review, journal.reviews[:i])
 
 
+def journal_requirements(journal):
+    return frozenset(journal.episode.trace_refs).union(*(frozenset(r.evidence) for r in journal.reviews))
+
+
 def append_review(c, journal, review, readable):
     """Append supplied synthetic metadata, not generated reflection or a commit."""
     validate_catalog(c)
@@ -326,7 +341,8 @@ def append_review(c, journal, review, readable):
     ref_set(c, readable)
     require(len(journal.reviews) < MAX_REVIEWS, "review budget")
     validate_review(c, journal.episode, review, journal.reviews)
-    require(frozenset(review.evidence) <= readable, "review evidence not supplied as readable")
+    require(journal_requirements(journal) | frozenset(review.evidence) <= readable,
+            "episode/review dependency not supplied as readable")
     return Journal(c, journal.episode, journal.reviews + (review,))
 
 
@@ -352,13 +368,15 @@ def adopt_demand(c, demand, journal, decision, readable):
     require(len(demand.adopted) < MAX_REVIEWS, "adoption budget")
     require(all(ref != review.ref for ref, _ in demand.adopted), "review already adopted")
     require(not demand.adopted or review.step > demand.adopted[-1][1], "stale review ordinal")
-    require(frozenset(review.evidence) <= readable, "review evidence no longer supplied")
+    dependencies = demand.dependencies | journal_requirements(journal)
+    require(dependencies <= readable, "review or prior demand dependency no longer supplied")
     approved = weight_map(c, decision.approved, False)
     proposed = weight_map(c, review.suggestions, False)
     require(bool(approved) and all(proposed.get(q) == w for q, w in approved.items()),
             "decision must select exact proposed weights")
     weights = weight_map(c, demand.weights, True)
     weights.update(approved)  # replacement, not accumulation or evidence update
-    result = Demand(c, tuple(sorted(weights.items())), demand.adopted + ((review.ref, decision.step),))
+    result = Demand(c, tuple(sorted(weights.items())), demand.adopted + ((review.ref, decision.step),),
+                    dependencies)
     validate_demand(c, result)
     return result

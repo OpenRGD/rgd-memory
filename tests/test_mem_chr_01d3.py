@@ -200,6 +200,7 @@ class ReflectiveReviewTests(unittest.TestCase):
         self.assertEqual(j2.reviews, (r, r2))
         self.assertEqual(j2.episode.recorded_reason, j.episode.recorded_reason)
         self.assertEqual(len(d2.adopted), 2)
+        self.assertEqual(d2.dependencies, frozenset(j.episode.trace_refs))
         self.assertEqual(m.ValueModel(c).loss(d).statuses, m.ValueModel(c).loss(d2).statuses)
 
     def test_no_backdating_or_retargeting(self):
@@ -218,6 +219,33 @@ class ReflectiveReviewTests(unittest.TestCase):
             m.append_review(c, j, replace(r, artifacts=(m.Artifact("FACT", "bad", "trace"),)), c.refs)
         with self.assertRaises(ValueError):
             m.append_review(c, j, replace(r, artifacts=(m.Artifact("TAG", "bad", "new-query"),)), c.refs)
+
+    def test_review_requires_complete_shared_root_closure(self):
+        c, _, j, r = fixture()
+        with self.assertRaises(ValueError):
+            m.append_review(c, j, replace(r, evidence=("A@1",)), c.refs)
+        with self.assertRaises(ValueError):
+            m.new_journal(c, replace(j.episode, trace_refs=("A@1",)))
+        r1 = replace(r, evidence=r.evidence + ("B@1",))
+        j1 = m.append_review(c, j, r1, c.refs)
+        r2 = replace(r, ref="review@2", predecessor=r1.ref, step=12)
+        with self.assertRaises(ValueError):
+            m.append_review(c, j1, r2, c.refs - {"B@1"})
+
+    def test_prior_adopted_demand_dependencies_are_rechecked(self):
+        c, d, j, r, decision = reviewed()
+        r1 = replace(r, evidence=r.evidence + ("B@1",))
+        j1 = m.new_journal(c, j.episode)
+        j1 = m.append_review(c, j1, r1, c.refs)
+        d1 = m.adopt_demand(c, d, j1, m.Decision(d, r1, 6, r1.suggestions), c.refs)
+        self.assertIn("B@1", d1.dependencies)
+        ep2 = replace(j.episode, ref="episode@2")
+        j2 = m.new_journal(c, ep2)
+        r2 = replace(r, subject=ep2.ref, ref="other-review@1", step=12)
+        j2 = m.append_review(c, j2, r2, c.refs)
+        with self.assertRaises(ValueError):
+            m.adopt_demand(c, d1, j2, m.Decision(d1, r2, 13, r2.suggestions),
+                           c.refs - {"B@1"})
 
     def test_aborted_or_inconclusive_not_adoptable(self):
         c, d, j, r = fixture()
