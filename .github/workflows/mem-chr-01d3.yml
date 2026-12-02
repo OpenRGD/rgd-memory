@@ -1,0 +1,21 @@
+name: MEM-CHR-01D.3 reflective information value
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d2-dependency-witnesses]
+permissions:
+  contents: read
+jobs:
+  finite-adaptive-value:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and new finite conformance
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Constructed reflective demand characterization
+        run: PYTHONPATH=src python3 tools/characterize_mem_chr_01d3.py "$RUNNER_TEMP/mem-chr-01d3.json"
