@@ -1,0 +1,385 @@
+{
+  "checks": {
+    "absent_truth_unchanged": true,
+    "episode_unchanged": true,
+    "hypothesis_still_unknown": true,
+    "reference_truth_unchanged": true
+  },
+  "comparison_ordinals": {
+    "comparison": 32,
+    "half_life": 4,
+    "initial_salience": 2,
+    "raw_capture": 1,
+    "sensor_capture": 20
+  },
+  "episode": {
+    "action": "fixture chose a response",
+    "capture_step": 20,
+    "observed_outcome": "fixture documented the outcome",
+    "recorded_reason": "fixture trace records the input condition; no causal claim",
+    "ref": "episode@1",
+    "trace_refs": [
+      "A@1",
+      "raw@1",
+      "C@1",
+      "sensor@1"
+    ]
+  },
+  "grants_authority": false,
+  "history_committed": false,
+  "oneiric_generator_executed": false,
+  "physical_learning_verified": false,
+  "profile": "mem-chr-01d3-constructed-demo-v1",
+  "retrieval_assumptions": {
+    "absent": [
+      "raw@1"
+    ],
+    "cost": 4,
+    "outcomes": [
+      {
+        "p": {
+          "den": 2,
+          "num": 1
+        },
+        "recover": [
+          "raw@1"
+        ]
+      },
+      {
+        "p": {
+          "den": 2,
+          "num": 1
+        },
+        "recover": []
+      }
+    ],
+    "recoverable": [
+      "raw@1"
+    ]
+  },
+  "review_provenance": "SUPPLIED_SYNTHETIC_REVIEW_CANDIDATES",
+  "reviews": [
+    {
+      "artifacts": [
+        {
+          "kind": "TAG",
+          "query": "trace",
+          "text": "revisit trace"
+        },
+        {
+          "kind": "REMINDER",
+          "query": "joint",
+          "text": "study trace and outcome together"
+        },
+        {
+          "kind": "LESSON_CANDIDATE",
+          "query": "hypothesis",
+          "text": "validate alternative explanation"
+        }
+      ],
+      "evidence": [
+        "A@1",
+        "raw@1",
+        "C@1",
+        "sensor@1"
+      ],
+      "outcome": "REVIEW_COMPLETED",
+      "predecessor": null,
+      "ref": "review@1",
+      "step": 24,
+      "subject": "episode@1",
+      "suggestions": [
+        [
+          "trace",
+          8
+        ],
+        [
+          "joint",
+          4
+        ],
+        [
+          "hypothesis",
+          3
+        ]
+      ]
+    },
+    {
+      "artifacts": [
+        {
+          "kind": "RETROSPECTIVE_INTERPRETATION",
+          "query": "trace",
+          "text": "candidate: trace alone insufficient to explain outcome"
+        },
+        {
+          "kind": "REMINDER",
+          "query": "joint",
+          "text": "review joint dependency"
+        },
+        {
+          "kind": "HYPOTHESIS",
+          "query": "hypothesis",
+          "text": "candidate explanation requires new evidence"
+        }
+      ],
+      "evidence": [
+        "A@1",
+        "raw@1",
+        "C@1",
+        "sensor@1"
+      ],
+      "outcome": "REVIEW_COMPLETED",
+      "predecessor": "review@1",
+      "ref": "review@2",
+      "step": 28,
+      "subject": "episode@1",
+      "suggestions": [
+        [
+          "trace",
+          4
+        ],
+        [
+          "joint",
+          7
+        ],
+        [
+          "hypothesis",
+          5
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "adopted": [],
+      "demand_dependencies": [],
+      "locally_absent_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "reference_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "retention_indices": [
+        {
+          "age_steps": 31,
+          "decayed_salience": {
+            "den": 64,
+            "num": 1
+          },
+          "index": {
+            "den": 64,
+            "num": 129
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 2,
+          "ref": "raw@1"
+        },
+        {
+          "age_steps": 12,
+          "decayed_salience": {
+            "den": 4,
+            "num": 1
+          },
+          "index": {
+            "den": 4,
+            "num": 21
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 5,
+          "ref": "sensor@1"
+        }
+      ],
+      "retrieval": {
+        "cost": 4,
+        "current_loss": 2,
+        "expected_gain": {
+          "den": 1,
+          "num": 1
+        },
+        "expected_residual_loss": {
+          "den": 1,
+          "num": 1
+        },
+        "net": {
+          "den": 1,
+          "num": -3
+        }
+      },
+      "stage": "initial",
+      "weights": {
+        "hypothesis": 0,
+        "joint": 0,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "adopted": [
+        [
+          "review@1",
+          25
+        ]
+      ],
+      "demand_dependencies": [
+        "A@1",
+        "C@1",
+        "raw@1",
+        "sensor@1"
+      ],
+      "locally_absent_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "reference_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "retention_indices": [
+        {
+          "age_steps": 31,
+          "decayed_salience": {
+            "den": 64,
+            "num": 1
+          },
+          "index": {
+            "den": 64,
+            "num": 769
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 12,
+          "ref": "raw@1"
+        },
+        {
+          "age_steps": 12,
+          "decayed_salience": {
+            "den": 4,
+            "num": 1
+          },
+          "index": {
+            "den": 4,
+            "num": 37
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 9,
+          "ref": "sensor@1"
+        }
+      ],
+      "retrieval": {
+        "cost": 4,
+        "current_loss": 12,
+        "expected_gain": {
+          "den": 1,
+          "num": 6
+        },
+        "expected_residual_loss": {
+          "den": 1,
+          "num": 6
+        },
+        "net": {
+          "den": 1,
+          "num": 2
+        }
+      },
+      "stage": "after_review_1",
+      "weights": {
+        "hypothesis": 3,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 8
+      }
+    },
+    {
+      "adopted": [
+        [
+          "review@1",
+          25
+        ],
+        [
+          "review@2",
+          29
+        ]
+      ],
+      "demand_dependencies": [
+        "A@1",
+        "C@1",
+        "raw@1",
+        "sensor@1"
+      ],
+      "locally_absent_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "reference_statuses": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "retention_indices": [
+        {
+          "age_steps": 31,
+          "decayed_salience": {
+            "den": 64,
+            "num": 1
+          },
+          "index": {
+            "den": 64,
+            "num": 705
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 11,
+          "ref": "raw@1"
+        },
+        {
+          "age_steps": 12,
+          "decayed_salience": {
+            "den": 4,
+            "num": 1
+          },
+          "index": {
+            "den": 4,
+            "num": 49
+          },
+          "mandatory_preservation": false,
+          "marginal_loss": 12,
+          "ref": "sensor@1"
+        }
+      ],
+      "retrieval": {
+        "cost": 4,
+        "current_loss": 11,
+        "expected_gain": {
+          "den": 2,
+          "num": 11
+        },
+        "expected_residual_loss": {
+          "den": 2,
+          "num": 11
+        },
+        "net": {
+          "den": 2,
+          "num": 3
+        }
+      },
+      "stage": "after_review_2",
+      "weights": {
+        "hypothesis": 5,
+        "joint": 7,
+        "outcome": 5,
+        "trace": 4
+      }
+    }
+  ],
+  "synthetic_only": true
+}
