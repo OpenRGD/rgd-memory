@@ -1,0 +1,24 @@
+{
+  "profile": "mem-chr-01d3-retained-characterization-v1",
+  "workflow_run": 46968646733,
+  "job": 143776693922,
+  "attempt": 1,
+  "execution_head": "4bfc0aa75dd7f2d015e3d5df6252f962275e76fe",
+  "original_file": {
+    "bytes": 8001,
+    "git_blob_sha1": "dfbfc3111dc04ad8ea9c64881b3496abffaec868",
+    "sha256": "fc734cc8244de68624fba69d8fef4429c1c71e1f0e4760210655f47e057089c1"
+  },
+  "original_file_path": "research/mem_chr_01d3/runs/46968646733-1/characterization.json",
+  "verification": "ordered original log chunks; separate SHA-256 checked against empty/abc vectors; Git blob identity equals runner output",
+  "synthetic_only": true,
+  "oneiric_generator_executed": false,
+  "physical_learning_verified": false,
+  "history_committed": false,
+  "summary": {
+    "absent_truth_unchanged": true,
+    "episode_unchanged": true,
+    "hypothesis_still_unknown": true,
+    "reference_truth_unchanged": true
+  }
+}
