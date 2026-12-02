@@ -1,0 +1,36 @@
+name: MEM-CHR-01C frozen synthetic execution
+on:
+  pull_request:
+    types: [opened]
+    branches: [research/mem-chr-01b-query-sufficiency]
+permissions:
+  contents: read
+jobs:
+  frozen-study:
+    if: github.head_ref == 'research/mem-chr-01c-execution' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout reviewed execution harness
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: harness
+          persist-credentials: false
+      - name: Checkout frozen study without changing its code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ba6d217d90e078fb500929a22b3561193b6d2175
+          path: frozen
+          persist-credentials: false
+      - name: Run exact study and independent finite-table audit
+        id: study
+        run: python3 harness/tools/run_mem_chr_01c.py "$GITHUB_WORKSPACE/frozen" "$RUNNER_TEMP/mem-chr-01c"
+      - name: Retain original synthetic output including failed gates
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01c-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mem-chr-01c/
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,50 @@
+{
+  "profile": "mem-chr-01c-log-retention-v1",
+  "workflow_run": 46857098359,
+  "job": 143376367136,
+  "attempt": 1,
+  "artifact_id": 15590294197,
+  "artifact_digest_reported": "sha256:b540f10f03a1a0ba0715da2af36b1683ce8286c8d6e6f5c8e4994e8013baacab",
+  "zip_bytes_independently_verified": false,
+  "frozen_commit": "ba6d217d90e078fb500929a22b3561193b6d2175",
+  "harness_commit": "3a861cec0fc1289d7d5cbec4d76475b8f364f5b7",
+  "all_original_file_bytes_verified": true,
+  "verification": "decoded ordered base64 log chunks; independent SHA-256 of every file; Git blob identity returned by GitHub equals runner identity; manifest crosscheck",
+  "files": {
+    "audit.json": {
+      "bytes": 11673,
+      "git_blob_sha1": "6fe437764f8278e32e296c546bcd62f09c751ef4",
+      "sha256": "d4f62c7ee2a9c8bc91209199a1b06cb071ecf2597ecb7b02fd9ea7a438122b86"
+    },
+    "audit_stderr.txt": {
+      "bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "audit_stdout.txt": {
+      "bytes": 6136,
+      "git_blob_sha1": "a1b0c9260064dc2863deca66db621832fead05da",
+      "sha256": "f4f5c397cc5b2346c55e05c9de4b32c27c6cd3fc8d11680af244eee797979ab5"
+    },
+    "execution.json": {
+      "bytes": 3434,
+      "git_blob_sha1": "0f9f4ae5a30203225b84d1fa772750130e701be3",
+      "sha256": "539c1dd6c9dc1a6124635a0e17b763f7442e48cfdd742442ff98dc5e3024a147"
+    },
+    "results.json": {
+      "bytes": 306255,
+      "git_blob_sha1": "767f5daf96aa611a3543fd1d1b470cd675c65a3e",
+      "sha256": "db95dca66dbe0db06e73fe75b16698d8e85a23dbe386099ea1efa4f88641c495"
+    },
+    "stderr.txt": {
+      "bytes": 0,
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout.txt": {
+      "bytes": 129,
+      "git_blob_sha1": "30e630c1fd9aed9fca1728282f270e870b02ef6b",
+      "sha256": "f3ba59ddd1b67dcd8af2f0345502938c190487bce046448abaca55724700c1bd"
+    }
+  }
+}

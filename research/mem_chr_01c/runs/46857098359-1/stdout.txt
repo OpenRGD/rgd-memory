@@ -1,0 +1,1 @@
+{"all_gates_pass": true, "output": "/home/runner/work/_temp/mem-chr-01c/results.json", "row_count": 285, "synthetic_only": true}
