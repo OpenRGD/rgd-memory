@@ -1,0 +1,39 @@
+{
+  "profile": "mem-chr-01d2-retained-characterization-v1",
+  "workflow_run": 46958878215,
+  "job": 143740879280,
+  "attempt": 1,
+  "execution_head": "3adba22c5b94e78c41e1d164b6865596ed1b3dfc",
+  "source_sha256": {
+    "research/mem_chr_01b/fixtures.json": "323b357a5a336cf0a8229836870435fc5459e83934905b9799c1101b7c7109a6",
+    "research/mem_chr_01c/runs/46857098359-1/results.json": "db95dca66dbe0db06e73fe75b16698d8e85a23dbe386099ea1efa4f88641c495"
+  },
+  "original_file": {
+    "bytes": 34665,
+    "git_blob_sha1": "853ba14b2c3b9b61b76630ba95e26f3a8dc7bba8",
+    "sha256": "c638303d4f3f5f48ef52972e811845bd303e0592f08525410b3e1b1360a70959"
+  },
+  "original_file_path": "research/mem_chr_01d2/runs/46958878215-1/characterization.json",
+  "verification": "ordered original log chunks; separate SHA-256 checked against empty/abc vectors; returned Git blob equals runner blob",
+  "prior_engine_executed": false,
+  "summary": {
+    "certain_units": 40,
+    "certain_units_loss_subsets": 57,
+    "conflict_core_count": 1,
+    "dependency_bundle_count": 40,
+    "empty_witness_units": 2,
+    "factor_witness_count": 40,
+    "minimal_loss_cut_count": 38,
+    "multiple_witness_units": 0,
+    "query_units": 57,
+    "single_ref_cut_units": 38,
+    "status_counts": {
+      "ACCESS_DENIED": 4,
+      "INCONSISTENT_INPUT": 1,
+      "PROVED_FALSE": 19,
+      "PROVED_TRUE": 21,
+      "UNKNOWN": 12
+    },
+    "withdrawal_checks": 142
+  }
+}
