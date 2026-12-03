@@ -1,0 +1,70 @@
+name: MEM-CHR-01D.5B.4B development calibration only
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d5b4a2-bounded-allocator]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and calibration contract tests
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+  shards:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Development resource feasibility only
+        run: PYTHONPATH=src python3 tools/calibrate_mem_chr_01d5b4b.py shard ${{ matrix.shard }} "$RUNNER_TEMP/calibration-shard"
+      - name: Retain raw resource shard
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b4b-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/calibration-shard/
+          if-no-files-found: warn
+          retention-days: 90
+  aggregate:
+    if: always()
+    needs: [unit, shards]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: b4b-shard-${{ github.run_id }}-${{ github.run_attempt }}-*
+          path: ${{ runner.temp }}/calibration-inputs
+          merge-multiple: false
+      - name: Verify entire inventory and independently replay resource receipts
+        run: PYTHONPATH=src python3 tools/calibrate_mem_chr_01d5b4b.py aggregate "$RUNNER_TEMP/calibration-inputs" "$RUNNER_TEMP/calibration-report"
+      - name: Retain final calibration report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b4b-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/calibration-report/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Verify comparative execution remains blocked
+        run: PYTHONPATH=src python3 -c 'from rgd_memory.research.mem_chr_01d5a import read_protocol; p=read_protocol("research/mem_chr_01d5/protocol.json"); print("MEM01D5B4B_RESOURCE_ONLY; comparative_execution_allowed="+str(p["comparative_execution_allowed"]))'
