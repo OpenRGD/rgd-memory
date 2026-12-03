@@ -1,0 +1,190 @@
+{
+  "profile": "mem-chr-01d5b4b-retention-v1",
+  "execution_head": "1fa26e57990d1ba51839380a8542ea06c08b720d",
+  "workflow_run": 47164391004,
+  "attempt": 1,
+  "unit_job": 144460330693,
+  "aggregate_job": 144461633397,
+  "summary": {
+    "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/summary.json",
+    "git_blob_sha1": "73905640473a2f17ebcf51117a400074702c981f",
+    "sha256": "8268672d47eb022b0a8e42b4db3bbf9275f89f06db20319c9015a7018640439a",
+    "bytes": 28949
+  },
+  "calibration": {
+    "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/calibration.json",
+    "git_blob_sha1": "8925017a6dcbe98ebda5b553ea8727908f6eb956",
+    "sha256": "61b6946f39fea0f7f59a6895cf48b1e3faa23011152eda46ea7a3863c26c4e52",
+    "bytes": 102884
+  },
+  "shards": [
+    {
+      "shard": 0,
+      "job": 144460576040,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-00.json.gz",
+      "git_blob_sha1": "91b9ed44c17f254499e3b50ac9fa48a21d266c82",
+      "sha256": "d5adf3c30b27dedbc9feee6cf1b66d1ae25b8647f08af4948f2faf2646347dfe",
+      "bytes": 97895,
+      "raw_bytes": 2103985,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 1,
+      "job": 144460575868,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-01.json.gz",
+      "git_blob_sha1": "7a38f5450f62fe0fddef282b839c89d757ba073a",
+      "sha256": "32277d52878bf5c5c0a553cbe1b263f78a27c7f15eafa2ae08bb3f99ade8d01a",
+      "bytes": 96742,
+      "raw_bytes": 2089234,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 2,
+      "job": 144460576103,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-02.json.gz",
+      "git_blob_sha1": "e4a670dfa2c7dead5ee14a984ae5c10584052fd2",
+      "sha256": "8e48235276f72e24187688cd122d80a6f7f5a743d6492bfe98bbace8b6d78289",
+      "bytes": 96876,
+      "raw_bytes": 2079454,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 3,
+      "job": 144460576077,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-03.json.gz",
+      "git_blob_sha1": "29069a51dc65e96e6e34061d5feb37ccf7540fce",
+      "sha256": "7d4e4f3ae534480428eef6698bdd42ecb9a37a72cd9365ae3db56a15647cfa6e",
+      "bytes": 97248,
+      "raw_bytes": 2074355,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 4,
+      "job": 144460575922,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-04.json.gz",
+      "git_blob_sha1": "fda13a19442961aafecedcc3c0a008213e55b8e0",
+      "sha256": "ea715a66c017603cf5c37496eefe0080be228cbd7582ade55945646f16dbc20d",
+      "bytes": 98170,
+      "raw_bytes": 2079761,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 5,
+      "job": 144460575987,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-05.json.gz",
+      "git_blob_sha1": "d8f9ad550dd7050cb98c8c8d95448cb760c499aa",
+      "sha256": "1baf1ef88a97d5917c71c5b272b87edb7cbe62d9088eb3bd8b238533b48cf5f7",
+      "bytes": 97848,
+      "raw_bytes": 2071999,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 6,
+      "job": 144460575919,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-06.json.gz",
+      "git_blob_sha1": "838b0a004c9eb52481626eea69189e6873f2ef07",
+      "sha256": "c1f27780d679e7ca4a29d29f03abb1b7522f66a3ca24431c2de577091f210672",
+      "bytes": 95008,
+      "raw_bytes": 2041590,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 7,
+      "job": 144460576401,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-07.json.gz",
+      "git_blob_sha1": "ac2071a74610aaaddcf296911bbcf3b893465280",
+      "sha256": "550f643c7068dc86a9fab7f2448e28d9b84c26ae5705852951c3f5cdb9a230c9",
+      "bytes": 96934,
+      "raw_bytes": 2068149,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 8,
+      "job": 144460575955,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-08.json.gz",
+      "git_blob_sha1": "f39e3f4f224944a674e7f925e821e8cde8770c18",
+      "sha256": "ddf4a8e8dc413892a310a879d36621ac751c5502c96b607f60ac14783b8cf7e6",
+      "bytes": 97084,
+      "raw_bytes": 2075431,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 9,
+      "job": 144460576029,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-09.json.gz",
+      "git_blob_sha1": "233591fa6d7b82e1f398e7a53a12f0487f48d8c7",
+      "sha256": "c76dba40b7982ea0fc5a2e445462f93dbabb6bd034df98c877350eba042dc4a9",
+      "bytes": 96878,
+      "raw_bytes": 2068711,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 10,
+      "job": 144460576057,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-10.json.gz",
+      "git_blob_sha1": "0157925bcc2d686029e4845e1ca8da0409b5894e",
+      "sha256": "f67722a15459a97de029617474e479269b1d89a2029f42f072bd4a2ffcac3590",
+      "bytes": 96936,
+      "raw_bytes": 2080503,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 11,
+      "job": 144460576156,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-11.json.gz",
+      "git_blob_sha1": "3f3a529ae5de12898a1b03b3ffee1f441025a516",
+      "sha256": "52438e0bf0dc8fdc4a47c7e6b4ceeb5f80164f2091ef2ecaf2d30037bb6f44f7",
+      "bytes": 95593,
+      "raw_bytes": 2046353,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 12,
+      "job": 144460576072,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-12.json.gz",
+      "git_blob_sha1": "3067bbc8df0d033c4f1b3a150f9a19f90cac2156",
+      "sha256": "18a00a663f9e8b83929ac515a03e3f696cef394ada29d0ec840ee6ede856bda5",
+      "bytes": 97424,
+      "raw_bytes": 2090473,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 13,
+      "job": 144460576059,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-13.json.gz",
+      "git_blob_sha1": "7528e9d26c660828b2cbcbe75c5f0d9c6686cf41",
+      "sha256": "1d2e2d1510b3bbb8b81b11491a2275dae7f31879426757a67562cc771e93252f",
+      "bytes": 96455,
+      "raw_bytes": 2051574,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 14,
+      "job": 144460576117,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-14.json.gz",
+      "git_blob_sha1": "44ad2f39b4a49c88ba2f1009a295dba9b0908509",
+      "sha256": "d9b52342654b81854aecf62ee74ba192c6fabff4ce4603fe1d5ed1b1c4af9dc7",
+      "bytes": 98379,
+      "raw_bytes": 2092784,
+      "compressed_sha256_independently_verified": true
+    },
+    {
+      "shard": 15,
+      "job": 144460575948,
+      "path": "research/mem_chr_01d5/calibration/runs/47164391004-1/shard-15.json.gz",
+      "git_blob_sha1": "8203a8b0ee8460a26d0a81a1a9bbbb7b8baa6e38",
+      "sha256": "fe86d38c80d58df97a82397831a7a244f3306f5ad94a27c875d690a6c88a991c",
+      "bytes": 95980,
+      "raw_bytes": 2085491,
+      "compressed_sha256_independently_verified": true
+    }
+  ],
+  "compressed_bytes": 1551450,
+  "raw_bytes": 33199847,
+  "verification": "Original ordered log chunks decoded; all 18 file byte lengths and SHA-256 verified separately with SHA-256 implementation self-tested on empty and abc. Git blob identities match runner outputs. Aggregate job verified gzip decompression, exact raw hashes, complete row inventory and reaudited every READY row. GitHub artifact ZIPs not separately downloaded. No new policy execution during retention.",
+  "development_feasibility_pass": true,
+  "calibration_accepted": false,
+  "capacities_frozen": false,
+  "full_internal_accounting_verified": false,
+  "comparative_execution_allowed": false
+}
