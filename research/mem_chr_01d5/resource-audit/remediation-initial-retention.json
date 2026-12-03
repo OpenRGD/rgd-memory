@@ -1,0 +1,30 @@
+{
+  "profile": "mem-chr-01d5b4a2-initial-retention-v1",
+  "execution_head": "b3eed6d0e175b5ad7bdcbb3a2e4dcaa297a607a7",
+  "workflow_run": 47144061901,
+  "job": 144387101492,
+  "attempt": 1,
+  "artifact": {
+    "id": 15745717096,
+    "bytes": 91058,
+    "sha256": "e476191869f86e7c777c9a8c1886b919e61d2af9a4bdf1cd71195bdc9f2716b1",
+    "downloaded_zip_sha256_verified": true,
+    "report_json": {
+      "bytes": 1605450,
+      "sha256": "e3dd321eb6b21e72842b2a8ec3f67886a9e2b58c1af080e4f7062f92e982f389"
+    },
+    "summary_json": {
+      "bytes": 8808,
+      "sha256": "4a3c36ffafb94b6550ec7d8aa2408538bdb131afcf45ba71554603850a60f1da",
+      "git_blob_sha1": "d47277523af41c1b8f81b99a30bc560eae48a504"
+    },
+    "all_entry_hashes_verified": true
+  },
+  "retained_summary": "research/mem_chr_01d5/resource-audit/runs/47144061901-1/summary.json",
+  "baseline": {
+    "artifact": 15734701118,
+    "sha256": "f05976edd15aed37f9fa509f95afb5052faa4ba0bb91da18c89f92d52eb384cd",
+    "downloaded_zip_and_entries_verified": true
+  },
+  "comparative_execution_allowed": false
+}
