@@ -54,6 +54,56 @@ class RemediationTests(unittest.TestCase):
                 self.assertLessEqual(len(r.state),1024)
                 self.assertLessEqual(r.receipt["work"],100000)
 
+    def test_optional_setup_budget_exhaustion_preserves_state(self):
+        h,ps=fixture()
+        r=p.initial_state("M2",h,2048)
+        r=p.step(r.state,wire(ps[0]),2048)
+        self.assertEqual(r.status,"READY")
+        s=strict(r.state)
+        m=a.Meter(2048)
+        m.work_limit=m.work
+        def forbidden(*args):
+            self.fail("source port called despite rejected setup reservation")
+        out,reason,used=p.recover(s,ps[0],set(ps[0]["source_readable_refs"]),m,frozenset(),forbidden,True)
+        self.assertIs(out,s)
+        self.assertEqual(reason,"WORK_BUDGET")
+        self.assertTrue(used)
+        self.assertEqual(m.source_attempts,0)
+
+    def test_residual_five_prefixes_now_finish(self):
+        from rgd_memory.research import mem_chr_01d5b3_oracle as oracle
+        cases=((0,"distinct_alternatives","M2"),(0,"distinct_alternatives","M3"),
+               (0,"distinct_alternatives","M4"),(8,"shared_and_joint_roots","M2"),
+               (8,"shared_and_joint_roots","M4"))
+        for slot,kind,arm in cases:
+            public,_=gen.build_development_life(slot,gen.KINDS[0],kind)
+            h=audit.header(public)
+            ps=tuple(public["packets"])
+            r=p.initial_state(arm,h,2048)
+            for cycle in range(1,7):
+                broker=oracle.Broker(ps[:cycle])
+                r=p.step(r.state,wire(ps[cycle-1]),2048,port=broker.request)
+                self.assertEqual(r.status,"READY",(slot,arm,cycle,r.reason))
+                self.assertLessEqual(r.receipt["work"],100000)
+                self.assertIn(r.receipt["final_selected_fallback"],(0,1))
+                self.assertLessEqual(r.receipt["final_selected_fallback"],r.receipt["allocator_fallbacks"])
+
+    def test_fallback_finalization_counter_distinct(self):
+        h,ps=fixture()
+        r=p.initial_state("M2",h,1024)
+        self.assertEqual(r.receipt["final_selected_fallback"],0)
+        seen=False
+        from rgd_memory.research import mem_chr_01d5b3_oracle as oracle
+        for cycle in range(1,7):
+            broker=oracle.Broker(ps[:cycle])
+            r=p.step(r.state,wire(ps[cycle-1]),1024,port=broker.request)
+            self.assertEqual(r.status,"READY",r.reason)
+            selected=r.receipt["final_selected_fallback"]
+            self.assertIn(selected,(0,1))
+            self.assertLessEqual(selected,r.receipt["allocator_fallbacks"])
+            seen=seen or bool(r.receipt["allocator_fallbacks"])
+        self.assertTrue(seen)
+
     def test_mandatory_impossible_still_hold(self):
         h,ps=fixture()
         r=p.initial_state("M1",h,8192)

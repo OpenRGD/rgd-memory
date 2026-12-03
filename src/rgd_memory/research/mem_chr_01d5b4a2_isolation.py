@@ -24,8 +24,8 @@ STAGED={
     "rgd_memory/research/__init__.py":"af886d034cdd39f1e50c6f5b001be2993dd3fbf4",
     "rgd_memory/research/mem_chr_01d2.py":"84b8a38d4d231f67f25bd16f7fb7f9287ba205c7",
     "rgd_memory/research/mem_chr_01d5a.py":"b63215e199e74b8ecb8a9e5f4828691690977fe6",
-    "rgd_memory/research/mem_chr_01d5b4a2_policy.py":"72c4c65af342695e4aa8d9a1d7e903d901353192",
-    "rgd_memory/research/mem_chr_01d5b4a2_accounting.py":"6608a2dee5532da2b85d4fb2a09d840d0abca39f",
+    "rgd_memory/research/mem_chr_01d5b4a2_policy.py":"b5dca8e5cac368400a441151e8b3ca4ba6f0b23b",
+    "rgd_memory/research/mem_chr_01d5b4a2_accounting.py":"4550b92caeb08d90cbdad7b491898f72cbbc2049",
     "rgd_memory/research/mem_chr_01d5b3_ipc.py":"074f11d55a95e161d2d6ed384fb5f49ed0dd6b2f",
 }
 MAX_MESSAGES=32
@@ -129,8 +129,10 @@ def exchange(request,broker=None):
 
 
 def check_receipt(receipt,*args,**kwargs):
-    extra=("allocator_fallbacks","size_cache_hits","size_cache_misses")
+    extra=("allocator_fallbacks","size_cache_hits","size_cache_misses","final_selected_fallback")
     oracle.require(all(oracle.bounded(receipt.get(k),0,100000) for k in extra),"remediation counters")
+    oracle.require(oracle.bounded(receipt["final_selected_fallback"],0,1)
+                   and receipt["final_selected_fallback"]<=receipt["allocator_fallbacks"],"selected fallback counter")
     return oracle.check_receipt({k:v for k,v in receipt.items() if k not in extra},*args,**kwargs)
 
 

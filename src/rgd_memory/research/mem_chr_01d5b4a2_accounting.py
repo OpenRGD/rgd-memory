@@ -39,6 +39,8 @@ class Meter:
         self.scratch_peak=0
         self.base_scratch=0
         self.fallbacks=0
+        self.last_fit_fallback=False
+        self.final_fallback=False
         self.size_cache_hits=0
         self.size_cache_misses=0
 
@@ -148,5 +150,6 @@ class Meter:
                 "source_attempts":self.source_attempts,"source_observed_bytes":self.source_observed_bytes,
                 "source_port_fault":self.source_port_fault,"capacity":self.cap,
                 "diagnostic":self.diagnostic,"modeled_not_measured":True,
-                "allocator_fallbacks":self.fallbacks,"size_cache_hits":self.size_cache_hits,
+                "allocator_fallbacks":self.fallbacks,"final_selected_fallback":int(self.final_fallback),
+                "size_cache_hits":self.size_cache_hits,
                 "size_cache_misses":self.size_cache_misses}

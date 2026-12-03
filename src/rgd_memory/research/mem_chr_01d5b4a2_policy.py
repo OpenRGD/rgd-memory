@@ -544,6 +544,7 @@ def fit(s,m,mandatory):
     On optional optimization exhaustion, use a previously checked feasible
     state; never pretend the abandoned optimizer completed.
     """
+    m.last_fit_fallback=False
     current=m.size(s)
     need(current<=MAX_STATE,"state staging bound")
     m.scratch(current)
@@ -608,18 +609,26 @@ def fit(s,m,mandatory):
         if str(exc) not in ("WORK_BUDGET","SCRATCH_BUDGET","CANDIDATE_ROUND_BOUND"):
             raise
         m.fallbacks+=1
+        m.last_fit_fallback=True
         return fallback
     finally:
         m.work_limit=old_limit
 
-def recover(s,p,readable,m,mandatory,port):
-    """One bounded common pass, no mandatory retrieval or outcome oracle."""
+def recover(s,p,readable,m,mandatory,port,initial_fallback=False):
+    """Optional recovery; a budget stop never discards the valid current state.
+
+    Flag denotes the final selection path, not whether an ancestor of that
+    representation was itself a fallback. Attempts remain separately counted.
+    """
+    used_fallback=initial_fallback
     if port is None:
-        return s,None
-    m.charge(scalar_operation=16+8*len(readable))
-    refs=sorted((r for r in readable if r.startswith("f-")),key=lambda r:(-int(r.rsplit("-",1)[1]),r))
-    for ref in refs:
-        try:
+        return s,None,used_fallback
+    try:
+        # Setup is optional work too. The prior version charged this outside
+        # the budget-stop handler, invalidating a serialized feasible state.
+        m.charge(scalar_operation=16+8*len(readable))
+        refs=sorted((r for r in readable if r.startswith("f-")),key=lambda r:(-int(r.rsplit("-",1)[1]),r))
+        for ref in refs:
             m.charge(operation_attempt=1,scalar_operation=32)
             if ref in exact_refs(s,m):
                 continue
@@ -640,11 +649,12 @@ def recover(s,p,readable,m,mandatory,port):
                 raise
             if objective(trial,before_weights,m)>before:
                 s=trial
-        except Hold as exc:
-            if str(exc) in ("WORK_BUDGET","SOURCE_BUDGET","SCRATCH_BUDGET","SOURCE_PORT_UNAVAILABLE"):
-                return s,str(exc)
-            raise
-    return s,None
+                used_fallback=m.last_fit_fallback
+    except Hold as exc:
+        if str(exc) in ("WORK_BUDGET","SOURCE_BUDGET","SCRATCH_BUDGET","SOURCE_PORT_UNAVAILABLE"):
+            return s,str(exc),used_fallback
+        raise
+    return s,None,used_fallback
 
 
 def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
@@ -672,6 +682,7 @@ def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
             if proposal is not None:
                 s=adopt_review(s,proposal,m)
         s=fit(s,m,mandatory)
+        selected_fallback=m.last_fit_fallback
         # Reserve final encoding and validation cost before optional retrieval.
         # The final output is serialized now; optional trial cannot replace it
         # unless its feasible bytes and receipt can also be produced.
@@ -686,7 +697,7 @@ def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
             m.work_limit=max(m.work,min(saved_limit,saved_limit-reserve))
             m.base_scratch+=len(current)
             try:
-                trial,reason=recover(s,p,readable,m,mandatory,port)
+                trial,reason,trial_fallback=recover(s,p,readable,m,mandatory,port,selected_fallback)
             finally:
                 m.work_limit=saved_limit
                 m.base_scratch=original_scratch
@@ -698,11 +709,14 @@ def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
                     raw=m.encode(trial)
                     need(len(raw)<=capacity,"post-recovery capacity")
                     current=raw
+                    selected_fallback=trial_fallback
                 except Hold as exc:
                     if str(exc) not in ("WORK_BUDGET","SCRATCH_BUDGET"):
                         raise
                     reason=str(exc)
+            m.final_fallback=selected_fallback
             return Step("READY",current,m.receipt(len(current)),reason or ("ALLOCATOR_FALLBACK" if m.fallbacks else None))
+        m.final_fallback=selected_fallback
         return Step("READY",current,m.receipt(len(current)),"ALLOCATOR_FALLBACK" if m.fallbacks else None)
     except Hold as exc:
         # Prior bytes are reported as old, never as an accepted current state.

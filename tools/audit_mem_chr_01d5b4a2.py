@@ -173,7 +173,15 @@ def run(output):
              "planned_probe_rows":len(rows),"probe_status_counts":counts,
              "feasibility":audit.feasibility_summary(rows),
              "mandatory_negative_control":verdict,
-             "allocator_fallback_invocations":sum(bool(r.get("receipt",{}).get("allocator_fallbacks",0)) for r in rows if r.get("receipt")),
+             "allocator_fallback_invocations":sum(bool(r["receipt"]["allocator_fallbacks"]) for r in rows if r.get("receipt")),
+             "allocator_fallback_events":sum(r["receipt"]["allocator_fallbacks"] for r in rows if r.get("receipt")),
+             "final_selected_fallback_invocations":sum(r["receipt"]["final_selected_fallback"] for r in rows if r.get("receipt")),
+             "fallback_breakdown":{arm+"/"+str(cap):{
+                 "executed_cycles":sum(r["cycle"]>0 and bool(r.get("receipt")) for r in rows if r["arm"]==arm and r["cap"]==cap),
+                 "fallback_event_cycles":sum(bool(r["receipt"]["allocator_fallbacks"]) for r in rows if r["arm"]==arm and r["cap"]==cap and r.get("receipt")),
+                 "fallback_events":sum(r["receipt"]["allocator_fallbacks"] for r in rows if r["arm"]==arm and r["cap"]==cap and r.get("receipt")),
+                 "final_selected_fallback_cycles":sum(r["receipt"]["final_selected_fallback"] for r in rows if r["arm"]==arm and r["cap"]==cap and r.get("receipt"))
+             } for cap in audit.CAPS for arm in audit.ARMS},
              "baseline_probe_status_counts":base_summary["probe_status_counts"],
              "diagnostic_resource_checks":diagnostics,
              "resource_measurement":"Linux fresh parent, one worker, wait/reaped RUSAGE_CHILDREN; includes worker startup; not tariff"}
