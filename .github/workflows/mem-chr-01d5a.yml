@@ -1,0 +1,22 @@
+name: MEM-CHR-01D.5A protocol conformance only
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d4-progressive-reflection]
+permissions:
+  contents: read
+jobs:
+  protocol-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Protocol and retained unit checks only
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Verify protocol-only scope
+        run: |
+          PYTHONPATH=src python3 -c 'from rgd_memory.research.mem_chr_01d5a import read_protocol; p=read_protocol("research/mem_chr_01d5/protocol.json"); print("MEM01D5A_PROTOCOL_CANDIDATE_VALID; comparative_execution_allowed="+str(p["comparative_execution_allowed"]))'

@@ -1,0 +1,140 @@
+{
+  "format": "mem-chr-01d5a-protocol-v1",
+  "maturity": "CANDIDATE_PRE_REGISTRATION",
+  "synthetic_only": true,
+  "comparative_execution_allowed": false,
+  "parent_commit": "c2ff740b23d18d16ec9d1f4e37871c6b8d9a55fb",
+  "arms": [
+    {
+      "id": "M0",
+      "policy": "age_only"
+    },
+    {
+      "id": "M1",
+      "policy": "static_dependency_value"
+    },
+    {
+      "id": "M2",
+      "policy": "reflective_demand"
+    },
+    {
+      "id": "M3",
+      "policy": "active_nonreflective"
+    },
+    {
+      "id": "M4",
+      "policy": "shuffled_review_control"
+    }
+  ],
+  "primary": {
+    "treatment": "M2",
+    "control": "M3",
+    "budget": "medium",
+    "endpoint": "heldout_local_exact_given_reference_certain",
+    "unit": "life",
+    "practical_margin": {
+      "numerator": 3,
+      "denominator": 100
+    },
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 150503,
+    "interval": "two_sided_percentile_95",
+    "confirmatory_comparisons": 1
+  },
+  "design": {
+    "cue_regimes": [
+      "predictive_past_cues",
+      "independent_future_demand",
+      "regime_shift",
+      "misleading_past_cues"
+    ],
+    "dependency_regimes": [
+      "distinct_alternatives",
+      "shared_and_joint_roots"
+    ],
+    "development_lives_per_stratum": 8,
+    "evaluation_lives_per_stratum": 32,
+    "cycles": 12,
+    "checkpoints": [
+      4,
+      8,
+      12
+    ],
+    "catalog_queries_per_checkpoint": 4,
+    "heldout_queries_per_checkpoint": 4,
+    "minimum_reference_certain_heldout_per_life": 1,
+    "world_counts": [
+      8,
+      16,
+      32
+    ],
+    "maximum_factors": 10,
+    "maximum_dependency_refs": 12
+  },
+  "budgets": {
+    "local_persistent_bytes": {
+      "mode": "development_only_calibration",
+      "round_up_bytes": 64,
+      "ratios_percent": {
+        "low": 40,
+        "medium": 60,
+        "high": 80
+      },
+      "minimum": "maximum_development_mandatory_state_bytes",
+      "require_strictly_increasing": true,
+      "minimum_pressure_lives_fraction": {
+        "numerator": 1,
+        "denominator": 2
+      }
+    },
+    "scratch_serialized_bytes": 65536,
+    "policy_work_units_per_cycle": 100000,
+    "policy_source_read_bytes_per_cycle": 2048,
+    "diagnostic_work_units_per_checkpoint": 20000,
+    "diagnostic_source_read_bytes_per_checkpoint": 1024,
+    "rollover": false,
+    "work_cost": {
+      "read_byte": 1,
+      "write_byte": 1,
+      "world_predicate_test": 4,
+      "dependency_ref_check": 8,
+      "candidate_evaluation": 16,
+      "review_artifact_attempt": 32,
+      "operation_attempt": 16,
+      "scalar_operation": 1
+    }
+  },
+  "gates": [
+    "protocol_review",
+    "generator_and_policies_pinned",
+    "development_calibration_frozen",
+    "test_seed_commitment_and_custody",
+    "independent_oracle_and_resource_audit",
+    "complete_paired_inventory",
+    "zero_false_certainty",
+    "zero_omitted_possible_answer",
+    "zero_denied_disclosure",
+    "zero_inconsistency_misclassification",
+    "zero_future_leakage",
+    "zero_unaccounted_budget_or_overrun",
+    "zero_unsupported_physical_promotion",
+    "immutable_raw_evidence"
+  ],
+  "freeze": {
+    "stage": "01D.5B",
+    "required": [
+      "protocol_commit",
+      "generator_commit",
+      "policy_commit",
+      "oracle_commit",
+      "serializer_and_accounting_commit",
+      "analysis_commit",
+      "development_manifest",
+      "frozen_budget_values",
+      "test_seed_commitment",
+      "heldout_custody_and_access_log",
+      "review_disposition"
+    ],
+    "all_pending": true
+  }
+}
