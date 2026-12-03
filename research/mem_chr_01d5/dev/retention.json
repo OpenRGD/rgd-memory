@@ -1,0 +1,28 @@
+{
+  "profile": "mem-chr-01d5b1-retained-dev-manifest-v1",
+  "workflow_run": 47103474961,
+  "job": 144242995358,
+  "attempt": 1,
+  "execution_head": "df53f3139ec8cbcc5a1f7f114e0ac2de0f49802a",
+  "original_file": {
+    "bytes": 18133,
+    "git_blob_sha1": "bd2f546cb85cb6e07ebf6ad5a05083688824839e",
+    "sha256": "009df322e7491d994060e608290f65a93b6ee7ec4eb678d764d0a106c17ad347"
+  },
+  "original_file_path": "research/mem_chr_01d5/dev/runs/47103474961-1/manifest.json",
+  "verification": "ordered original log chunks; separate SHA-256 checked against empty/abc vectors; Git blob identity equals runner output",
+  "artifact": {
+    "id": 15717541092,
+    "name": "mem-chr-01d5b1-development-47103474961",
+    "reported_digest": "sha256:a04cc21c194d902f32f181462b31654afc78f4d5965c145f75d2804dc23e9dc0",
+    "zip_bytes_independently_verified": false
+  },
+  "serialized_data_bytes": {
+    "policy": 740951,
+    "evaluator": 238930
+  },
+  "synthetic_only": true,
+  "development_only": true,
+  "comparative_execution_allowed": false,
+  "evaluation_cohort_generated": false
+}
