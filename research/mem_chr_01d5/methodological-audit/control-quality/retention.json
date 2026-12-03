@@ -1,0 +1,69 @@
+{
+  "profile": "mem-chr-01d5b4c3-retention-v1",
+  "execution_head": "43df303186bf2f2b102b9dcdd473fdd8850e3b53",
+  "workflow_run": 47172918555,
+  "job": 144490871966,
+  "attempt": 1,
+  "source": {
+    "calibration_run": 47164391004,
+    "exposure_run": 47167135708,
+    "cost_run": 47169682866,
+    "cost_retention_git_blob": "f60a0192fa402767d67d0ffb987dfc3213c8fcab",
+    "primary_rows_reaudited": 12480,
+    "diagnostic_rows_reaudited": 2880,
+    "exposure_rows_joined": 4608,
+    "cost_primary_rows_joined": 11520,
+    "cost_diagnostic_rows_joined": 2880
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/control-quality/runs/47172918555-1/summary.json",
+    "bytes": 117840,
+    "sha256": "52385d9862e7572afb04440ef63d4b2a7a6f3a9091051fa2032e70bf8b49a25e",
+    "git_blob_sha1": "2568c335aaca69d4b69b1b7968563acd7d8a3bbc"
+  },
+  "details": [
+    {
+      "level": "low",
+      "path": "research/mem_chr_01d5/methodological-audit/control-quality/runs/47172918555-1/low-controls.json.gz",
+      "bytes": 144306,
+      "sha256": "1ec637c5044056c89fbd36523e23697c6eb5b852e5af04f8d04f8d16e6dff3a5",
+      "git_blob_sha1": "6fbc233df51d2a48cb4931ecc3f90878ab2c3357",
+      "raw_bytes": 3745491,
+      "raw_sha256": "82bb37c99ba14ef23852f1c71e8738cb6628dec52e3b851e0254f851de080b91",
+      "rows": 2304,
+      "pairs": 1536,
+      "diagnostic_pairs": 192
+    },
+    {
+      "level": "medium",
+      "path": "research/mem_chr_01d5/methodological-audit/control-quality/runs/47172918555-1/medium-controls.json.gz",
+      "bytes": 148434,
+      "sha256": "cc649ee9638b125fa7e301ff47324231343a0ed43d1b0dc399bf67beae521d00",
+      "git_blob_sha1": "da1d898e9b6bc719b90521725ca7e8e778d49a7b",
+      "raw_bytes": 3760002,
+      "raw_sha256": "6fca23b3a286f646d273e83d6715018e101a5f8a56b2a4f20b96caa474b7254b",
+      "rows": 2304,
+      "pairs": 1536,
+      "diagnostic_pairs": 192
+    },
+    {
+      "level": "high",
+      "path": "research/mem_chr_01d5/methodological-audit/control-quality/runs/47172918555-1/high-controls.json.gz",
+      "bytes": 150203,
+      "sha256": "f75e3ddbc0ccb577a214d7a9078b2b2c919085033bacc342bb89db7eb5a8c7ab",
+      "git_blob_sha1": "16b4689046c9bafbec14e547c07e538f57409f79",
+      "raw_bytes": 3752703,
+      "raw_sha256": "a94597cc8c6b260bce815901275b4af830c46f2b2fce7e73f1b62005b4b3a018",
+      "rows": 2304,
+      "pairs": 1536,
+      "diagnostic_pairs": 192
+    }
+  ],
+  "verification": "Original ordered log chunks decoded, exact lengths and SHA-256 independently verified using SHA-256 implementation self-tested on empty and abc. Git blob identities match runner outputs. Runner verified source raw hashes and gzip round trips; artifact ZIPs not separately downloaded or independently decompressed in this retention step.",
+  "policy_trajectories_reexecuted": false,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "capacities_frozen": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
