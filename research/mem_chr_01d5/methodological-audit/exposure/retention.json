@@ -1,0 +1,36 @@
+{
+  "profile": "mem-chr-01d5b4c1-retention-v1",
+  "execution_head": "156206345bda8796b6b8f7296a265d99d8810043",
+  "workflow_run": 47167135708,
+  "job": 144470199322,
+  "attempt": 1,
+  "source": {
+    "calibration_head": "85e93d58cad56f81faea73b8db65992904c23b82",
+    "workflow_run": 47164391004,
+    "summary_sha256": "8268672d47eb022b0a8e42b4db3bbf9275f89f06db20319c9015a7018640439a",
+    "calibration_sha256": "61b6946f39fea0f7f59a6895cf48b1e3faa23011152eda46ea7a3863c26c4e52",
+    "primary_rows_reaudited": 12480,
+    "diagnostic_rows_reaudited": 2880
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/exposure/runs/47167135708-1/summary.json",
+    "bytes": 67514,
+    "sha256": "8f31419e9ff09dc95b327f02a74aa11f39cee5c5c8a20d567408995676bb332b",
+    "git_blob_sha1": "30c51695c7918c3237742f1394c2610893a4f9da"
+  },
+  "detail": {
+    "path": "research/mem_chr_01d5/methodological-audit/exposure/runs/47167135708-1/exposure-rows.json.gz",
+    "bytes": 241649,
+    "sha256": "ddfa4f6dd7ad95df4f0d649bb6e434d49b72e1bf8a5ad3f42e3fcebdf29bc4ac",
+    "git_blob_sha1": "9e9800cb17334d771ca88eb9aad0403091325824",
+    "raw_bytes": 4451574,
+    "raw_sha256": "c5629ac321d8acce123b3c20a4d05a48141b3f3fa339cd47ea33037be7421b43"
+  },
+  "verification": "Exact original ordered log chunks decoded and SHA-256 independently verified using SHA-256 implementation self-tested on empty and abc; returned Git blob IDs equal runner IDs. Runner verified detailed gzip round trip and source raw shard digests, no separate artifact ZIP download. No new policy trajectory or knowledge scoring during evidence analysis/retention.",
+  "policy_trajectories_reexecuted": false,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "capacities_frozen": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
