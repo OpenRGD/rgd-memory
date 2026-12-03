@@ -1,0 +1,27 @@
+{
+  "profile": "mem-chr-01d5b4a-retention-v1",
+  "execution_head": "48404412caf6988e22f91d63afe09cf10a222305",
+  "workflow_run": 47128364923,
+  "job": 144330907875,
+  "attempt": 1,
+  "artifact": {
+    "id": 15734701118,
+    "bytes": 71415,
+    "sha256": "f05976edd15aed37f9fa509f95afb5052faa4ba0bb91da18c89f92d52eb384cd",
+    "downloaded_zip_sha256_verified": true,
+    "report_json": {
+      "bytes": 1351354,
+      "sha256": "a18754348d2ed1be18d1fef6ac52e4eabfe8188b64701a7b3c679cfb7827059b"
+    },
+    "summary_json": {
+      "bytes": 5584,
+      "sha256": "ebbb54bc24270de1f5885227168eb0b0e7fdea372cbf849edb4a1de0b12d9ba5",
+      "git_blob_sha1": "265af58a9cfe019a3bca0d3311c78d96deb0ed30"
+    },
+    "all_entry_hashes_verified": true
+  },
+  "retained_summary": "research/mem_chr_01d5/resource-audit/runs/47128364923-1/summary.json",
+  "raw_report_location": "original verified workflow artifact; not duplicated in Git",
+  "full_internal_accounting_verified": false,
+  "comparative_execution_allowed": false
+}
