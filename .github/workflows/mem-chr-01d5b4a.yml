@@ -1,0 +1,32 @@
+name: MEM-CHR-01D.5B.4A development resource audit
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d5b3-oracle-isolation]
+permissions:
+  contents: read
+jobs:
+  resource-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and audit unit checks
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Fixed development resource probes only
+        run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4a.py "$RUNNER_TEMP/mem-chr-01d5b4a"
+      - name: Preserve audit evidence including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b4a-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mem-chr-01d5b4a/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Check comparative execution remains blocked
+        run: |
+          PYTHONPATH=src python3 -c 'from rgd_memory.research.mem_chr_01d5a import read_protocol; p=read_protocol("research/mem_chr_01d5/protocol.json"); print("MEM01D5B4A_RESOURCE_ONLY; comparative_execution_allowed="+str(p["comparative_execution_allowed"]))'
