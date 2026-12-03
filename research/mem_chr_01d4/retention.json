@@ -1,0 +1,40 @@
+{
+  "profile": "mem-chr-01d4-retained-characterization-v1",
+  "workflow_run": 47070587226,
+  "job": 144128672776,
+  "attempt": 1,
+  "execution_head": "8f1b7a73a70628b64223057d4e3c127a3556bdbe",
+  "original_file": {
+    "bytes": 14079,
+    "git_blob_sha1": "d65cdaeb8ecb43bd48bacc0071fd76f550b01d99",
+    "sha256": "e96034b94eb1d2e8a466f232df40b210370a80d71332d376ee26c01e862f01bd"
+  },
+  "original_file_path": "research/mem_chr_01d4/runs/47070587226-1/characterization.json",
+  "verification": "ordered original log chunks; separate SHA-256 checked against empty/abc vectors; Git blob identity equals runner output",
+  "earlier_run": {
+    "id": 47070356405,
+    "head": "06da6c1aa15d36cddf75256504c99dceacef94f1",
+    "same_report_sha256": true
+  },
+  "synthetic_only": true,
+  "oneiric_generator_executed": false,
+  "physical_learning_verified": false,
+  "history_committed": false,
+  "summary": {
+    "coarsening_loses_trace_only_after_both": true,
+    "cold_retains_bits": true,
+    "hypothesis_unknown_before_observation": true,
+    "later_candidate_refuted": true,
+    "new_observation_supports": true,
+    "new_scope_denies_removed_query": true,
+    "no_physical_or_history_promotion": true,
+    "old_coarse_factor_not_hydrated": true,
+    "old_reason_and_new_gap_preserved": true,
+    "original_frame_unchanged": true,
+    "review_context_hold": true,
+    "review_does_not_change_truth": true,
+    "review_revalidation_after_local_restore": true,
+    "shared_root_loss_visible": true,
+    "warm_recovers_same_view": true
+  }
+}

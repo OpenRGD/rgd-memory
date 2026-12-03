@@ -1,0 +1,593 @@
+{
+  "actual_erasures": 0,
+  "branch_denied_trace": "ACCESS_DENIED",
+  "checks": {
+    "coarsening_loses_trace_only_after_both": true,
+    "cold_retains_bits": true,
+    "hypothesis_unknown_before_observation": true,
+    "later_candidate_refuted": true,
+    "new_observation_supports": true,
+    "new_scope_denies_removed_query": true,
+    "no_physical_or_history_promotion": true,
+    "old_coarse_factor_not_hydrated": true,
+    "old_reason_and_new_gap_preserved": true,
+    "original_frame_unchanged": true,
+    "review_context_hold": true,
+    "review_does_not_change_truth": true,
+    "review_revalidation_after_local_restore": true,
+    "shared_root_loss_visible": true,
+    "warm_recovers_same_view": true
+  },
+  "episodes": [
+    {
+      "action": "first fixture action",
+      "capture_step": 20,
+      "observed_outcome": "first recorded outcome",
+      "recorded_reason": "recorded reason, not causal fact",
+      "ref": "episode@1",
+      "trace_refs": [
+        "A@1",
+        "raw@1",
+        "C@1",
+        "sensor@1"
+      ]
+    },
+    {
+      "action": "second fixture action",
+      "capture_step": 30,
+      "observed_outcome": "second recorded outcome",
+      "recorded_reason": null,
+      "ref": "episode@2",
+      "trace_refs": [
+        "D@1",
+        "new-root@1"
+      ]
+    }
+  ],
+  "history_committed": false,
+  "notes": "Constructed ordinals, masks, demand and independent-by-fixture roots. Payload bits exclude metadata/root costs. B4 is a separate scope branch, not causal continuation.",
+  "oneiric_generator_executed": false,
+  "physical_learning_verified": false,
+  "profile": "mem-chr-01d4-constructed-demo-v1",
+  "reviews": [
+    {
+      "artifacts": [
+        {
+          "kind": "TAG",
+          "query": "trace",
+          "text": "revisit input"
+        },
+        {
+          "kind": "REMINDER",
+          "query": "joint",
+          "text": "inspect joint dependency"
+        },
+        {
+          "kind": "LESSON_CANDIDATE",
+          "query": "hypothesis",
+          "text": "test proposed explanation"
+        }
+      ],
+      "evidence": [
+        "A@1",
+        "raw@1",
+        "C@1",
+        "sensor@1"
+      ],
+      "outcome": "REVIEW_COMPLETED",
+      "predecessor": null,
+      "ref": "review@1",
+      "step": 24,
+      "subject": "episode@1",
+      "suggestions": [
+        [
+          "trace",
+          8
+        ],
+        [
+          "joint",
+          7
+        ],
+        [
+          "hypothesis",
+          5
+        ]
+      ]
+    },
+    {
+      "artifacts": [
+        {
+          "kind": "RETROSPECTIVE_INTERPRETATION",
+          "query": "hypothesis",
+          "text": "candidate competing account"
+        },
+        {
+          "kind": "HYPOTHESIS",
+          "query": "hypothesis",
+          "text": "test opposite claim"
+        }
+      ],
+      "evidence": [
+        "D@1",
+        "new-root@1"
+      ],
+      "outcome": "REVIEW_COMPLETED",
+      "predecessor": null,
+      "ref": "review@2",
+      "step": 34,
+      "subject": "episode@2",
+      "suggestions": [
+        [
+          "hypothesis",
+          7
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 24,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A0_exact",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [
+        "outcome",
+        "joint"
+      ],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "UNKNOWN",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 24,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A1_cold_outcome",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 9,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 24,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A2_warm_same_payload",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A3_coarsen_one_alternative",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [
+        "trace",
+        "joint"
+      ],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "payload_bits": 16,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A4_coarsen_both",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 6,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A5_explicit_source_restore",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [
+        "trace",
+        "joint"
+      ],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A6_shared_root_absent",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 6,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "INITIAL",
+      "scope": "synthetic:lab@1",
+      "stage": "A7_shared_root_restored",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "CURRENT_LOCAL_CANDIDATE",
+      "scope": "synthetic:lab@1",
+      "stage": "B1_reflective_candidate_adopted",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 5,
+        "joint": 7,
+        "outcome": 5,
+        "trace": 8
+      }
+    },
+    {
+      "lost": [
+        "trace",
+        "joint"
+      ],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "UNKNOWN",
+        "outcome": "PROVED_TRUE",
+        "trace": "UNKNOWN"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "HOLD_REVALIDATION",
+      "scope": "synthetic:lab@1",
+      "stage": "B2_review_context_held",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 6,
+      "weights": {
+        "hypothesis": 0,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 20,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "CURRENT_LOCAL_CANDIDATE",
+      "scope": "synthetic:lab@1",
+      "stage": "B3_context_restored",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 5,
+        "joint": 7,
+        "outcome": 5,
+        "trace": 8
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "UNKNOWN",
+        "outcome": "PROVED_TRUE"
+      },
+      "payload_bits": 8,
+      "reference": {
+        "hypothesis": "UNKNOWN",
+        "outcome": "PROVED_TRUE"
+      },
+      "review_status": "FRESH_SCOPE",
+      "scope": "synthetic:held@2",
+      "stage": "B4_separate_requalified_branch",
+      "unknown_full": [
+        "hypothesis"
+      ],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 0,
+        "outcome": 5
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 28,
+      "reference": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "FRESH_SCOPE",
+      "scope": "synthetic:lab@2",
+      "stage": "C1_new_observation",
+      "unknown_full": [],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 5,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 28,
+      "reference": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "CURRENT_LOCAL_CANDIDATE",
+      "scope": "synthetic:lab@2",
+      "stage": "C2_second_reflection",
+      "unknown_full": [],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 7,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    },
+    {
+      "lost": [],
+      "online": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "payload_bits": 36,
+      "reference": {
+        "hypothesis": "PROVED_TRUE",
+        "joint": "PROVED_TRUE",
+        "outcome": "PROVED_TRUE",
+        "trace": "PROVED_TRUE"
+      },
+      "review_status": "FRESH_SCOPE",
+      "scope": "synthetic:lab@3",
+      "stage": "C3_later_independent_observation",
+      "unknown_full": [],
+      "weighted_loss": 0,
+      "weights": {
+        "hypothesis": 5,
+        "joint": 4,
+        "outcome": 5,
+        "trace": 2
+      }
+    }
+  ],
+  "synthetic_only": true,
+  "validations": [
+    {
+      "combined_status": "PROVED_TRUE",
+      "history_committed": false,
+      "new_scope": "synthetic:lab@2",
+      "observation_ref": "D@1",
+      "observation_status": "PROVED_TRUE",
+      "outcome": "SUPPORTED_IN_FIXTURE",
+      "physical_verified": false,
+      "prior_scope": "synthetic:lab@1",
+      "proposed": true,
+      "query": "hypothesis",
+      "review_ref": "review@1"
+    },
+    {
+      "combined_status": "PROVED_TRUE",
+      "history_committed": false,
+      "new_scope": "synthetic:lab@3",
+      "observation_ref": "E@1",
+      "observation_status": "PROVED_TRUE",
+      "outcome": "REFUTED_IN_FIXTURE",
+      "physical_verified": false,
+      "prior_scope": "synthetic:lab@2",
+      "proposed": false,
+      "query": "hypothesis",
+      "review_ref": "review@2"
+    }
+  ]
+}
