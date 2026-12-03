@@ -89,29 +89,54 @@ def validate_header(header):
     require(header["catalog"]==expected,"header catalog")
 
 
+def scoped_ordinal(ref,life,rev,kind):
+    prefix=f"{kind}-{life}-r{rev}-"
+    require(type(ref) is str and ref.startswith(prefix) and ref[len(prefix):] in ("1","2","3","4","5"),
+            "scoped reference")
+    return (rev-1)*6+int(ref[len(prefix):])
+
+
 def public_packet(packet):
     fields(packet,"cycle scope revision context_changed episode new_factors eligible_refs source_readable_refs")
-    fields(packet["episode"],"ref topic outcome recorded_reason operational_query new_factor_ref")
-    require(bounded(packet["cycle"],1,12) and packet["revision"]==1+(packet["cycle"]-1)//6
-            and packet["context_changed"] is (packet["cycle"]==7),"packet chronology")
+    ep=packet["episode"]
+    fields(ep,"ref topic outcome recorded_reason operational_query new_factor_ref")
+    cycle=packet["cycle"]
+    rev=packet["revision"]
+    require(bounded(cycle,1,12) and type(rev) is int and rev==1+(cycle-1)//6
+            and packet["context_changed"] is (cycle==7),"packet chronology")
+    require(type(packet["scope"]) is str and packet["scope"].endswith(f"-r{rev}"),"scope shape")
+    life=packet["scope"][:-3]
+    require(len(life)==33 and life[0]=="l" and all(c in "0123456789abcdef" for c in life[1:]),"Life identity")
+    require(ep["ref"]==f"e-{life}-{cycle}" and ep["topic"] in ("xy","xz","yz")
+            and ep["outcome"] in ("OK","FAIL") and ep["recorded_reason"] in (None,"SCHEDULED_TASK")
+            and ep["operational_query"] in tuple(ep["topic"]),"episode payload")
     for k in ("eligible_refs","source_readable_refs"):
         require(type(packet[k]) is list and len(packet[k])<=12 and
-                all(type(r) is str for r in packet[k]) and packet[k]==sorted(set(packet[k])),
-                "packet refs")
-    require(type(packet["new_factors"]) is list and len(packet["new_factors"])<=1,"intake bound")
+                all(type(r) is str and r and r[0] in ("f","s") and
+                    scoped_ordinal(r,life,rev,r[0])<=cycle for r in packet[k])
+                and packet[k]==sorted(set(packet[k])),"packet refs")
+    require(set(packet["source_readable_refs"])<=set(packet["eligible_refs"]),"readable scope")
+    offset=1+(cycle-1)%6
+    require(type(packet["new_factors"]) is list and len(packet["new_factors"])==int(offset!=6),"intake bound")
     for f in packet["new_factors"]:
         fields(f,"ref roots allowed capture_cycle")
-        require(type(f["roots"]) is list and 1<=len(f["roots"])<=12 and
-                all(type(r) is str for r in f["roots"]) and type(f["allowed"]) is int,
-                "factor record")
+        require(f["capture_cycle"]==cycle and scoped_ordinal(f["ref"],life,rev,"f")==cycle
+                and type(f["roots"]) is list and len(f["roots"])==1
+                and scoped_ordinal(f["roots"][0],life,rev,"s")<=cycle
+                and bounded(f["allowed"],1,(1<<32)-1)
+                and refs(f)<=set(packet["source_readable_refs"]),"factor record")
+    require(ep["new_factor_ref"]==(packet["new_factors"][0]["ref"] if packet["new_factors"] else None),
+            "episode/factor binding")
+    return life
 
 
 class Broker:
     """Trusted evaluator current prefix; only named, readable factor replies."""
     def __init__(self,packets,*,diagnostic=False):
         require(type(packets) is tuple and 1<=len(packets)<=12,"prefix")
-        for packet in packets:
-            public_packet(packet)
+        lives={public_packet(packet) for packet in packets}
+        require(len(lives)==1,"prefix Life mismatch")
+        self.life=next(iter(lives))
         self.packet=packets[-1]
         cycle=self.packet["cycle"]
         require([p["cycle"] for p in packets]==list(range(1,cycle+1)),"prefix sequence")
@@ -168,6 +193,8 @@ def check_receipt(receipt,raw,prior_bytes,packet_bytes,cap,broker,*,diagnostic=F
     require(max(prior_bytes+packet_bytes,len(raw))<=receipt["scratch_peak"]<=65536,"scratch lower/upper bound")
     require(receipt["source_bytes"]==receipt["source_observed_bytes"]==actual<= (1024 if diagnostic else 2048)
             and receipt["source_attempts"]==attempts and receipt["source_port_fault"] is False,"source transcript")
+    if broker:
+        require(all(r["status"] in ("DELIVERED","TOO_LARGE") for r in broker.transcript),"source fault in transcript")
     require(counts["read_byte"]>=prior_bytes+packet_bytes+actual and counts["write_byte"]>=len(raw)
             and counts["operation_attempt"]>=attempts,"observed I/O lower bounds")
     require(receipt["diagnostic"] is diagnostic and receipt["modeled_not_measured"] is True,"receipt phase")
@@ -186,7 +213,8 @@ def audit_state(raw,prior,header,broker,arm,mandatory=frozenset()):
     p=broker.packet
     require(s["profile"]=="mem-chr-01d5b2-state-v1" and s["arm"]==arm
             and all(s[k]==header[k] for k in ("life","world_count","catalog")),"header/arm")
-    require(all(s[k]==p[k] for k in ("cycle","revision","scope","eligible_refs")),"state current scope")
+    require(broker.life==header["life"] and all(s[k]==p[k] for k in ("cycle","revision","scope","eligible_refs")),
+            "state current scope")
     n=s["world_count"]
     previous=strict(prior) if prior else None
     old=previous if previous and previous["scope"]==s["scope"] else None

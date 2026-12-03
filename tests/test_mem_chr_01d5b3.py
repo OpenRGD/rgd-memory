@@ -234,6 +234,37 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(report["answers"][1]["local"]["status"],"ACCESS_DENIED")
         self.assertNotEqual(report["diagnostic_state_sha256"],local.sha256)
 
+    def test_hidden_demand_differential_actual_worker(self):
+        # Same public observations, different future regime. No evaluation
+        # predicate or answer enters either worker run.
+        a,private_a=gen.build_development_life(0,gen.KINDS[0],gen.protocol.ROOTS[0])
+        b,private_b=gen.build_development_life(0,gen.KINDS[3],gen.protocol.ROOTS[0])
+        self.assertNotEqual(private_a,private_b)
+        self.assertEqual(wire(a),wire(b))
+        def execute(public):
+            header={k:public[k] for k in ("life","world_count","catalog")}
+            packets=tuple(public["packets"])
+            raw,_=iso.initialize("M2",header,8192)
+            for i in range(4):
+                lock,report=iso.advance(raw,header,"M2",packets[:i+1],8192)
+                self.assertIsNotNone(lock,report)
+                raw=lock.raw
+            return lock.sha256,raw
+        self.assertEqual(execute(a),execute(b))
+        print("MEM01D5B3_DEMAND_DIFFERENTIAL_PASS")
+
+    def test_nested_hidden_value_rejected_before_worker(self):
+        h,p,_=fixture()
+        raw,_=iso.initialize("M1",h,8192)
+        for key,value in (("recorded_reason","future-answer"),("outcome",{"heldout":1}),
+                          ("new_factor_ref","future-ref")):
+            bad=deepcopy(p[0])
+            bad["episode"][key]=value
+            with patch.object(iso,"exchange") as call:
+                with self.assertRaises((ValueError,TypeError)):
+                    iso.advance(raw,h,"M1",(bad,),8192)
+                call.assert_not_called()
+
     def test_protocol_frame_bounds_and_duplicates(self):
         with self.assertRaises(ValueError):
             strict(b'{"a":1,"a":2}')

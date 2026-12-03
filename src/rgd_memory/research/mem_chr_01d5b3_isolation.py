@@ -151,9 +151,12 @@ def advance(prior,header,arm,packets,cap,mandatory=frozenset()):
     p=broker.packet
     oracle.validate_header(header)
     prev=strict(prior)
-    oracle.require(prev["cycle"]+1==p["cycle"] and prev["life"]==header["life"]
-                   and prev["arm"]==arm and p["scope"]==f'{header["life"]}-r{p["revision"]}',
-                   "prior/current scope")
+    oracle.require(broker.life==header["life"] and prev["cycle"]+1==p["cycle"] and
+                   prev["life"]==header["life"] and prev["arm"]==arm and
+                   p["scope"]==f'{header["life"]}-r{p["revision"]}',"prior/current scope")
+    oracle.require(all(oracle.bounded(f["allowed"],1,(1<<header["world_count"])-1)
+                       for f in broker.factors.values()),"factor mask domain")
+    oracle.require(type(mandatory) is frozenset and mandatory<=broker.eligible,"mandatory scope")
     encoded=wire(p)
     result,pid=exchange({"mode":"step","prior":prior.decode("ascii"),
                          "packet":encoded.decode("ascii"),"capacity":cap,
