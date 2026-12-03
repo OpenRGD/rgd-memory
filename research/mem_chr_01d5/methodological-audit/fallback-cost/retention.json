@@ -1,0 +1,68 @@
+{
+  "profile": "mem-chr-01d5b4c2-retention-v1",
+  "execution_head": "b8a9f474a675e59fdd364de95c50fb91227f4d13",
+  "workflow_run": 47169682866,
+  "job": 144479289614,
+  "attempt": 1,
+  "source": {
+    "calibration_run": 47164391004,
+    "calibration_head": "85e93d58cad56f81faea73b8db65992904c23b82",
+    "calibration_summary_sha256": "8268672d47eb022b0a8e42b4db3bbf9275f89f06db20319c9015a7018640439a",
+    "exposure_run": 47167135708,
+    "exposure_head": "6d5118ee6207c968f2ab918da552c3e557bb9d41",
+    "exposure_retention_git_blob": "0070041d7071b8c7d7a7bbaa9c3e95ca50f645b8",
+    "exposure_summary_sha256": "8f31419e9ff09dc95b327f02a74aa11f39cee5c5c8a20d567408995676bb332b",
+    "primary_rows_reaudited": 12480,
+    "diagnostic_rows_reaudited": 2880,
+    "exposure_rows_joined": 4608
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/fallback-cost/runs/47169682866-1/summary.json",
+    "bytes": 179851,
+    "sha256": "3cb9b27eb820d76d2ccc2e2129913dacbad9c472f7d334b1c738abd657c23388",
+    "git_blob_sha1": "284d3d319a6a5c13e393c8bced6a13fd36701164"
+  },
+  "details": [
+    {
+      "level": "low",
+      "path": "research/mem_chr_01d5/methodological-audit/fallback-cost/runs/47169682866-1/low-rows.json.gz",
+      "bytes": 385617,
+      "sha256": "619618cef53e0765570ccae2b5f7d104f2915c342e50c4b519ee163ae72452a1",
+      "git_blob_sha1": "e3a1b4164a12ed20cf7816f99af7819610d720b3",
+      "raw_bytes": 5632178,
+      "raw_sha256": "2f791a424345e211c38ae271f28f7bf5e8e5af1bb314643b1975608fabd00bad",
+      "primary_rows": 3840,
+      "diagnostic_rows": 960
+    },
+    {
+      "level": "medium",
+      "path": "research/mem_chr_01d5/methodological-audit/fallback-cost/runs/47169682866-1/medium-rows.json.gz",
+      "bytes": 393281,
+      "sha256": "3fb67509bf1b30cd487731d37b643a6db7de48bb38c27a319e674e1c7ffd0530",
+      "git_blob_sha1": "f8944270de0677505f4679409ef3f2959a30aa92",
+      "raw_bytes": 5658751,
+      "raw_sha256": "55f39d49e61aa495646883eb6ca98e43f97f48d28626a91c42d7a97256cfe6ba",
+      "primary_rows": 3840,
+      "diagnostic_rows": 960
+    },
+    {
+      "level": "high",
+      "path": "research/mem_chr_01d5/methodological-audit/fallback-cost/runs/47169682866-1/high-rows.json.gz",
+      "bytes": 387707,
+      "sha256": "d61a04e1082df89c628a8f54b5f3acef5ac7a45a636ee872a1d7f21eae7c1cde",
+      "git_blob_sha1": "1d22774e265f2ec09c53bf94d88121e1c3e9b1b9",
+      "raw_bytes": 5650683,
+      "raw_sha256": "6925df7aefd0172ef3d8d370e3e08a86ab13873ae566c1fb638c2c798f89997d",
+      "primary_rows": 3840,
+      "diagnostic_rows": 960
+    }
+  ],
+  "verification": "Original ordered log chunks decoded, exact lengths and SHA-256 independently verified using SHA-256 implementation self-tested on empty and abc. Git blob identities match runner outputs. Runner verified gzip round trips and original compressed/raw source hashes; artifact ZIPs not separately downloaded or independently decompressed in this retention step.",
+  "policy_trajectories_reexecuted": false,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "capacities_frozen": false,
+  "full_internal_accounting_verified": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
