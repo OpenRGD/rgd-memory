@@ -19,6 +19,19 @@ WORK_COST = {"read_byte": 1, "write_byte": 1, "world_predicate_test": 4,
              "review_artifact_attempt": 32, "operation_attempt": 16, "scalar_operation": 1}
 REGIMES = ("predictive_past_cues", "independent_future_demand", "regime_shift", "misleading_past_cues")
 ROOTS = ("distinct_alternatives", "shared_and_joint_roots")
+POLICIES = ("age_only", "static_dependency_value", "reflective_demand",
+            "active_nonreflective", "shuffled_review_control")
+GATES = ("protocol_review", "generator_and_policies_pinned",
+         "development_calibration_frozen", "test_seed_commitment_and_custody",
+         "independent_oracle_and_resource_audit", "complete_paired_inventory",
+         "zero_false_certainty", "zero_omitted_possible_answer", "zero_denied_disclosure",
+         "zero_inconsistency_misclassification", "zero_future_leakage",
+         "zero_unaccounted_budget_or_overrun", "zero_unsupported_physical_promotion",
+         "immutable_raw_evidence")
+FREEZE_REQUIRED = ("protocol_commit", "generator_commit", "policy_commit", "oracle_commit",
+                   "serializer_and_accounting_commit", "analysis_commit", "development_manifest",
+                   "frozen_budget_values", "test_seed_commitment",
+                   "heldout_custody_and_access_log", "review_disposition")
 
 
 def check(ok, msg):
@@ -44,39 +57,59 @@ def read_protocol(path):
     return p
 
 
+def exact_json(left, right):
+    """JSON equality that distinguishes booleans and numeric types."""
+    return json.dumps(left, sort_keys=True, separators=(",", ":"), allow_nan=False) == json.dumps(
+        right, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
 def validate_protocol(p):
-    check(type(p) is dict and p["format"] == "mem-chr-01d5a-protocol-v1", "format")
+    check(type(p) is dict and set(p) == {
+        "format", "maturity", "synthetic_only", "comparative_execution_allowed",
+        "parent_commit", "arms", "primary", "design", "budgets", "gates", "freeze"},
+        "protocol fields")
+    check(p["format"] == "mem-chr-01d5a-protocol-v1", "format")
     check(p["maturity"] == "CANDIDATE_PRE_REGISTRATION" and p["synthetic_only"] is True
           and p["comparative_execution_allowed"] is False, "research boundary")
     check(p["parent_commit"] == "c2ff740b23d18d16ec9d1f4e37871c6b8d9a55fb", "parent")
-    check(tuple(a["id"] for a in p["arms"]) == ARMS, "arms")
-    check(p["primary"] == {"treatment":"M2","control":"M3","budget":"medium",
+    check(exact_json(p["arms"], [{"id": a, "policy": q} for a,q in zip(ARMS,POLICIES)]), "arms")
+    check(exact_json(p["primary"], {"treatment":"M2","control":"M3","budget":"medium",
           "endpoint":"heldout_local_exact_given_reference_certain","unit":"life",
           "practical_margin":{"numerator":3,"denominator":100},"bootstrap_replicates":10000,
           "bootstrap_seed":150503,"interval":"two_sided_percentile_95",
-          "confirmatory_comparisons":1}, "primary contract")
+          "confirmatory_comparisons":1}), "primary contract")
     d = p["design"]
-    check(tuple(d["cue_regimes"]) == REGIMES and tuple(d["dependency_regimes"]) == ROOTS,
-          "strata")
+    check(type(d) is dict and set(d) == {
+        "cue_regimes", "dependency_regimes", "development_lives_per_stratum",
+        "evaluation_lives_per_stratum", "cycles", "checkpoints",
+        "catalog_queries_per_checkpoint", "heldout_queries_per_checkpoint",
+        "minimum_reference_certain_heldout_per_life", "world_counts",
+        "maximum_factors", "maximum_dependency_refs"}, "design fields")
+    check(exact_json(d["cue_regimes"], list(REGIMES)) and
+          exact_json(d["dependency_regimes"], list(ROOTS)), "strata")
     for k, expected in {"development_lives_per_stratum":8,"evaluation_lives_per_stratum":32,
                         "cycles":12,"checkpoints":[4,8,12],"catalog_queries_per_checkpoint":4,
                         "heldout_queries_per_checkpoint":4,"minimum_reference_certain_heldout_per_life":1,
                         "world_counts":[8,16,32],"maximum_factors":10,"maximum_dependency_refs":12}.items():
-        check(type(d[k]) is type(expected) and d[k] == expected, "design: " + k)
+        check(exact_json(d[k], expected), "design: " + k)
     b = p["budgets"]
-    check(b["work_cost"] == WORK_COST and b["rollover"] is False, "cost schedule")
+    check(type(b) is dict and set(b) == {
+        "local_persistent_bytes", "scratch_serialized_bytes", "policy_work_units_per_cycle",
+        "policy_source_read_bytes_per_cycle", "diagnostic_work_units_per_checkpoint",
+        "diagnostic_source_read_bytes_per_checkpoint", "rollover", "work_cost"}, "budget fields")
+    check(exact_json(b["work_cost"], WORK_COST) and b["rollover"] is False, "cost schedule")
     for k, expected in {"scratch_serialized_bytes":65536,"policy_work_units_per_cycle":100000,
                         "policy_source_read_bytes_per_cycle":2048,
                         "diagnostic_work_units_per_checkpoint":20000,
                         "diagnostic_source_read_bytes_per_checkpoint":1024}.items():
         check(type(b[k]) is int and b[k] == expected, "budget: " + k)
-    check(b["local_persistent_bytes"] == {"mode":"development_only_calibration","round_up_bytes":64,
+    check(exact_json(b["local_persistent_bytes"], {"mode":"development_only_calibration","round_up_bytes":64,
           "ratios_percent":{"low":40,"medium":60,"high":80},
           "minimum":"maximum_development_mandatory_state_bytes","require_strictly_increasing":True,
-          "minimum_pressure_lives_fraction":{"numerator":1,"denominator":2}}, "calibration rule")
-    check(len(p["gates"]) == len(set(p["gates"])) == 14, "gate registry")
-    check(p["freeze"]["stage"] == "01D.5B" and p["freeze"]["all_pending"] is True
-          and len(set(p["freeze"]["required"])) == 11, "freeze remains pending")
+          "minimum_pressure_lives_fraction":{"numerator":1,"denominator":2}}), "calibration rule")
+    check(exact_json(p["gates"], list(GATES)), "gate registry")
+    check(exact_json(p["freeze"], {"stage":"01D.5B","required":list(FREEZE_REQUIRED),
+                                  "all_pending":True}), "freeze remains pending")
 
 
 def ceil_fraction(x):
@@ -187,7 +220,8 @@ def validate_full_inventory(inventory):
     units = defaultdict(set)
     lives = defaultdict(set)
     for s,life,unit,status in inventory:
-        check(s in strata, "unknown planned stratum")
+        check(type(s) is str and s in strata and type(life) is str and bool(life)
+              and type(unit) is str and status in STATUSES, "unknown planned inventory entry")
         check(unit not in units[(s,life)], "duplicate unit")
         units[(s,life)].add(unit)
         lives[s].add(life)
@@ -202,9 +236,13 @@ def summarize_pairs(pairs, *, replicates=10000, seed=150503):
     check(type(replicates) is int and 1 <= replicates <= 10000 and type(seed) is int, "bootstrap parameters")
     by=defaultdict(list)
     seen=set()
+    unique_lives=set()
     for s,life,d in sorted(pairs):
-        check((s,life) not in seen and type(d) is Fraction and -1<=d<=1, "paired score")
+        check(type(s) is str and bool(s) and type(life) is str and bool(life) and
+              life not in unique_lives and (s,life) not in seen and
+              type(d) is Fraction and -1<=d<=1, "paired score")
         seen.add((s,life))
+        unique_lives.add(life)
         by[s].append(d)
     check(bool(by), "no pairs")
     groups=[by[s] for s in sorted(by)]
@@ -223,3 +261,21 @@ def summarize_pairs(pairs, *, replicates=10000, seed=150503):
            "DIAGNOSTIC_DISADVANTAGE" if hi<0 else "DIAGNOSTIC_INCONCLUSIVE")
     return {"estimate":estimate,"lower":lo,"upper":hi,"classification":label,
             "external_gates_required":True,"comparative_acceptance":False}
+
+
+def primary_diagnostic(protocol, inventory, answers):
+    """Locked full planned cohort and primary parameters; never approval.
+
+    Fails closed for incomplete or invalid inventory, and returns HOLD without
+    inferential classification on a detected answer-level fault. External
+    resource, provenance, isolation, custody and review gates remain required.
+    """
+    validate_protocol(protocol)
+    inventory=tuple(inventory)
+    validate_full_inventory(inventory)
+    pairs,faults=primary_pairs(inventory, answers)
+    if faults:
+        return {"classification":"HOLD_ANSWER_FAULTS","faults":faults,
+                "comparative_acceptance":False,"external_gates_required":True}
+    result=summarize_pairs(pairs)
+    return {**result,"faults":(),"paired_lives":len(pairs)}

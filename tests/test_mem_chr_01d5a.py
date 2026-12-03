@@ -1,4 +1,5 @@
 """Tiny hand-authored protocol checks. No generator or comparative study."""
+from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path
 import unittest
@@ -25,6 +26,41 @@ class ProtocolTests(unittest.TestCase):
         r=p.read_protocol(ROOT/"research/mem_chr_01d5/protocol.json")
         self.assertFalse(r["comparative_execution_allowed"])
         self.assertTrue(r["freeze"]["all_pending"])
+
+    def test_no_silent_primary_or_gate_changes(self):
+        r=p.read_protocol(ROOT/"research/mem_chr_01d5/protocol.json")
+        for field,key,value in (
+            ("primary","confirmatory_comparisons",True),
+            ("primary","treatment","M0"),
+            ("budgets","policy_work_units_per_cycle",200000),
+            ("design","checkpoints",[4,8,True]),
+            ("freeze","all_pending",False),
+        ):
+            changed=deepcopy(r)
+            changed[field][key]=value
+            with self.assertRaises(ValueError):
+                p.validate_protocol(changed)
+        for key in ("gates","arms"):
+            changed=deepcopy(r)
+            if key=="gates":
+                changed[key][-1]="optional"
+            else:
+                changed[key][3]["policy"]="weak_control"
+            with self.assertRaises(ValueError):
+                p.validate_protocol(changed)
+
+    def test_locked_primary_holds_on_detected_answer_fault(self):
+        protocol=p.read_protocol(ROOT/"research/mem_chr_01d5/protocol.json")
+        inv=tuple((r+"/"+d,f"{r}/{d}/{n}",f"c{cut}-h{h}","PROVED_TRUE")
+                  for r in p.REGIMES for d in p.ROOTS for n in range(32)
+                  for cut in (4,8,12) for h in range(1,5))
+        answers=tuple((m,s,l,u,"PROVED_FALSE" if index==0 and m=="M2" else status)
+                      for index,(s,l,u,status) in enumerate(inv) for m in p.ARMS)
+        report=p.primary_diagnostic(protocol,inv,answers)
+        self.assertEqual(report["classification"],"HOLD_ANSWER_FAULTS")
+        self.assertEqual(len(report["faults"]),1)
+        self.assertNotIn("estimate",report)
+        self.assertFalse(report["comparative_acceptance"])
 
     def test_calibration_fixed_dev_sizes(self):
         rows=tuple((l,c,1000,128) for l in ("d1","d2") for c in (4,8,12))
