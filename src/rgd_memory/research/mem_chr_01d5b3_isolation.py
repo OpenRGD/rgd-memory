@@ -9,7 +9,6 @@ import hashlib
 import os
 from pathlib import Path
 import selectors
-import shutil
 import struct
 import subprocess
 import sys
@@ -27,7 +26,7 @@ STAGED={
     "rgd_memory/research/mem_chr_01d5a.py":"b63215e199e74b8ecb8a9e5f4828691690977fe6",
     "rgd_memory/research/mem_chr_01d5b2.py":"56492df407a809ee6ce1d12aacde7446400b8590",
     "rgd_memory/research/mem_chr_01d5b2_accounting.py":"05af81ae1ac0774a3e279ea0bb7bbdfae2e21910",
-    "rgd_memory/research/mem_chr_01d5b3_ipc.py":None,
+    "rgd_memory/research/mem_chr_01d5b3_ipc.py":"074f11d55a95e161d2d6ed384fb5f49ed0dd6b2f",
 }
 MAX_MESSAGES=32
 
@@ -45,7 +44,10 @@ def stage(folder):
         dst=folder/rel
         dst.parent.mkdir(parents=True,exist_ok=True)
         dst.write_bytes(data)
-    shutil.copyfile(ROOT/"tools/mem_chr_01d5b3_worker.py",folder/"worker.py")
+    data=(ROOT/"tools/mem_chr_01d5b3_worker.py").read_bytes()
+    if git_blob(data)!="078c73a4253e2fe14ee743d34c7d8187cca13213":
+        raise ValueError("staged worker pin mismatch")
+    (folder/"worker.py").write_bytes(data)
 
 
 def exchange(request,broker=None):
@@ -127,10 +129,15 @@ def exchange(request,broker=None):
 
 
 def initialize(arm,header,cap):
+    oracle.validate_header(header)
+    oracle.require(arm in ("M0","M1","M2","M3","M4") and oracle.bounded(cap,1,16384),"init scope")
     result,pid=exchange({"mode":"init","arm":arm,"header":header,"capacity":cap})
     oracle.require(result["status"]=="READY" and type(result["state"]) is str,"initial worker hold")
     raw=result["state"].encode("ascii")
     s=strict(raw)
+    oracle.fields(s,"profile arm life world_count catalog cycle revision scope slots window traces review eligible_refs last_review_cycle")
+    oracle.require(s["profile"]=="mem-chr-01d5b2-state-v1" and s["revision"]==0
+                   and s["eligible_refs"]==[] and s["last_review_cycle"]==0,"initial metadata")
     oracle.require(s["cycle"]==0 and s["scope"] is None and s["arm"]==arm
                    and all(s[k]==header[k] for k in header)
                    and not s["slots"] and not s["window"] and not s["traces"] and s["review"] is None,
@@ -142,6 +149,11 @@ def initialize(arm,header,cap):
 def advance(prior,header,arm,packets,cap,mandatory=frozenset()):
     broker=oracle.Broker(packets)
     p=broker.packet
+    oracle.validate_header(header)
+    prev=strict(prior)
+    oracle.require(prev["cycle"]+1==p["cycle"] and prev["life"]==header["life"]
+                   and prev["arm"]==arm and p["scope"]==f'{header["life"]}-r{p["revision"]}',
+                   "prior/current scope")
     encoded=wire(p)
     result,pid=exchange({"mode":"step","prior":prior.decode("ascii"),
                          "packet":encoded.decode("ascii"),"capacity":cap,

@@ -74,10 +74,44 @@ def refs(f):
     return {f["ref"],*f["roots"]}
 
 
+def validate_header(header):
+    fields(header,"life world_count catalog")
+    life=header["life"]
+    n=header["world_count"]
+    require(type(life) is str and len(life)==33 and life[0]=="l"
+            and all(c in "0123456789abcdef" for c in life[1:])
+            and type(n) is int and n in (8,16,32),"header identity")
+    # Independent known catalog semantics; no arbitrary predicates at intake.
+    expected=[{"id":q,"truth":sum(1<<w for w in range(n) if (w>>i)&1)}
+              for i,q in enumerate("xyz")]
+    expected.append({"id":"parity_xy","truth":sum(1<<w for w in range(n)
+                                                if (w&1)!=((w>>1)&1))})
+    require(header["catalog"]==expected,"header catalog")
+
+
+def public_packet(packet):
+    fields(packet,"cycle scope revision context_changed episode new_factors eligible_refs source_readable_refs")
+    fields(packet["episode"],"ref topic outcome recorded_reason operational_query new_factor_ref")
+    require(bounded(packet["cycle"],1,12) and packet["revision"]==1+(packet["cycle"]-1)//6
+            and packet["context_changed"] is (packet["cycle"]==7),"packet chronology")
+    for k in ("eligible_refs","source_readable_refs"):
+        require(type(packet[k]) is list and len(packet[k])<=12 and
+                all(type(r) is str for r in packet[k]) and packet[k]==sorted(set(packet[k])),
+                "packet refs")
+    require(type(packet["new_factors"]) is list and len(packet["new_factors"])<=1,"intake bound")
+    for f in packet["new_factors"]:
+        fields(f,"ref roots allowed capture_cycle")
+        require(type(f["roots"]) is list and 1<=len(f["roots"])<=12 and
+                all(type(r) is str for r in f["roots"]) and type(f["allowed"]) is int,
+                "factor record")
+
+
 class Broker:
     """Trusted evaluator current prefix; only named, readable factor replies."""
     def __init__(self,packets,*,diagnostic=False):
         require(type(packets) is tuple and 1<=len(packets)<=12,"prefix")
+        for packet in packets:
+            public_packet(packet)
         self.packet=packets[-1]
         cycle=self.packet["cycle"]
         require([p["cycle"] for p in packets]==list(range(1,cycle+1)),"prefix sequence")
@@ -101,8 +135,9 @@ class Broker:
         self.bytes=0
 
     def request(self,ref,limit):
-        require(type(ref) is str and bounded(limit,1,512) and limit<=self.limit-self.bytes,
-                "source limit")
+        if not (type(ref) is str and bounded(limit,1,512) and limit<=self.limit-self.bytes):
+            self.transcript.append({"bytes":0,"status":"REJECTED_LIMIT"})
+            raise ValueError("source limit")
         if ref not in self.factors or not refs(self.factors[ref])<=self.readable:
             self.transcript.append({"ref":ref,"limit":limit,"bytes":0,"status":"DENIED"})
             raise ValueError("source denied")
@@ -145,6 +180,7 @@ def mask_from_source(n,width,allowed):
 
 def audit_state(raw,prior,header,broker,arm,mandatory=frozenset()):
     """Derive allowed local output from actual deliveries and prior audited bytes."""
+    validate_header(header)
     s=strict(raw)
     fields(s,"profile arm life world_count catalog cycle revision scope slots window traces review eligible_refs last_review_cycle")
     p=broker.packet
@@ -207,15 +243,16 @@ def audit_state(raw,prior,header,broker,arm,mandatory=frozenset()):
     require(arm in ("M2","M4") or (not s["traces"] and s["review"] is None
                                   and s["last_review_cycle"]==0),"unexpected reflection")
     prior_last=previous["last_review_cycle"] if previous else 0
-    require(type(s["last_review_cycle"]) is int and s["last_review_cycle"] in (prior_last,p["cycle"]),"review chronology")
+    require(type(s["last_review_cycle"]) is int and s["last_review_cycle"] in (prior_last,p["cycle"])
+            and (s["last_review_cycle"]==prior_last or p["cycle"]%4==0),"review chronology")
     review=s["review"]
     if review is not None:
         fields(review,"scope cycle assignments shuffled")
         require(review["scope"]==s["scope"] and review["cycle"]==s["last_review_cycle"]
                 and review["cycle"]%4==0 and 1<=len(review["assignments"])<=3
                 and type(review["shuffled"]) is bool,"review identity")
-        if old and review["cycle"]!=p["cycle"]:
-            require(review==old["review"],"historical review rewritten")
+        if review["cycle"]!=p["cycle"]:
+            require(old is not None and review==old["review"],"historical review rewritten")
         traces={r["episode"]:r for r in s["traces"]}
         topics=set()
         for a in review["assignments"]:
