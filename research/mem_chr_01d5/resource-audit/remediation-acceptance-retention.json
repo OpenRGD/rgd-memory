@@ -1,0 +1,61 @@
+{
+  "profile": "mem-chr-01d5b4a2-acceptance-retention-v1",
+  "execution_head": "2a08c8b2fa8d32d32972294b4ebadad3cb46eb2b",
+  "workflow_run": 47157901087,
+  "job": 144436898874,
+  "attempt": 1,
+  "summary": {
+    "bytes": 10695,
+    "git_blob_sha1": "cad02be00864e50ec893969703fbb0dc78b855e4",
+    "report_sha256": "896af7a0bc723f8cdfd828d56e0595597190a846767c7ed6d730f9992d5c398f",
+    "sha256": "e19bce287ae215036ca854139598171cab8e837a0488eee513315d65a350ed2e",
+    "path": "research/mem_chr_01d5/resource-audit/runs/47157901087-1/summary.json"
+  },
+  "archives": [
+    {
+      "bytes": 71415,
+      "git_blob_sha1": "cd6ea5f39bf399afccb18871f3c5da961ef3b0c7",
+      "name": "baseline.zip",
+      "report_sha256": "a18754348d2ed1be18d1fef6ac52e4eabfe8188b64701a7b3c679cfb7827059b",
+      "sha256": "f05976edd15aed37f9fa509f95afb5052faa4ba0bb91da18c89f92d52eb384cd",
+      "source_artifact": 15734701118,
+      "summary_sha256": "ebbb54bc24270de1f5885227168eb0b0e7fdea372cbf849edb4a1de0b12d9ba5",
+      "path": "research/mem_chr_01d5/resource-audit/archives/baseline.zip",
+      "verified_sha256": true,
+      "verified_git_blob": true
+    },
+    {
+      "bytes": 91058,
+      "git_blob_sha1": "20a615a75089f418fa6279d8cb9011a04f6a46f3",
+      "name": "remediation-initial.zip",
+      "report_sha256": "e3dd321eb6b21e72842b2a8ec3f67886a9e2b58c1af080e4f7062f92e982f389",
+      "sha256": "e476191869f86e7c777c9a8c1886b919e61d2af9a4bdf1cd71195bdc9f2716b1",
+      "source_artifact": 15745717096,
+      "summary_sha256": "4a3c36ffafb94b6550ec7d8aa2408538bdb131afcf45ba71554603850a60f1da",
+      "path": "research/mem_chr_01d5/resource-audit/archives/remediation-initial.zip",
+      "verified_sha256": true,
+      "verified_git_blob": true
+    },
+    {
+      "bytes": 88127,
+      "git_blob_sha1": "580cbed1d6e53710cd9ec8db6da8fb7e304e028a",
+      "name": "remediation-final-report.json.gz",
+      "report_bytes": 1724096,
+      "report_sha256": "896af7a0bc723f8cdfd828d56e0595597190a846767c7ed6d730f9992d5c398f",
+      "sha256": "f2b3dcad208e1098166d19e79fed2746dd86d8a1786fe493f1954fb9454b5e6d",
+      "summary_sha256": "e19bce287ae215036ca854139598171cab8e837a0488eee513315d65a350ed2e",
+      "path": "research/mem_chr_01d5/resource-audit/archives/remediation-final-report.json.gz",
+      "verified_sha256": true,
+      "verified_git_blob": true
+    }
+  ],
+  "final_original_artifact": {
+    "id": 15750554470,
+    "bytes": 96644,
+    "sha256": "28c6d760655db3bf4673d18333e2a84c059c3490545030b1988eabf856ca5dae",
+    "downloaded_zip_and_entries_verified": true
+  },
+  "verification": "All three original workflow ZIPs downloaded and SHA-256 verified; report and summary entry hashes independently checked against runner logs. Final compressed report reconstructed independently from verified original report with matching SHA-256 (gzip OS header 03), decompression equality checked. All log-exported bytes independently hashed and committed as exact Git blobs. Baseline and initial ZIPs retained byte-for-byte; final report is losslessly compressed with exact summary, not the original artifact ZIP.",
+  "comparative_execution_allowed": false,
+  "full_internal_accounting_verified": false
+}
