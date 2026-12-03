@@ -1,0 +1,28 @@
+name: MEM-CHR-01D.5B.1 development generator only
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d5a-matched-budget-protocol]
+permissions:
+  contents: read
+jobs:
+  development-generator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and development generator unit checks
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Export fixed public development cohort
+        run: PYTHONPATH=src python3 tools/generate_mem_chr_01d5b1_dev.py "$RUNNER_TEMP/mem-chr-01d5b1-dev"
+      - name: Retain development-only data
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b1-development-${{ github.run_id }}
+          path: ${{ runner.temp }}/mem-chr-01d5b1-dev/
+          if-no-files-found: error
+          retention-days: 90
