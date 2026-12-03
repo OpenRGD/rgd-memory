@@ -1,0 +1,21 @@
+name: MEM-CHR-01D.4 progressive reflective laboratory
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d3-adaptive-decay]
+permissions:
+  contents: read
+jobs:
+  finite-progressive-reflection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and new finite conformance
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Constructed progressive and reflective characterization
+        run: PYTHONPATH=src python3 tools/characterize_mem_chr_01d4.py "$RUNNER_TEMP/mem-chr-01d4.json"
