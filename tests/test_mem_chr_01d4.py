@@ -83,6 +83,8 @@ class ProgressiveTests(unittest.TestCase):
             m.evict(f, "raw@1", frozenset({"raw@1"}))
         with self.assertRaises(ValueError):
             m.evict(f, "raw@1", frozenset({"foreign"}))
+        with self.assertRaises(ValueError):
+            m.evict(f, "raw@1", frozenset({"A@1"}))
 
     def test_exhaustive_progressive_set_soundness(self):
         checks = 0
@@ -132,6 +134,19 @@ class ProgressiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.assess(conflict, m.exact_frame(conflict), v.initial_demand(conflict, (("q", 1),)))
 
+    def test_forged_exact_and_coarse_masks_fail_source_binding(self):
+        c, d, f, j, r = fixture()
+        forged = m.replace_slot(f, m.Slot("A@1", "HOT", 1, 0xFF))
+        with self.assertRaises(ValueError):
+            m.assess(c, forged, d)
+        with self.assertRaises(ValueError):
+            m.append_review(c, forged, j, r)
+        # C's width-two encoding is 0b1010, not every block.
+        coarse = m.coarsen(f, "C@1", 2)
+        forged_coarse = m.replace_slot(coarse, m.Slot("C@1", "COLD", 2, 0b1111))
+        with self.assertRaises(ValueError):
+            m.assess(c, forged_coarse, d)
+
     def test_bad_width_and_foreign_source(self):
         c, d, f, _, _ = fixture()
         for width in (0, 1, 3, 16, True):
@@ -176,6 +191,9 @@ class ReflectionTests(unittest.TestCase):
         revised = m.adopt_review(c, f, d, j, v.Decision(d, r, 25, r.suggestions))
         degraded = m.coarsen(f, "A@1", 2)
         self.assertEqual(m.effective_demand(c, degraded, d, revised), (d, "HOLD_REVALIDATION"))
+        with self.assertRaises(ValueError):
+            m.assess(c, degraded, revised)
+        self.assertEqual(m.assess(c, degraded, d)["weighted_loss"], 0)
         repaired = m.restore(c, degraded, "A@1", c.refs)
         self.assertEqual(m.effective_demand(c, repaired, d, revised),
                          (revised, "CURRENT_LOCAL_CANDIDATE"))

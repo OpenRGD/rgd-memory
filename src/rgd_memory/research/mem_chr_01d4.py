@@ -137,13 +137,26 @@ def move(frame, ref, tier):
 def evict(frame, ref, mandatory=frozenset()):
     old = get_slot(frame, ref)
     require(type(mandatory) is frozenset and mandatory <= frame.context.refs, "mandatory scope")
-    require(ref not in mandatory and old.tier != "ABSENT", "local eviction forbidden or already absent")
+    protected = set(mandatory)
+    for factor, roots in frame.context.requirements:
+        if factor in mandatory:
+            protected.update(roots)
+    require(ref not in protected and old.tier != "ABSENT", "local eviction forbidden or already absent")
     return replace_slot(frame, Slot(ref, "ABSENT"))
 
 
 def match_source(source, frame):
     validate_frame(frame)
     require(context_for(source) == frame.context, "exact qualified catalog mismatch")
+    original = {f.ref: f.allowed for f in source.factors}
+    # Each retained mask must be the actual block encoding of its exact
+    # source, not a caller-declared precision label or arbitrary superset.
+    for slot in frame.slots:
+        if slot.width is not None:
+            block = (1 << slot.width) - 1
+            expected = sum(1 << i for i in range(source.world_count // slot.width)
+                           if original[slot.ref] & (block << (i * slot.width)))
+            require(slot.mask == expected, "retained representation does not match source")
 
 
 def restore(source, frame, ref, recoverable):
@@ -201,12 +214,8 @@ def assess(source, frame, demand):
     """Separate full-reference harness; only consistent comparable scopes."""
     match_source(source, frame)
     val.validate_demand(source, demand)
-    # Check all retained factor representations, including currently inactive ones.
-    factors = {f.ref: f for f in source.factors}
-    for s in frame.slots:
-        if s.width is not None:
-            require(factors[s.ref].allowed & ~unpack(s, source.world_count) == 0,
-                    "unsound retained projection")
+    require(demand.dependencies <= exact_readable(frame),
+            "held demand must be revalidated or use explicit initial fallback")
     full = (1 << source.world_count) - 1
     for f in source.factors:
         full &= f.allowed
