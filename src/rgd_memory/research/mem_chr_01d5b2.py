@@ -55,6 +55,14 @@ def ref_list(values):
     return set(values)
 
 
+def scoped_capture(s,rev,ref,kind):
+    """B.1 immutable reference ordinal; never refresh root age on retrieval."""
+    prefix=f'{kind}-{s["life"]}-r{rev}-'
+    need(type(ref) is str and ref.startswith(prefix) and ref[len(prefix):] in ("1","2","3","4","5"),
+         "reference format/scope")
+    return (rev-1)*6+int(ref[len(prefix):])
+
+
 def mask_for(n,q):
     if q=="parity_xy":
         return sum(1<<w for w in range(n) if (w&1)!=((w>>1)&1))
@@ -81,7 +89,8 @@ def initial_state(arm,header,capacity):
     m.charge(read_byte=len(raw),operation_attempt=1)
     validate_header(header,m)
     s={"profile":PROFILE,"arm":arm,**header,"cycle":0,"revision":0,"scope":None,
-       "slots":{},"window":[],"traces":[],"review":None}
+       "slots":{},"window":[],"traces":[],"review":None,
+       "eligible_refs":[],"last_review_cycle":0}
     raw=m.encode(s)
     need(len(raw)<=capacity,"MANDATORY_ENVELOPE")
     return Step("READY",raw,m.receipt(len(raw)))
@@ -101,14 +110,21 @@ def root_slot(capture):
 
 
 def validate_state(s,m):
-    keys(s,"profile arm life world_count catalog cycle revision scope slots window traces review","state fields")
+    keys(s,"profile arm life world_count catalog cycle revision scope slots window traces review eligible_refs last_review_cycle","state fields")
     need(s["profile"]==PROFILE and s["arm"] in protocol.ARMS,"state profile")
     validate_header({k:s[k] for k in ("life","world_count","catalog")},m)
     n=s["world_count"]
     need(integer(s["cycle"],0,12) and integer(s["revision"],0,2),"state ordinal")
     rev=0 if s["cycle"]==0 else 1+(s["cycle"]-1)//6
     need(s["revision"]==rev and s["scope"]==(None if rev==0 else f'{s["life"]}-r{rev}'),"state context")
-    need(type(s["slots"]) is dict and len(s["slots"])<=MAX_SLOTS,"slot bound")
+    eligible=ref_list(s["eligible_refs"])
+    need(integer(s["last_review_cycle"],0,s["cycle"])
+         and (s["arm"] in REFLECTIVE or s["last_review_cycle"]==0),"review ordinal")
+    m.charge(dependency_ref_check=len(eligible))
+    for ref in eligible:
+        need(rev>0 and scoped_capture(s,rev,ref,ref[0])<=s["cycle"]
+             and ref[0] in ("f","s"),"eligible reference ordinal")
+    need(type(s["slots"]) is dict and len(s["slots"])<=MAX_SLOTS and set(s["slots"])<=eligible,"slot bound")
     for r,row in s["slots"].items():
         m.charge(dependency_ref_check=1,scalar_operation=16)
         need(token(r) and type(row) is dict and row.get("tier") in ("HOT","COLD")
@@ -116,35 +132,48 @@ def validate_state(s,m):
         need(rev>0 and (row["capture"]-1)//6+1==rev,"slot context")
         if row.get("kind")=="root":
             keys(row,"kind capture tier","root fields")
-            need(r.startswith(f's-{s["life"]}-r{rev}-'),"root scope")
+            need(row["capture"]==scoped_capture(s,rev,r,"s"),"root immutable capture")
         else:
             keys(row,"kind capture roots tier width mask","factor fields")
-            need(row["kind"]=="factor" and r.startswith(f'f-{s["life"]}-r{rev}-'),"factor scope")
+            need(row["kind"]=="factor" and row["capture"]==scoped_capture(s,rev,r,"f"),"factor immutable capture")
             roots=ref_list(row["roots"])
-            need(bool(roots) and all(x.startswith(f's-{s["life"]}-r{rev}-') for x in roots),"root scope")
+            need(bool(roots) and roots<=eligible and
+                 all(scoped_capture(s,rev,x,"s")<=row["capture"] for x in roots),"root scope/capture")
             w=row["width"]
             need(integer(w,1,n) and w&(w-1)==0 and type(row["mask"]) is str
                  and len(row["mask"])==(n//w+3)//4
                  and all(x in "0123456789abcdef" for x in row["mask"])
-                 and int(row["mask"],16)<1<<(n//w),"block encoding")
+                 and 0<int(row["mask"],16)<1<<(n//w),"block encoding")
     need(type(s["window"]) is list and len(s["window"])<=MAX_WINDOW,"window bound")
+    last=(rev-1)*6 if rev else 0
     for row in s["window"]:
         keys(row,"cycle topic outcome q","window fields")
-        need(integer(row["cycle"],1,s["cycle"]) and row["topic"] in TOPICS
-             and row["outcome"] in ("OK","FAIL") and row["q"] in row["topic"],"window row")
+        need(integer(row["cycle"],last+1,s["cycle"]) and row["topic"] in TOPICS
+             and row["outcome"] in ("OK","FAIL") and row["q"] in tuple(row["topic"]),"window row")
+        last=row["cycle"]
     need(type(s["traces"]) is list and len(s["traces"])<=MAX_WINDOW,"trace bound")
+    last=(rev-1)*6 if rev else 0
     for row in s["traces"]:
-        keys(row,"episode cycle topic outcome q refs","trace fields")
-        need(token(row["episode"]) and integer(row["cycle"],1,s["cycle"])
+        keys(row,"episode cycle topic outcome q refs recorded_reason","trace fields")
+        need(integer(row["cycle"],last+1,s["cycle"])
+             and row["episode"]==f'e-{s["life"]}-{row["cycle"]}'
              and row["topic"] in TOPICS and row["outcome"] in ("OK","FAIL")
-             and row["q"] in row["topic"] and bool(ref_list(row["refs"])),"trace row")
+             and row["q"] in tuple(row["topic"]) and row["recorded_reason"] in (None,"SCHEDULED_TASK"),
+             "trace row")
+        refs=ref_list(row["refs"])
+        factor=f'f-{s["life"]}-r{rev}-{1+(row["cycle"]-1)%6}'
+        need(factor in refs and refs<=eligible and len(refs)>1 and
+             all(scoped_capture(s,rev,x,"s")<=row["cycle"] for x in refs-{factor}),"trace closure")
+        local=s["slots"].get(factor)
+        need(local is None or refs=={factor,*local["roots"]},"trace factor mismatch")
+        last=row["cycle"]
     need(s["arm"] in ADAPTIVE or not s["window"],"unexpected statistics")
     need(s["arm"] in REFLECTIVE or (not s["traces"] and s["review"] is None),"unexpected review state")
     if s["review"] is not None:
         review=s["review"]
         keys(review,"scope cycle assignments shuffled","review fields")
         need(review["scope"]==s["scope"] and integer(review["cycle"],1,s["cycle"])
-             and type(review["shuffled"]) is bool and type(review["assignments"]) is list
+             and review["cycle"]==s["last_review_cycle"] and type(review["shuffled"]) is bool and type(review["assignments"]) is list
              and 1<=len(review["assignments"])<=3,"review metadata")
         topics=set()
         for row in review["assignments"]:
@@ -169,12 +198,14 @@ def validate_packet(s,p,m):
     readable=ref_list(p["source_readable_refs"])
     m.charge(dependency_ref_check=len(eligible)+len(readable),scalar_operation=64)
     need(readable<=eligible,"source access outside scope")
-    need(all(r.startswith(f'f-{s["life"]}-r{rev}-') or r.startswith(f's-{s["life"]}-r{rev}-')
-             for r in eligible),"eligible scope")
+    need(all(r[0] in ("f","s") and scoped_capture(s,rev,r,r[0])<=cycle for r in eligible),
+         "eligible scope/ordinal")
+    if rev==s["revision"]:
+        need(set(s["eligible_refs"])<=eligible,"SCOPE_REQUALIFICATION_REQUIRED")
     ep=p["episode"]
     keys(ep,"ref topic outcome recorded_reason operational_query new_factor_ref","episode fields")
     need(ep["ref"]==f'e-{s["life"]}-{cycle}' and ep["topic"] in TOPICS
-         and ep["outcome"] in ("OK","FAIL") and ep["operational_query"] in ep["topic"]
+         and ep["outcome"] in ("OK","FAIL") and ep["operational_query"] in tuple(ep["topic"])
          and ep["recorded_reason"] in (None,"SCHEDULED_TASK"),"episode")
     need(type(p["new_factors"]) is list and len(p["new_factors"])<=1,"intake bound")
     fs=p["new_factors"]
@@ -195,6 +226,8 @@ def validate_factor(s,p,f,permitted,m,*,arrival=False):
     lo=(rev-1)*6+1
     need(integer(f["capture_cycle"],lo,p["cycle"]) and
          (not arrival or f["capture_cycle"]==p["cycle"])
+         and f["capture_cycle"]==scoped_capture(s,rev,f["ref"],"f")
+         and all(scoped_capture(s,rev,r,"s")<=f["capture_cycle"] for r in roots)
          and integer(f["allowed"],1,(1<<s["world_count"])-1),"source chronology/mask")
 
 
@@ -220,7 +253,9 @@ def add_factor(s,f,m):
     for r in f["roots"]:
         prior=t["slots"].get(r)
         need(prior is None or prior["kind"]=="root","root collision")
-        t["slots"][r]=root_slot(min(f["capture_cycle"],prior["capture"]) if prior else f["capture_cycle"])
+        capture=scoped_capture(s,s["revision"],r,"s")
+        need(prior is None or prior["capture"]==capture,"root capture mismatch")
+        t["slots"][r]=root_slot(capture)
     need(len(t["slots"])<=MAX_SLOTS,"retained slot bound")
     return t
 
@@ -312,7 +347,7 @@ def weights_for(s,m):
 # D — bounded, past-only reflective candidate and shuffled assignment control.
 def make_review(s,m):
     need(s["arm"] in REFLECTIVE,"nonreflective arm")
-    if s["cycle"]%4:
+    if s["cycle"]%4 or s["last_review_cycle"]>=s["cycle"]:
         return None
     exact=exact_refs(s,m)
     base=base_weights(s,m)
@@ -348,10 +383,13 @@ def adopt_review(s,proposal,m):
     m.charge(operation_attempt=1,scalar_operation=32)
     need(s["arm"] in REFLECTIVE and proposal is not None
          and proposal["scope"]==s["scope"] and proposal["cycle"]==s["cycle"]
-         and (s["review"] is None or s["review"]["cycle"]<proposal["cycle"]),"stale review")
+         and s["last_review_cycle"]<proposal["cycle"],"stale review")
+    # Bind approval to the actual deterministic current proposal, rather
+    # than accepting an arbitrary but bounded caller-supplied weight vector.
+    need(proposal==make_review(s,m),"review proposal mismatch")
     for a in proposal["assignments"]:
         need(a["q"] in "xyz" and integer(a["weight"],0,100),"review topic/weight")
-    t={**s,"review":proposal}
+    t={**s,"review":proposal,"last_review_cycle":proposal["cycle"]}
     need(review_valid(t,m),"review evidence not exact/current")
     return t
 
@@ -363,7 +401,8 @@ def ingest(s,p,eligible,m):
     else:
         t["slots"]={r:row for r,row in t["slots"].items() if r in eligible and
                     (row["kind"]=="root" or set(row["roots"])<=eligible)}
-    t.update(cycle=p["cycle"],revision=p["revision"],scope=p["scope"])
+    t.update(cycle=p["cycle"],revision=p["revision"],scope=p["scope"],
+             eligible_refs=sorted(eligible))
     for f in p["new_factors"]:
         t=add_factor(t,f,m)
     ep=p["episode"]
@@ -374,7 +413,8 @@ def ingest(s,p,eligible,m):
         f=p["new_factors"][0]
         t["traces"]=(t["traces"]+[{"episode":ep["ref"],"cycle":p["cycle"],"topic":ep["topic"],
                      "outcome":ep["outcome"],"q":ep["operational_query"],
-                     "refs":sorted({f["ref"],*f["roots"]})}])[-MAX_WINDOW:]
+                     "refs":sorted({f["ref"],*f["roots"]}),
+                     "recorded_reason":ep["recorded_reason"]}])[-MAX_WINDOW:]
     return invalidate(t,m)
 
 
@@ -527,19 +567,25 @@ def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
         # The final output is serialized now; optional trial cannot replace it
         # unless its feasible bytes and receipt can also be produced.
         validate_state(s,m)
+        need(local_worlds(s,m)!=0,"INCONSISTENT_LOCAL_RECOMPUTE")
         current=m.encode(s)
         if port is not None:
             # Reserve enough modeled work for final output even on optional stop.
             saved_limit=m.work_limit
+            original_scratch=m.base_scratch
             reserve=6*len(current)+4096
             m.work_limit=max(m.work,min(saved_limit,saved_limit-reserve))
+            m.base_scratch+=len(current)
             try:
                 trial,reason=recover(s,p,readable,m,mandatory,port)
             finally:
                 m.work_limit=saved_limit
+                m.base_scratch=original_scratch
             if trial is not s:
                 try:
                     validate_state(trial,m)
+                    need(local_worlds(trial,m)!=0,"INCONSISTENT_LOCAL_RECOMPUTE")
+                    m.scratch(len(current),m.size(trial))
                     raw=m.encode(trial)
                     need(len(raw)<=capacity,"post-recovery capacity")
                     current=raw
@@ -550,5 +596,12 @@ def step(prior,packet,capacity,*,mandatory=frozenset(),port=None):
             return Step("READY",current,m.receipt(len(current)),reason)
         return Step("READY",current,m.receipt(len(current)))
     except Hold as exc:
-        # Receipt covers charged work only. Faults cannot be scored as current.
-        return Step("HOLD",None,m.receipt(0),str(exc))
+        # Prior bytes are reported as old, never as an accepted current state.
+        # A violating input/port is not a successful budget-conformance receipt.
+        receipt=m.receipt(0)
+        receipt["prior_bytes_not_current"]=len(prior) if type(prior) is bytes else None
+        return Step("HOLD",None,receipt,str(exc))
+    except (TypeError,KeyError,ValueError,IndexError,RecursionError,OverflowError):
+        receipt=m.receipt(0)
+        receipt["prior_bytes_not_current"]=len(prior) if type(prior) is bytes else None
+        return Step("HOLD",None,receipt,"INVALID_INPUT_OR_INVARIANT")

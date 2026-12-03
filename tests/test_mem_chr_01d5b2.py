@@ -61,6 +61,8 @@ class AccountingTests(unittest.TestCase):
         self.assertGreaterEqual(meter.counts["read_byte"],len(raw))
         with self.assertRaises(a.Hold):
             meter.read_source(lambda r,n:b"x"*(n+1),"f")
+        self.assertTrue(meter.receipt(0)["source_port_fault"])
+        self.assertGreater(meter.receipt(0)["source_observed_bytes"],meter.source_bytes)
 
     def test_duplicate_noncanonical_and_bad_types(self):
         for raw in (b'{"x":1,"x":1}',b'{"x": 1}',b'{"x":NaN}',b'{"x":"bad space"}'):
@@ -176,6 +178,48 @@ class CommonStateTests(unittest.TestCase):
         self.assertGreater(result.receipt["source_bytes"],0)
         self.assertLessEqual(result.receipt["source_bytes"],2048)
 
+    def test_no_same_scope_contraction_or_future_ref(self):
+        s,r=prefix("M3",count=2)
+        _,packets=inputs()
+        packet=deepcopy(packets[2])
+        root=next(x for x in s["eligible_refs"] if x.startswith("s-"))
+        packet["eligible_refs"].remove(root)
+        packet["source_readable_refs"].remove(root)
+        result=m.step(r.state,m.canonical(packet),8192)
+        self.assertEqual(result.status,"HOLD")
+        self.assertEqual(result.reason,"SCOPE_REQUALIFICATION_REQUIRED")
+        self.assertEqual(result.receipt["prior_bytes_not_current"],len(r.state))
+        packet=deepcopy(packets[2])
+        future=packets[4]["new_factors"][0]["ref"]
+        packet["eligible_refs"].append(future)
+        self.assertEqual(m.step(r.state,m.canonical(packet),8192).status,"HOLD")
+
+    def test_shared_root_restore_preserves_original_age(self):
+        public,_=gen.build_development_life(0,gen.KINDS[0],protocol.ROOTS[1])
+        header={k:public[k] for k in ("life","world_count","catalog")}
+        first,second=public["packets"][:2]
+        initial=m.initial_state("M1",header,8192)
+        one=m.step(initial.state,m.canonical(first),8192)
+        self.assertEqual(one.status,"READY")
+        s=json.loads(one.state)
+        root=first["new_factors"][0]["roots"][0]
+        self.assertEqual(root,second["new_factors"][0]["roots"][0])
+        del s["slots"][root]
+        two=m.step(m.canonical(s),m.canonical(second),8192)
+        self.assertEqual(two.status,"READY",two.reason)
+        self.assertEqual(json.loads(two.state)["slots"][root]["capture"],1)
+
+    def test_wrong_capture_and_malformed_state_fail_closed(self):
+        s,_=prefix("M1",count=2)
+        _,packets=inputs()
+        root=next(r for r in s["slots"] if r.startswith("s-") and r.endswith("-1"))
+        s["slots"][root]["capture"]=2
+        bad=m.step(m.canonical(s),m.canonical(packets[2]),8192)
+        self.assertEqual(bad.status,"HOLD")
+        self.assertEqual(bad.reason,"root immutable capture")
+        s["window"]=[None]
+        self.assertIsNone(m.step(m.canonical(s),m.canonical(packets[2]),8192).state)
+
     def test_bad_source_reply_never_accepted(self):
         s,_=prefix("M1",count=2)
         _,packets=inputs()
@@ -200,6 +244,10 @@ def reflective_state(arm):
                   "q":w["q"],"refs":sorted({r,*row["roots"]})}
                  for i,(w,(r,row)) in enumerate(zip(s["window"],factors),1)]
     s["review"]=None
+    s["last_review_cycle"]=0
+    for row in s["traces"]:
+        row["episode"]=f'e-{s["life"]}-{row["cycle"]}'
+        row["recorded_reason"]=None
     return s
 
 
@@ -249,6 +297,17 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(m.weights_for(held,meter),m.base_weights(held,meter))
         with self.assertRaises(a.Hold):
             m.adopt_review(held,proposal,meter)
+        self.assertEqual(held["last_review_cycle"],held["cycle"])
+        self.assertIsNone(m.make_review(held,meter))
+
+    def test_gate_rejects_modified_absolute_weights(self):
+        s=reflective_state("M2")
+        meter=a.Meter(8192)
+        proposal=m.make_review(s,meter)
+        modified=deepcopy(proposal)
+        modified["assignments"][0]["weight"]=100
+        with self.assertRaises(a.Hold):
+            m.adopt_review(s,modified,meter)
 
     def test_no_duplicate_adoption_or_unqualified_review(self):
         s=reflective_state("M2")

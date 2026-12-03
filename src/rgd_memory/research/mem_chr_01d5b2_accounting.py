@@ -33,6 +33,8 @@ class Meter:
         self.source_limit=1024 if diagnostic else 2048
         self.work=0
         self.source_bytes=0
+        self.source_observed_bytes=0
+        self.source_port_fault=False
         self.source_attempts=0
         self.scratch_peak=0
         self.base_scratch=0
@@ -122,7 +124,11 @@ class Meter:
         raw=port(ref,limit)
         if raw is None:
             return None
-        need(type(raw) is bytes and len(raw)<=limit,"SOURCE_PORT_OVERRUN")
+        if type(raw) is bytes:
+            self.source_observed_bytes+=len(raw)
+        if type(raw) is not bytes or len(raw)>limit:
+            self.source_port_fault=True
+            raise Hold("SOURCE_PORT_OVERRUN")
         self.source_bytes+=len(raw)
         return self.decode(raw,limit)
 
@@ -134,5 +140,6 @@ class Meter:
         need(work==self.work,"work reconciliation")
         return {"counts":dict(self.counts),"work":work,"persistent_bytes":persistent_bytes,
                 "scratch_peak":self.scratch_peak,"source_bytes":self.source_bytes,
-                "source_attempts":self.source_attempts,"capacity":self.cap,
+                "source_attempts":self.source_attempts,"source_observed_bytes":self.source_observed_bytes,
+                "source_port_fault":self.source_port_fault,"capacity":self.cap,
                 "diagnostic":self.diagnostic,"modeled_not_measured":True}
