@@ -1,0 +1,62 @@
+{
+  "profile": "mem-chr-01d5b4c4b-retention-v1",
+  "execution_head": "0f1fb615308bbb5ca87f8e38e7a3ea8c2cf48c07",
+  "workflow_run": 47449591209,
+  "job": 145447675021,
+  "attempt": 1,
+  "source": {
+    "calibration_run": 47164391004,
+    "exposure_run": 47167135708,
+    "c4a_run": 47375417245,
+    "primary": 12480,
+    "diagnostic_reaudited": 2880
+  },
+  "artifact": {
+    "id": 15902465545,
+    "bytes": 1334102,
+    "zip_sha256": "9179a0fc2128d334e141fe1d12d6074bd7ff825bfea8a235ef8defb849d63e01"
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/persistent-lessons/runs/47449591209-1/summary.json",
+    "bytes": 7388,
+    "sha256": "8dcd78363ad3b8ff34ff441abeb2ec8f8d7e91ba4a5fe78af1f991a27774bfc5",
+    "git_blob_sha1": "5764d7d37f874eab9eb56172c899c9a570ff4ed2"
+  },
+  "detail": {
+    "path": "research/mem_chr_01d5/methodological-audit/persistent-lessons/runs/47449591209-1/rows.json.gz",
+    "bytes": 1332848,
+    "sha256": "d00143ec5bbd7095fba1fe4889eeee7332f33ee04f2732fb6e4124f685e91354",
+    "git_blob_sha1": "d97faa3dacaa376039045b3ce9accb6695b37687",
+    "raw_bytes": 6651184,
+    "raw_sha256": "ba36803dfb213380821fc8dca885efb122053098971b092893db683a4c6d9632"
+  },
+  "verification": {
+    "downloaded_zip_independently_verified": true,
+    "summary_and_detail_sha256_verified": true,
+    "raw_gzip_sha256_verified": true,
+    "distinct_primary_row_identities": 12480,
+    "admitted_batches": 120,
+    "admitted_assignments": 160,
+    "final_assignments": 160,
+    "lesson_state_observations": 800,
+    "evidence_statuses": {
+      "UNAVAILABLE": 800
+    },
+    "transport_run": 47449798839,
+    "transport_jobs": [
+      145448380896,
+      145448380864,
+      145448380501,
+      145448380970
+    ],
+    "ordered_chunks": 149,
+    "git_blobs_match_independently_downloaded_artifact": true
+  },
+  "policy_trajectories_reexecuted": false,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "runtime_adopted": false,
+  "capacities_frozen": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
