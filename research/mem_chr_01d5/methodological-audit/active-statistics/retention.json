@@ -1,0 +1,63 @@
+{
+  "profile": "mem-chr-01d5b4c4c-retention-v1",
+  "execution_head": "ab41f52a17951e3957d7fe61b86879eea6dd702d",
+  "workflow_run": 47455097006,
+  "job": 145466429909,
+  "attempt": 1,
+  "initial_failed_audit": {
+    "head": "33f0cbe892533066fcf303b7766572b2c7b341f2",
+    "run": 47454979618,
+    "job": 145466022383,
+    "reason": "historical separation census expectation; expected prior scope count is six after rollover, not cycle minus six",
+    "unit_methods_passed": 250
+  },
+  "source": {
+    "calibration_run": 47164391004,
+    "control_quality_run": 47172918555,
+    "c4a_run": 47375417245,
+    "c4b_run": 47449591209,
+    "primary": 12480,
+    "diagnostic_reaudited": 2880
+  },
+  "artifact": {
+    "id": 15904462310,
+    "bytes": 1380503,
+    "zip_sha256": "341b6db75af39292a095aab66efb8ffd535895ee8dea3f9ab27000f064ea1fe5"
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/active-statistics/runs/47455097006-1/summary.json",
+    "bytes": 1444,
+    "sha256": "4990deb54ba338bf89c797562c8ea03c325da7f5a6086cd1221760162ecd7539",
+    "git_blob_sha1": "571e7d8aad4511893c4d252372cd054aba542613"
+  },
+  "detail": {
+    "path": "research/mem_chr_01d5/methodological-audit/active-statistics/runs/47455097006-1/rows.json.gz",
+    "bytes": 1379299,
+    "sha256": "1e7691db3783367f47b6eb180b2debf0717f8b54d7448620201d16b0e64594be",
+    "git_blob_sha1": "e11468101a9474a1621d99fa25f128b24b35b651",
+    "raw_bytes": 8329142,
+    "raw_sha256": "3a1890a367fcd5360b6136f48622e999f123ed98a83ead709d2f1ca569c1c28c"
+  },
+  "verification": {
+    "downloaded_zip_independently_verified": true,
+    "summary_and_detail_sha256_verified": true,
+    "raw_gzip_sha256_verified": true,
+    "distinct_primary_row_identities": 12480,
+    "transport_run": 47455318173,
+    "transport_jobs": [
+      145467186424,
+      145467186395,
+      145467186463,
+      145467186131
+    ],
+    "ordered_chunks": 154,
+    "git_blobs_match_independently_downloaded_artifact": true
+  },
+  "policy_trajectories_reexecuted": false,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "runtime_adopted": false,
+  "capacities_frozen": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
