@@ -1,0 +1,29 @@
+name: MEM-CHR-01D.5B.4C.4C active statistical control
+on:
+  pull_request:
+    branches: [main, research/mem-chr-01d5b4c4b-persistent-lessons]
+permissions:
+  contents: read
+jobs:
+  active-statistics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and active-control checks
+        run: |
+          PYTHONPATH=src python3 -m unittest discover -s tests -v
+          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+      - name: Finite characterization and archive-only shadow
+        run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4c4c.py "$RUNNER_TEMP/statistics-audit"
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b4c4c-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/statistics-audit/
+          if-no-files-found: warn
+          retention-days: 90
