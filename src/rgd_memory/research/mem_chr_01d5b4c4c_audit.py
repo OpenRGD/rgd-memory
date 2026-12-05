@@ -143,7 +143,7 @@ def analyze(root):
                     require(sc.events(codes,c)==(scope_rows if active else []),
                             "streaming current-scope census")
                     require(info["retained_signals"]==(c if active else 0)
-                            and info["historical_signals"]==(max(0,c-6) if active else 0),
+                            and info["historical_signals"]==(6 if active and c>6 else 0),
                             "historical separation")
                     if active:
                         signature=(codes,info["priorities"])
