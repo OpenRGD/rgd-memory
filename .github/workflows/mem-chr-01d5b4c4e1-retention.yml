@@ -1,0 +1,39 @@
+name: MEM-CHR-01D.5B.4C.4E.1 evidence transport
+on:
+  pull_request:
+    branches: [research/mem-chr-01d5b4c4d-negative-control]
+    paths: ['.github/workflows/mem-chr-01d5b4c4e1-retention.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: OpenRGD/rgd-memory
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - name: Fetch original immutable run artifact
+        run: gh run download 47550190294 --name mem-chr-01d5b4c4e1-47550190294-1 --dir "$RUNNER_TEMP/e1-original"
+      - name: Verify and export ordered evidence chunks
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"e1-original"
+          summary=(p/"summary.json").read_bytes()
+          raw=(p/"rows.json.gz").read_bytes()
+          if hashlib.sha256(summary).hexdigest()!="352b5cf478ca3fff1fe6bb0e40eb0f3fe7f8aabd7d622c2d2b6b7c0d4782e233":
+              raise ValueError("summary digest")
+          if len(raw)!=1806635 or hashlib.sha256(raw).hexdigest()!="824178f07e2d629582bc57f2f5a7c3243e74c32cf20625723ad497efd68effd1":
+              raise ValueError("detail digest")
+          for i,start in enumerate(range(0,len(raw),9000)):
+              if i%4==int(os.environ["SHARD"]):
+                  print("E1_CHUNK %04d %s"%(i,base64.b64encode(raw[start:start+9000]).decode("ascii")),flush=True)
+          PY
