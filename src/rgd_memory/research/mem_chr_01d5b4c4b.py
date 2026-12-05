@@ -155,7 +155,7 @@ def begin(compact):
     return seal(compact,[])
 
 
-def admission(prior,current,prefit,raw):
+def admission(prior,current,prefit,raw,*,review_gate=legacy.adopt_review):
     """Re-use the old deterministic proposal/approval gate, never invent a lesson."""
     require(current["arm"] in legacy.REFLECTIVE and current["cycle"] in CUTS,
             "admission opportunity")
@@ -169,7 +169,7 @@ def admission(prior,current,prefit,raw):
     proposal=prefit["review"]
     require(proposal is not None and proposal["cycle"]==cut,"missing review")
     before={**prefit,"review":None,"last_review_cycle":prior["last_review_cycle"]}
-    gate=legacy.adopt_review(before,proposal,legacy.Meter(mc.MAX_LEGACY))
+    gate=review_gate(before,proposal,legacy.Meter(mc.MAX_LEGACY))
     require(mc.wire(gate)==mc.wire(prefit),"admission gate mismatch")
     rows=[]
     for a in proposal["assignments"]:
@@ -181,11 +181,14 @@ def admission(prior,current,prefit,raw):
     return [cut,sha(raw),proposal["shuffled"],rows]
 
 
-def advance(prior_raw,current_compact,*,prefit_compact=None,revoke=()):
+def advance(prior_raw,current_compact,*,prefit_compact=None,revoke=(),
+            review_gate=legacy.adopt_review):
     """One exact forward cycle; prior envelope is a trusted fixture input.
 
     No external source port, automatic retrieval, scoring or policy update.
     Local mismatch/denial and explicit synthetic revocation are sticky.
+    review_gate is a trusted internal dependency, not a wire parameter.
+    Default preserves archived C.4B behavior exactly.
     """
     _,prior,batches=open_envelope(prior_raw)
     current=state(current_compact)
@@ -197,7 +200,7 @@ def advance(prior_raw,current_compact,*,prefit_compact=None,revoke=()):
                 "missing admission evidence")
     else:
         prefit=state(prefit_compact)
-        b=admission(prior,current,prefit,prefit_compact)
+        b=admission(prior,current,prefit,prefit_compact,review_gate=review_gate)
         require(not batches or batches[-1][0]<cut,"duplicate admission")
         for old in batches:
             if origin_scope(current,old[0])==current["scope"]:
