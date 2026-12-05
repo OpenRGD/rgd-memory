@@ -1,0 +1,59 @@
+{
+  "profile": "mem-chr-01d5b4c4e1-retention-v1",
+  "execution_head": "1989a671ace857791863fce96c9d133d8e977a6c",
+  "workflow_run": 47550190294,
+  "job": 145767861969,
+  "attempt": 1,
+  "source": {
+    "development_lives": 64,
+    "arms": 5,
+    "cycles_including_initial": 13,
+    "primary": 4160
+  },
+  "artifact": {
+    "id": 15946065133,
+    "bytes": 1791462,
+    "zip_sha256": "36b4a4d82a1376b1c0888beaa763e3969b7dd438332f43c216db45cd8ff11641"
+  },
+  "summary": {
+    "path": "research/mem_chr_01d5/methodological-audit/unified-pipeline/runs/47550190294-1/summary.json",
+    "bytes": 1860,
+    "sha256": "352b5cf478ca3fff1fe6bb0e40eb0f3fe7f8aabd7d622c2d2b6b7c0d4782e233",
+    "git_blob_sha1": "012e3a68588b28dbeb19db8245a9b115f796966e"
+  },
+  "detail": {
+    "path": "research/mem_chr_01d5/methodological-audit/unified-pipeline/runs/47550190294-1/rows.json.gz",
+    "bytes": 1806635,
+    "sha256": "824178f07e2d629582bc57f2f5a7c3243e74c32cf20625723ad497efd68effd1",
+    "git_blob_sha1": "1b1f9d9f1231f170967d1abf7ace6d8b14ef223d",
+    "raw_bytes": 19393820,
+    "raw_sha256": "cc4c7a62b66a3b9bb6dea72ab37bb7e5b1d54bdb3433d2ff559a9231603d2dd8"
+  },
+  "verification": {
+    "downloaded_zip_independently_verified": true,
+    "summary_and_detail_sha256_verified": true,
+    "raw_gzip_sha256_verified": true,
+    "distinct_primary_row_identities": 4160,
+    "ready_rows": 4160,
+    "transport_run": 47550387606,
+    "transport_jobs": [
+      145768489278,
+      145768489246,
+      145768489068,
+      145768489321
+    ],
+    "ordered_chunks": 201,
+    "git_blobs_match_independently_downloaded_artifact": true
+  },
+  "new_unpressured_mechanism_transitions": true,
+  "knowledge_scores_computed": false,
+  "evaluation_cohort_generated": false,
+  "runtime_adopted": false,
+  "phase_primitives_fully_accounted": false,
+  "allocation_executed": false,
+  "recovery_executed": false,
+  "policy_consumption": false,
+  "capacities_frozen": false,
+  "comparative_execution_allowed": false,
+  "freeze_disposition": "HOLD_METHOD_REVIEW"
+}
