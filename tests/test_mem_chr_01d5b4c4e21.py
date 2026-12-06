@@ -143,3 +143,79 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual(r.status,"HOLD")
         self.assertIsNone(r.state)
         audit.verify(r,prior,ref.PHASES_STEP,SPEC)
+
+
+    def test_array_lexical_canonicality(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e21_fragments import parse_array
+        m=meter.EnvelopeMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            valid=b'["UP1",[1,true,false,null,"abc-01",""]]'
+            self.assertEqual(parse_array(valid,4096),json.loads(valid))
+            for bad in (b'[01]',b'[ 1]',b'["\\u0061"]',b'[{}]',b'[1.0]',
+                        b'[-1]',b'[1,]',b'[1] ',b'[1e0]'):
+                with self.assertRaises(ValueError):
+                    parse_array(bad,4096)
+        m.end()
+
+    def test_stream_support_digest_exact(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e21_fragments import SupportView
+        prior=ref.initialize("M2",wire(HEADER)).state
+        for p in packets()[:4]:
+            prior=ref.step(prior,wire(p)).state
+        _,_,s,batches=ref.unpack(prior)
+        m=meter.EnvelopeMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            view=SupportView(s)
+            for b in batches:
+                for r in b[3]:
+                    q,w,codes,ordinals,h,_=r
+                    self.assertEqual(view.support(b[0],q,w,codes,ordinals),h)
+                    self.assertEqual(view.status(b,r),"LOCAL_MATCH")
+        row=m.end()
+        self.assertTrue(row["stream_events"])
+
+    def test_splice_qualified_compact_exact(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e21_fragments import splice_review
+        prior=ref.initialize("M2",wire(HEADER)).state
+        for p in packets()[:3]:
+            prior=ref.step(prior,wire(p)).state
+        _,_,s,_=ref.unpack(prior)
+        raw=ref.mc.encode(ref.mc.wire(s))
+        packed=json.loads(raw)
+        m=meter.EnvelopeMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            patched=splice_review(raw,0,4,b"null")
+            packed[5]=4
+            self.assertEqual(patched,wire(packed))
+            with self.assertRaises(ValueError):
+                splice_review(raw,1,4,b"null")
+        m.end()
+
+    def test_plan_stream_exact(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e21_fragments import plan_artifact
+        import hashlib
+        r=ref.initialize("M2",wire(HEADER))
+        stats,_,_,_=ref.unpack(r.state)
+        plan=ref.nc.plan(stats)
+        raw=ref.mc.wire(plan)
+        m=meter.EnvelopeMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            self.assertEqual(plan_artifact(plan),{"bytes":len(raw),
+                             "sha256":hashlib.sha256(raw).hexdigest()})
+        m.end()
+
+    def test_direct_inverse_rejects_changed_omitted_fields(self):
+        _,_,s,_=ref.unpack(ref.initialize("M2",wire(HEADER)).state)
+        packed=ref.mc.pack(s)
+        m=meter.EnvelopeMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            new._inverse_constructed(s,packed)
+            bad={**s,"revision":True}
+            with self.assertRaises(ValueError):
+                new._inverse_constructed(bad,packed)
+        m.end()

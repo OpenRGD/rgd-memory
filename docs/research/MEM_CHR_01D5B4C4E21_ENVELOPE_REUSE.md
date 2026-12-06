@@ -67,3 +67,44 @@ or scoring. Require 320 complete actual candidate chains (4160 READY)
 for operational feasibility. Any residual HOLD remains a blocker.
 Full resource certification, independent review, E.3 allocation, E.4
 recovery and E.5 isolation still require separate acceptance. No freeze.
+
+## V1 complete audit (retained)
+
+[Run 47635467153](https://github.com/OpenRGD/rgd-memory/actions/runs/47635467153), exact head acae2f2ef58e0b55b896d0f1fef4ed59797c55f1.
+308/308 tests normal/-O, 4160/4160 receipt/reference rows reconciled,
+3716 READY (320 init, 3396 operational), 192 actual complete chains.
+444 WORK_BUDGET HOLD confined to M2/M4 (222 each), zero unexpected HOLD.
+Max scratch 48004 B. Exact ZIP/entry/raw hashes and inventory verified
+outside runner; summary and retention manifest committed, full raw ZIP
+in the Actions artifact (90 days). No comparative execution.
+
+## V2 candidate: bounded canonical fragments
+
+Retain all prior rates and limits. The array-only UP1 ingress has a bounded
+lexical canonicality scan and JSON grammar parse: native canonical ASCII
+atoms, no objects, whitespace, escapes or noncanonical numbers. Semantic
+shape/provenance/alias validation remains unchanged. Constructed contexts
+use a direct inverse check of every retained field and every omitted field
+rather than constructing a second expanded dictionary; the original
+complete MC1.pack validator is still invoked. The catalog masks are already
+recomputed by that validator and exact native types are checked. Aliases
+are resolved once from the same exact scope.
+
+For a new review, the same deterministic gate and complete legacy-state
+and review-closure validators run. Reconstruct only new review fields;
+verify direct bounded episode inverse/future fence. Splice two fields
+(fence and review) in the exact already-qualified canonical compact bytes.
+Check the previous fence and null review binding. No changed underlying
+context or review authority can enter through a caller token.
+
+Support view is read-only and generation-local: exact refs and immutable
+canonical slot/trace fragments computed on demand (max 16 entries and
+8192 logical bytes), all cache lookup/ownership and emission charged.
+Prior and current support never share a view. Requalify each current
+lesson, including exact support digest over streamed canonical fragments.
+Hash bytes and stream-call costs charged; no materialized whole support
+payload. NC1 top-level hash likewise streams canonical fragments, reuses
+only identical owned objects, and retains exact byte/hash evidence. All
+new rates are explicit additions; no historical rate reduced. The
+semantic checks, byte equality of READY results, real candidate chain
+inventory and negative evidence remain mandatory. No CPU/heap certification.

@@ -17,6 +17,8 @@ from . import mem_chr_01d5b4c4e2_nc as nc
 from . import mem_chr_01d5b4c4e2_legacy as old
 from .mem_chr_01d5b4c4e2_meter import current, size
 from .mem_chr_01d5b4c4e21_meter import EnvelopeMeter, exact, array
+from .mem_chr_01d5b4c4e21_fragments import (parse_array,splice_review,
+    episode_ordinal,SupportView,plan_artifact)
 
 LAB_CAP=e2.LAB_CAP
 PHASES_INIT=e2.PHASES_INIT
@@ -37,7 +39,7 @@ class Journal(e2.Journal):
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E21-phase-ledger-v1"
+        r["profile"]="UP1-E21-phase-ledger-v2"
         r["qualified_envelope_reuse"]=True
         r["unmetered_or_uncertified"]+=["owned_object_heap_and_static_tariff_bounds"]
         return r
@@ -61,7 +63,7 @@ def _open_prior(raw,j):
     m.model("up.unpack")
     m.model("sc.open_envelope")
     m.model("ml.open_envelope")
-    outer=mc.sequence(mc.parse(raw,e2.MAX_ENVELOPE),length=2)
+    outer=mc.sequence(parse_array(raw,e2.MAX_ENVELOPE),length=2)
     require(outer[0]==e2.PROFILE,"UP1 profile")
     stats=mc.sequence(outer[1],length=3)
     require(stats[0]==sc.PROFILE,"statistical profile")
@@ -83,9 +85,10 @@ def _open_prior(raw,j):
     require(exact(mc.pack(s),packed),"noncanonical compact representation")
     ml.validate_batches(s,batches)
     _fence(s,batches)
+    view=SupportView(s) if batches else None
     for b in batches:
         for r in b[3]:
-            require(r[5] is not None or ml.evidence_status(s,b,r) not in
+            require(r[5] is not None or view.status(b,r) not in
                     ("DENIED","CONFLICT"),"unrecorded terminal transition")
     codes=stats[2]
     sc.check_codes(s,codes)
@@ -93,13 +96,79 @@ def _open_prior(raw,j):
     return s,batches,codes
 
 
+def _inverse_constructed(s,packed):
+    """Direct exact inverse check on a newly packed, validated owned state.
+
+    MC1.pack already checks the complete legacy state. Compare every
+    retained field and all omitted/reconstructed fields without allocating
+    a second expanded dictionary. Canonical alias identities are resolved
+    once, not reconstructed for each occurrence.
+    """
+    m=current()
+    m.model("e21.project",len(s["slots"])+len(s["window"])+len(s["traces"])+
+            len(s["eligible_refs"])+len(s["catalog"]))
+    profile,life,arm,n,cycle,fence,eligible,slots,window,traces,review=packed
+    require(exact([profile,life,arm,n,cycle,fence],
+                  ["MC1",s["life"],s["arm"],s["world_count"],s["cycle"],
+                   s["last_review_cycle"]]),"compact header inverse")
+    rev,scope=mc.context(life,cycle)
+    require(exact(rev,s["revision"]) and exact(scope,s["scope"]) and
+            exact(s["profile"],old.PROFILE) and review is None and
+            s["review"] is None,"omitted metadata inverse")
+    # The retained complete validator already recomputed the catalog masks.
+    # Enforce exact native types as well, avoiding Python bool/int equality.
+    require(type(s["catalog"]) is list and all(type(x["id"]) is str and
+            type(x["truth"]) is int for x in s["catalog"]),"catalog inverse type")
+    require(len(eligible)==len(s["eligible_refs"]),"eligible inverse length")
+    aliases={}
+    for ident,r in zip(eligible,s["eligible_refs"]):
+        require(type(ident) is int and ident not in aliases and
+                exact(mc.ref_value(scope,ident),r),"eligible inverse")
+        aliases[ident]=r
+    def resolve(ident):
+        m.model("e21.lookup",1)
+        require(type(ident) is int and ident in aliases,"unbound compact alias")
+        return aliases[ident]
+    def match_refs(codes,refs):
+        return len(codes)==len(refs) and all(exact(resolve(c),r)
+                                              for c,r in zip(codes,refs))
+    require(len(slots)==len(s["slots"]),"slot inverse length")
+    seen=set()
+    for entry in slots:
+        ident,tier=entry[:2]
+        r=resolve(ident)
+        require(r not in seen and r in s["slots"],"slot inverse identity")
+        seen.add(r)
+        row=s["slots"][r]
+        require(exact(row["kind"],"root" if ident<=5 else "factor") and
+                exact(row["capture"],(rev-1)*6+1+(ident-1)%5) and
+                type(tier) is int and 0<=tier<=1 and
+                exact(row["tier"],mc.TIERS[tier]),"omitted slot inverse")
+        if ident<=5:
+            require(len(entry)==2,"root inverse")
+        else:
+            require(len(entry)==5 and exact(row["width"],entry[2]) and
+                    exact(row["mask"],entry[3]) and
+                    match_refs(entry[4],row["roots"]),"factor inverse")
+    require(len(window)==len(s["window"]) and len(traces)==len(s["traces"]),
+            "window/trace inverse length")
+    keys=("cycle","topic","outcome","q")
+    for row,w in zip(s["window"],window):
+        require(len(w)==4 and all(exact(row[k],v) for k,v in zip(keys,w)),
+                "window inverse")
+    for row,t in zip(s["traces"],traces):
+        require(len(t)==6 and all(exact(row[k],v) for k,v in zip(keys,t[:4])) and
+                exact(row["episode"],mc.episode_value(life,t[0])) and
+                match_refs(t[4],row["refs"]) and
+                exact(t[5],row["recorded_reason"]),"trace inverse")
+
+
 def _pack_context(s,j,name):
     """One validation/pack and type-strict lossless structural round trip."""
     m=j.m
     m.reserve(mc.MAX_COMPACT)
     packed=mc.pack(s)
-    m.reserve(EXPANDED_BOUND)
-    require(exact(mc.unpack(packed),s),"non-lossless state")
+    _inverse_constructed(s,packed)
     raw=mc.wire(packed)
     require(len(raw)<=mc.MAX_COMPACT,"compact byte bound")
     m.own(name+"_tree",len(raw),s["cycle"])
@@ -127,23 +196,31 @@ def _proposal(s,packed,raw,artifact,j):
     prefit=e2.common_gate(s,proposal,m)
     require(exact(prefit,{**s,"review":proposal,"last_review_cycle":cut}),
             "admission gate mismatch")
-    # New review is independently qualified. The unchanged packed fields are
-    # reused; the complete resulting structure must still round-trip exactly.
-    mc.check_state(prefit)
+    # Revalidate the changed review with the retained semantic checks.
+    # The base context was already inverse-checked, so only new fields need
+    # inverse reconstruction. Direct ordinal parsing replaces a 12-step
+    # linear search; exact episode identity and future fence are checked.
+    m.model("mc.check_state")
+    old.validate_state(prefit,m)
+    require(old.review_valid(prefit,m),"invalid review closure")
     m.reserve(mc.MAX_COMPACT)
     m.model("e21.copy",len(packed)+len(proposal["assignments"])*4)
     review_rows=[]
+    rebuilt=[]
     for a in proposal["assignments"]:
-        review_rows.append([a["q"],a["weight"],
-            [mc.ref_code(s["scope"],r) for r in a["refs"]],
-            [mc.episode_code(s["life"],e) for e in a["episodes"]]])
-    prepacked=list(packed)
-    prepacked[5]=cut
-    prepacked[-1]=[cut,False,review_rows]
-    m.reserve(EXPANDED_BOUND)
-    require(exact(mc.unpack(prepacked),prefit),"non-lossless prefit")
-    prefit_raw=mc.wire(prepacked)
-    require(len(prefit_raw)<=mc.MAX_COMPACT,"prefit byte bound")
+        codes=[mc.ref_code(s["scope"],r) for r in a["refs"]]
+        ordinals=[episode_ordinal(s["life"],e) for e in a["episodes"]]
+        require(all(e<=cut for e in ordinals),"future review dependency")
+        review_rows.append([a["q"],a["weight"],codes,ordinals])
+        rebuilt.append({"q":a["q"],"weight":a["weight"],
+                "refs":[mc.ref_value(s["scope"],r) for r in codes],
+                "episodes":[mc.episode_value(s["life"],e) for e in ordinals],
+                "tag":"REVISIT","reminder":"CHECK_CONTEXT","lesson":"TEST_CANDIDATE"})
+    require(exact(proposal,{"scope":s["scope"],"cycle":cut,
+                           "shuffled":False,"assignments":rebuilt}),
+            "review inverse")
+    prefit_raw=splice_review(raw,s["last_review_cycle"],cut,
+                             mc.wire([cut,False,review_rows]))
     m.own("prefit_tree",len(prefit_raw),cut)
     j.bytes("prefit_MC1",prefit_raw)
     origin=j.active["artifacts"]["prefit_MC1"]["sha256"]
@@ -156,7 +233,7 @@ def _proposal(s,packed,raw,artifact,j):
     final_packed=list(packed)
     final_packed[5]=cut
     require(final_packed[-1] is None and t["review"] is None,"temporary review")
-    compact=mc.wire(final_packed)
+    compact=splice_review(raw,s['last_review_cycle'],cut,b'null')
     require(len(compact)<=mc.MAX_COMPACT,"current compact bound")
     m.own("fenced_tree",len(compact),cut)
     j.bytes("current_MC1",compact)
@@ -180,6 +257,7 @@ def _lessons(prior,batches,s,prefit,j):
     else:
         require(cut==0 and s["last_review_cycle"]==0 and not batches,
                 "initial context")
+    view=SupportView(s) if batches or prefit is not None else None
     new=None
     if prefit is None:
         require(prior is None or s["last_review_cycle"]==prior["last_review_cycle"],
@@ -197,7 +275,7 @@ def _lessons(prior,batches,s,prefit,j):
         require(exact({**before,"review":None},s),"prefit/current closure mismatch")
         rows=[]
         for q,weight,codes,episodes in review_rows:
-            h=ml.support(before,cut,q,weight,codes,episodes)
+            h=view.support(cut,q,weight,codes,episodes)
             ml.hex_digest(h)
             rows.append([q,weight,codes,episodes,h,None])
         new=[cut,origin,False,rows]
@@ -208,7 +286,7 @@ def _lessons(prior,batches,s,prefit,j):
         next_rows=[]
         same_scope=bool(new) and ml.origin_scope(s,b[0])==s["scope"]
         for r in b[3]:
-            status=r[5][0] if r[5] is not None else ml.evidence_status(s,b,r)
+            status=r[5][0] if r[5] is not None else view.status(b,r)
             if r[5] is None:
                 if status not in ("DENIED","CONFLICT") and same_scope and r[0] in topics:
                     status="SUPERSEDED"
@@ -304,8 +382,7 @@ def _plan(s,batches,statuses,codes,stats_hash,j):
                                         for q in sc.QIDS),
             "persistent_bytes_added":0,"policy_consumption":False,
             "truth_authorized":False,"cost_equality_verified":False}
-    raw=mc.wire(plan)
-    j.bytes("NC1",raw)
+    j.active["artifacts"]["NC1"]=plan_artifact(plan)
     m.mark("PLAN_BOUND",s["cycle"])
     return plan
 

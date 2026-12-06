@@ -40,6 +40,44 @@ EXTRA = {
     "unit_write": 0
   }
 }
+EXTRA.update({
+  "e21.lex": {
+    "fixed_scalar": 32,
+    "unit_scalar": 2,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "e21.token": {
+    "fixed_scalar": 4,
+    "unit_scalar": 1,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e21.project": {
+    "fixed_scalar": 384,
+    "unit_scalar": 8,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e21.stream": {
+    "fixed_scalar": 32,
+    "unit_scalar": 8,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e21.lookup": {
+    "fixed_scalar": 16,
+    "unit_scalar": 1,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e21.view": {
+    "fixed_scalar": 64,
+    "unit_scalar": 8,
+    "unit_read": 0,
+    "unit_write": 0
+  }
+})
 MODEL = {**E2_MODEL, **EXTRA}
 need(not (set(E2_MODEL) & set(EXTRA)), "overlapping tariffs")
 
@@ -48,6 +86,7 @@ class EnvelopeMeter(PhaseMeter):
     def begin(self,name):
         row=super().begin(name)
         row["envelope_events"]=[]
+        row["stream_events"]=[]
         return row
 
     def model(self,label,units=1):

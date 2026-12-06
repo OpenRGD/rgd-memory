@@ -14,8 +14,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v1.json").read_text())
-    old=previous.load_spec(root)
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v2.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v1.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -24,7 +24,7 @@ def load_spec(root):
 def verify(result,prior,expected,spec):
     previous.verify(result,prior,expected,spec)
     r=result.receipt
-    need(r["profile"]=="UP1-E21-phase-ledger-v1" and r["qualified_envelope_reuse"],
+    need(r["profile"]=="UP1-E21-phase-ledger-v2" and r["qualified_envelope_reuse"],
          "envelope receipt profile")
     marks=[]
     for p in r["phases"]:
@@ -46,6 +46,22 @@ def verify(result,prior,expected,spec):
         count=p["model"].get("e21.own",{}).get("accepted_calls",0)
         need(len(owned)<=count<=len(owned)+int(bool(p["scratch_denials"])),
              "ownership tariff")
+        streams=p["stream_events"]
+        for e in streams:
+            need(e["kind"] in ("ML1_SUPPORT","NC1_PLAN") and
+                 0<e["parts"]<=256 and 0<e["bytes"]<=16384 and
+                 type(e["sha256"]) is str and len(e["sha256"])==64,
+                 "stream event")
+        sc=p["model"].get("e21.stream",{})
+        need(len(streams)<=sc.get("accepted_calls",0)<=len(streams)+int(p["status"]=="FAILED") and
+             sc.get("accepted_units",0)>=sum(e["parts"] for e in streams) and
+             p["model"].get("hash.bytes",{}).get("accepted_units",0)>=
+                 sum(e["bytes"] for e in streams),"stream accounting")
+        plans=[e for e in streams if e["kind"]=="NC1_PLAN"]
+        if plans:
+            need(len(plans)==1 and p["phase"]=="PLAN" and
+                 p["artifacts"]["NC1"]=={k:plans[0][k] for k in ("bytes","sha256")},
+                 "stream plan binding")
         marks.extend((e["kind"],e["generation"],p["phase"]) for e in other)
     kinds=[x[0] for x in marks]
     if prior is None:
@@ -146,8 +162,10 @@ def analyze(root):
                 "max_ready_work":max(work) if work else None,
                 "max_scratch":max(x["receipt"]["observed_scratch_highwater"] for x in rs),
                 "qualification_events":dict(Counter(e["kind"] for x in rs for p in
-                    x["receipt"]["phases"] for e in p["envelope_events"]))}
-    return {"profile":"E21-public-transition-and-chain-v1","total":group(rows),
+                    x["receipt"]["phases"] for e in p["envelope_events"])),
+                "stream_events":dict(Counter(e["kind"] for x in rs for p in
+                    x["receipt"]["phases"] for e in p["stream_events"]))}
+    return {"profile":"E21-public-transition-and-chain-v2","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,
