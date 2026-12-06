@@ -1,0 +1,53 @@
+name: MEM-CHR-01D.5B.4C.4E.2.6 operational closure
+on:
+  pull_request:
+    branches: [research/mem-chr-01d5b4c4e25-final-cut]
+    paths: ['src/rgd_memory/research/mem_chr_01d5b4c4e26_closure*.py','tests/test_mem_chr_01d5b4c4e26_closure.py','.github/workflows/mem-chr-01d5b4c4e26-closure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-mode: ["normal", "optimized"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and closure tests
+        run: |
+          if [ "${{ matrix.python-mode }}" = optimized ]; then
+            PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+          else
+            PYTHONPATH=src python3 -m unittest discover -s tests -v
+          fi
+  public-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Download original diagnostic and operational evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: OpenRGD/rgd-memory
+        run: |
+          gh run download 47661783558 --name mem-chr-01d5b4c4e26-47661783558-1 --dir "$RUNNER_TEMP/diagnostic"
+          gh run download 47660063586 --name mem-chr-01d5b4c4e25-closure-47660063586-1 --dir "$RUNNER_TEMP/operational"
+      - name: Full operational matrix with every phase artifact binding
+        run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4c4e26_closure.py "$RUNNER_TEMP/diagnostic" "$RUNNER_TEMP/operational" "$RUNNER_TEMP/closure"
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b4c4e26-closure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/closure/
+          if-no-files-found: warn
+          retention-days: 90
