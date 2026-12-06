@@ -1,0 +1,23 @@
+{
+  "profile": "E25-closure-candidate-selection-v1",
+  "selected_execution_head": "3df6dac88aabe05cff8483741244f8b2849757d6",
+  "selected_run": 47660063586,
+  "selected_profile": "UP1-E25-closure-v2",
+  "tests": 364,
+  "ready": 4142,
+  "work_holds": 18,
+  "complete_chains": 302,
+  "total_chains": 320,
+  "actual_chain_ready": 4142,
+  "diagnostic_rows": 192,
+  "boundary_artifact_rows_verified": 4160,
+  "recovered_original_holds": 14,
+  "prior_v1_regressions": 0,
+  "paired_residual_lives": 9,
+  "hash_fork_events": 280,
+  "selected_reason": "Highest READY and actual complete chains, no v1 READY regression, improved atomic fork receipts and lower max logical scratch",
+  "full_accounting_verified": false,
+  "resource_conformance": false,
+  "comparative_execution_allowed": false,
+  "disposition": "PASS diagnostic and closure mechanisms; HOLD 18 final-cut rows and E.3"
+}
