@@ -6,7 +6,7 @@ Chronon IDs. Exact round trips preserve the original canonical bytes.
 """
 from __future__ import annotations
 
-from .mem_chr_01d5b4c4e2_meter import current, metered, wire as metered_wire, parse as metered_parse, sha as metered_sha
+from .mem_chr_01d5b4c4e2_meter import current, metered, cached_codec, wire as metered_wire, parse as metered_parse, sha as metered_sha
 
 import hashlib
 import json
@@ -179,6 +179,7 @@ def unpack(value):
 
 
 @metered("mc.encode")
+@cached_codec("encode")
 def encode(raw):
     """Legacy canonical bytes -> compact canonical bytes, or fail closed."""
     try:
@@ -194,6 +195,7 @@ def encode(raw):
 
 
 @metered("mc.decode")
+@cached_codec("decode")
 def decode(raw):
     """Compact canonical bytes -> original legacy canonical bytes."""
     try:

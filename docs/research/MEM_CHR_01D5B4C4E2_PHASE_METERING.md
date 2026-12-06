@@ -60,3 +60,24 @@ Exact first candidate a05604c7eb5efa7e4aea28cb67eb6df58cd7cc31.
 The next commit separates unit jobs from negative-evidence collection, keeps
 that exact feasibility assertion, adds phase detail and pins all 4160 E.1
 reference hashes. No policy or tariff changes, no budget uplift.
+
+## V1 complete negative resource evidence
+
+Execution 38907baff90299461b5967d65102477b2e318753, [run 47632035647](https://github.com/OpenRGD/rgd-memory/actions/runs/47632035647), normal and optimized 292/293 tests; all 4160 reference hashes and receipts reconciled; 4160 WORK_BUDGET HOLD, 0 READY, no unexpected HOLD. Initialization reaches COMMIT at 99985–100000 units. The exact ZIP, summary and gzip/raw digests were verified locally; summary retained in Git, full raw artifact retained on Actions (90 days, not a durable Git blob).
+
+## V2 candidate: bounded exact-byte codec reuse
+
+No tariff reductions or work, scratch or persistent budget changes. Keep the
+original supplemental table; add metered cache lookup, scan, equality, hit,
+and insertion operations. Only the pure MC1 encode/decode byte transforms
+may be reused. Exact byte equality and transform direction determine identity;
+no digest-only match, mutable state, cross-transition reuse, caller cache or
+historical authority. A fresh ledger creates a fresh cache. Up to 16 entries
+and 16384 logically retained key/output bytes, part of the shared 65536 scratch
+envelope. An insertion that cannot fit is explicitly skipped; denied work
+remains atomic HOLD. Cache entries are not persistent memory or next input.
+Audit independently reconciles cache retention and hit/insert tariffs, checks
+READY bytes and plan against all archived E1 references, and retains every
+HOLD. This is a versioned public-development remediation, not permission to
+run comparative evaluation. Full accounting/OS/resource conformance remain
+HOLD; any remaining feasibility failure must be characterized, not hidden.

@@ -78,7 +78,7 @@ class Journal:
         accepted=self.rows[-1]["artifacts"].get("candidate_UP1") if result is not None else None
         plan_artifact=next((x["artifacts"]["NC1"] for x in self.rows
                             if "NC1" in x["artifacts"]),None)
-        return {"profile":"UP1-E2-phase-ledger-v1","phases":self.rows,
+        return {"profile":"UP1-E2-phase-ledger-v2","phases":self.rows,
                 "observed_counts":observed,"observed_work":m.work,
                 "observed_work_limit":m.work_limit,
                 "observed_scratch_highwater":m.scratch_peak,

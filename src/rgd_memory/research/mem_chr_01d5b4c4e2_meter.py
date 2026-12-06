@@ -16,6 +16,8 @@ from .mem_chr_01d5b4a2_accounting import Meter, Hold, need, MAX_BUFFER, MAX_STAT
 from .mem_chr_01d5b4c4e2_tariffs import MODEL
 
 ACTIVE = ContextVar("memory_e2_active_meter", default=None)
+CACHE_MAX_ENTRIES = 16
+CACHE_MAX_BYTES = 16384
 
 
 def current():
@@ -56,6 +58,20 @@ def metered(label):
     return decorator
 
 
+def cached_codec(label):
+    """Memoize exact pure byte transforms, on this ledger only."""
+    need(label in ("encode","decode"),"codec identity")
+    def decorator(fn):
+        @wraps(fn)
+        def run(raw):
+            m=current()
+            if type(raw) is not bytes or not 0<len(raw)<=MAX_STATE:
+                return fn(raw)
+            return m.codec(label,raw,fn)
+        return run
+    return decorator
+
+
 def zeros():
     return dict.fromkeys(protocol.WORK_COST, 0)
 
@@ -69,6 +85,8 @@ class PhaseMeter(Meter):
         self.phase_reserved = 0
         self.retained = 0
         self.in_model = False
+        self.cache = []
+        self.cache_bytes = 0
 
     def begin(self, name):
         need(self.row is None, "nested phase")
@@ -79,13 +97,16 @@ class PhaseMeter(Meter):
                     "observed_work":0,"scratch_highwater_before":self.scratch_peak,
                     "retained_before":self.retained,"phase_reserved":0,
                     "scratch_requests":0,"scratch_denials":[],
-                    "scratch_max_requested":0}
+                    "scratch_max_requested":0,"cache_events":[],
+                    "cache_bytes_before":self.cache_bytes,
+                    "cache_entries_before":len(self.cache)}
         return self.row
 
     def end(self):
         row = self.row
         row.update(scratch_highwater_after=self.scratch_peak,
-                   retained_after=self.retained,phase_reserved=self.phase_reserved)
+                   retained_after=self.retained,phase_reserved=self.phase_reserved,
+                   cache_bytes_after=self.cache_bytes,cache_entries_after=len(self.cache))
         self.row = None
         self.phase_reserved = 0
         return row
@@ -148,6 +169,40 @@ class PhaseMeter(Meter):
         """Retain named boundary buffers in the logical envelope until exit."""
         self.scratch(n)
         self.retained += n
+
+    def codec(self,label,raw,fn):
+        # Linear exact equality, no digest-only identity, hidden object graph,
+        # mutable result, free lookup, or reuse across transitions.
+        event={"codec":label,"input_bytes":len(raw),"output_bytes":0,
+               "outcome":"FAILED","scans":0,"compared_bytes":0}
+        self.row["cache_events"].append(event)
+        self.model("cache.lookup")
+        for tag,key,value in self.cache:
+            self.model("cache.scan")
+            event["scans"]+=1
+            if tag!=label or len(key)!=len(raw):
+                continue
+            self.model("cache.compare",len(raw)+len(key))
+            event["compared_bytes"]+=len(raw)+len(key)
+            if raw==key:
+                self.model("cache.hit",len(value))
+                event.update(outcome="HIT",output_bytes=len(value))
+                return value
+        value=fn(raw)
+        need(type(value) is bytes and 0<len(value)<=MAX_STATE,"codec result")
+        event["output_bytes"]=len(value)
+        n=len(raw)+len(value)
+        if (len(self.cache)>=CACHE_MAX_ENTRIES or
+            self.cache_bytes+n>CACHE_MAX_BYTES or
+            self.base_scratch+self.retained+self.phase_reserved+n>MAX_BUFFER):
+            event["outcome"]="MISS_SKIPPED"
+            return value
+        self.model("cache.insert",n)
+        self.retain(n)
+        self.cache.append((label,raw,value))
+        self.cache_bytes+=n
+        event["outcome"]="MISS_STORED"
+        return value
 
     def decode(self, raw, limit):
         # The existing narrow JSON decoder precharges parse and canonical

@@ -1,4 +1,4 @@
-"""Candidate modeled tariffs; no measured CPU or RAM equivalence."""
+"""Candidate modeled tariffs v2; no measured CPU or RAM equivalence."""
 MODEL = {
   "mc.integer": {
     "fixed_scalar": 4,
@@ -383,5 +383,35 @@ MODEL = {
     "unit_scalar": 1,
     "unit_read": 1,
     "unit_write": 0
+  },
+  "cache.lookup": {
+    "fixed_scalar": 16,
+    "unit_scalar": 0,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "cache.scan": {
+    "fixed_scalar": 4,
+    "unit_scalar": 0,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "cache.compare": {
+    "fixed_scalar": 8,
+    "unit_scalar": 1,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "cache.hit": {
+    "fixed_scalar": 8,
+    "unit_scalar": 0,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "cache.insert": {
+    "fixed_scalar": 16,
+    "unit_scalar": 1,
+    "unit_read": 0,
+    "unit_write": 1
   }
 }

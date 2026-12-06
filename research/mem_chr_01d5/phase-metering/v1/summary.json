@@ -1,0 +1,116 @@
+{
+  "by_arm": {
+    "M0": {
+      "hold_phases": {
+        "COMMIT": 64,
+        "INGEST": 218,
+        "LESSON": 192,
+        "PACKET": 130,
+        "PRIOR": 126,
+        "PROPOSAL": 102
+      },
+      "holds": {
+        "WORK_BUDGET": 832
+      },
+      "max_observed_work": 100000,
+      "max_scratch": 31235,
+      "ready": 0,
+      "rows": 832
+    },
+    "M1": {
+      "hold_phases": {
+        "COMMIT": 64,
+        "INGEST": 218,
+        "LESSON": 192,
+        "PACKET": 130,
+        "PRIOR": 126,
+        "PROPOSAL": 102
+      },
+      "holds": {
+        "WORK_BUDGET": 832
+      },
+      "max_observed_work": 100000,
+      "max_scratch": 31235,
+      "ready": 0,
+      "rows": 832
+    },
+    "M2": {
+      "hold_phases": {
+        "COMMIT": 64,
+        "INGEST": 122,
+        "LESSON": 64,
+        "PRIOR": 507,
+        "PROPOSAL": 75
+      },
+      "holds": {
+        "WORK_BUDGET": 832
+      },
+      "max_observed_work": 100000,
+      "max_scratch": 34443,
+      "ready": 0,
+      "rows": 832
+    },
+    "M3": {
+      "hold_phases": {
+        "COMMIT": 64,
+        "INGEST": 212,
+        "LESSON": 108,
+        "PACKET": 64,
+        "PRIOR": 256,
+        "PROPOSAL": 128
+      },
+      "holds": {
+        "WORK_BUDGET": 832
+      },
+      "max_observed_work": 100000,
+      "max_scratch": 31777,
+      "ready": 0,
+      "rows": 832
+    },
+    "M4": {
+      "hold_phases": {
+        "COMMIT": 64,
+        "INGEST": 122,
+        "LESSON": 64,
+        "PRIOR": 507,
+        "PROPOSAL": 75
+      },
+      "holds": {
+        "WORK_BUDGET": 832
+      },
+      "max_observed_work": 100000,
+      "max_scratch": 34443,
+      "ready": 0,
+      "rows": 832
+    }
+  },
+  "comparative_execution_allowed": false,
+  "evaluation_cohort_generated": false,
+  "full_accounting_verified": false,
+  "gzip_sha256": "6555956bde2803966f4d256ac5547d3652f3a1033d513964138e12fd4b49bb8f",
+  "knowledge_scores_computed": false,
+  "profile": "E2-independent-public-transitions-v1",
+  "raw_sha256": "b9810d98379c0f8d29c21f385c1ff6eed09b04c247154786be962bf180b23d78",
+  "reference_prior_per_transition": true,
+  "resource_conformance": false,
+  "retained_e1_hashes_verified": 4160,
+  "rows_reconciled": 4160,
+  "total": {
+    "hold_phases": {
+      "COMMIT": 320,
+      "INGEST": 892,
+      "LESSON": 620,
+      "PACKET": 324,
+      "PRIOR": 1522,
+      "PROPOSAL": 482
+    },
+    "holds": {
+      "WORK_BUDGET": 4160
+    },
+    "max_observed_work": 100000,
+    "max_scratch": 34443,
+    "ready": 0,
+    "rows": 4160
+  },
+  "unexpected_holds": 0
+}

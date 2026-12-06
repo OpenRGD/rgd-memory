@@ -1,0 +1,21 @@
+{
+  "profile": "E2-v1-negative-evidence-retention-v1",
+  "execution_head": "38907baff90299461b5967d65102477b2e318753",
+  "run": 47632035647,
+  "job": 146026566174,
+  "artifact_id": 15980236617,
+  "artifact_bytes": 2708671,
+  "artifact_zip_sha256": "b4f2d372bdd0aed66bc2c0210daa8c91c3cf9aedb830ed6b9c10e9e55df4090d",
+  "summary_bytes": 2528,
+  "summary_sha256": "a5d30ce274c728951f7d6ea568d45a0a1ec9da9cf5305adb8611926fbae80381",
+  "summary_git_blob": "656cbacf2451fc986e019fbee472e203203a40b2",
+  "detail_gzip_bytes": 2784763,
+  "detail_gzip_sha256": "6555956bde2803966f4d256ac5547d3652f3a1033d513964138e12fd4b49bb8f",
+  "detail_raw_bytes": 41808577,
+  "detail_raw_sha256": "b9810d98379c0f8d29c21f385c1ff6eed09b04c247154786be962bf180b23d78",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_jobs": "normal and optimized 292/293; initial feasibility failed"
+}

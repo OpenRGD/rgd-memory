@@ -74,7 +74,7 @@ class E2Tests(unittest.TestCase):
                 self.assertEqual(new.receipt["plan_sha256"],old.receipt["plan_sha256"])
                 labels={k for p in new.receipt["phases"] for k in p["model"]}
                 self.assertTrue({"mc.check_state","ml.open_envelope","sc.begin","nc.plan","hash.bytes"}<=labels)
-        self.assertGreater(ready,0,"at least one full metered initial path: "+repr(evidence))
+        self.assertEqual(ready,5,"all arms need a full metered initial path: "+repr(evidence))
 
     def test_work_stop_atomic(self):
         r=e2.initialize("M2",wire(HEADER),work_limit=1)
@@ -125,3 +125,38 @@ class E2Tests(unittest.TestCase):
         broken.receipt["phases"][0]["model_counts"]["read_byte"]+=1
         with self.assertRaises(ValueError):
             audit.verify(broken,None,ref.PHASES_INIT,SPEC)
+
+
+    def test_exact_byte_cache_reused_with_cost(self):
+        old=ref.initialize("M2",wire(HEADER))
+        _,_,context,_=ref.unpack(old.state)
+        compact=ref.mc.encode(ref.mc.wire(context))
+        m=meter.PhaseMeter(4096,100000)
+        m.begin("TEST")
+        with meter.activate(m):
+            first=e2.mc.decode(compact)
+            first_work=m.work
+            second=e2.mc.decode(compact)
+            second_work=m.work-first_work
+        row=m.end()
+        self.assertEqual(first,second)
+        self.assertLess(second_work,first_work)
+        self.assertEqual([e["outcome"] for e in row["cache_events"]],
+                         ["MISS_STORED","HIT"])
+        self.assertGreater(row["model"]["cache.hit"]["accepted_units"],0)
+        self.assertEqual(row["cache_bytes_after"],len(compact)+len(first))
+        fresh=meter.PhaseMeter(4096,100000)
+        fresh.begin("TEST")
+        with meter.activate(fresh):
+            self.assertEqual(e2.mc.decode(compact),first)
+        self.assertEqual(fresh.end()["cache_events"][0]["outcome"],"MISS_STORED")
+
+    def test_invalid_codec_not_cached(self):
+        m=meter.PhaseMeter(4096,100000)
+        m.begin("TEST")
+        with meter.activate(m):
+            with self.assertRaises(ValueError):
+                e2.mc.decode(b"[]")
+        row=m.end()
+        self.assertEqual(row["cache_bytes_after"],0)
+        self.assertEqual(row["cache_events"][0]["outcome"],"FAILED")

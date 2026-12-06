@@ -33,6 +33,8 @@ def verify(result, prior, expected, spec):
     work=0
     peak=0
     retained=0
+    cache_bytes=0
+    cache_entries=0
     for p in rows:
         model=dict.fromkeys(costs,0)
         model_denied=dict.fromkeys(costs,0)
@@ -72,6 +74,36 @@ def verify(result, prior, expected, spec):
              "retained chain")
         retained=p["retained_after"]
         need(all(x>65536 for x in p["scratch_denials"]),"scratch denial")
+        need(p["cache_bytes_before"]==cache_bytes and
+             p["cache_entries_before"]==cache_entries,"cache chain")
+        for event in p["cache_events"]:
+            need(event["codec"] in ("encode","decode") and
+                 event["outcome"] in ("FAILED","HIT","MISS_STORED","MISS_SKIPPED")
+                 and 0<event["input_bytes"]<=16384 and
+                 0<=event["output_bytes"]<=16384 and
+                 0<=event["scans"]<=cache_entries and
+                 0<=event["compared_bytes"]<=2*event["input_bytes"]*event["scans"],
+                 "cache event")
+            if event["outcome"]=="HIT":
+                need(event["output_bytes"]>0 and event["compared_bytes"]>=
+                     2*event["input_bytes"],"exact cache hit")
+            if event["outcome"]=="MISS_STORED":
+                cache_entries+=1
+                cache_bytes+=event["input_bytes"]+event["output_bytes"]
+            need(cache_entries<=16 and cache_bytes<=16384,"cache limits")
+        need(p["cache_bytes_after"]==cache_bytes and
+             p["cache_entries_after"]==cache_entries and cache_bytes<=retained,
+             "cache retention")
+        # A failed reservation can terminate an event before charge admission.
+        # Successful cache result events still require their explicit tariff.
+        hits=[e for e in p["cache_events"] if e["outcome"]=="HIT"]
+        inserts=[e for e in p["cache_events"] if e["outcome"]=="MISS_STORED"]
+        need(p["model"].get("cache.hit",{}).get("accepted_calls",0)==len(hits)
+             and p["model"].get("cache.hit",{}).get("accepted_units",0)==
+             sum(e["output_bytes"] for e in hits),"cache hit charge")
+        need(p["model"].get("cache.insert",{}).get("accepted_calls",0)==len(inserts)
+             and p["model"].get("cache.insert",{}).get("accepted_units",0)==
+             sum(e["input_bytes"]+e["output_bytes"] for e in inserts),"cache insertion charge")
     need(total==r["observed_counts"] and work==r["observed_work"]<=
          r["observed_work_limit"] and peak==r["observed_scratch_highwater"],"receipt total")
     need(not any(r[k] for k in ("prior_is_current_on_hold","full_accounting_verified",
@@ -90,7 +122,7 @@ def verify(result, prior, expected, spec):
 
 
 def load_spec(root):
-    return json.loads((root/"research/mem_chr_01d5/phase-metering/tariffs-v1.json").read_text())
+    return json.loads((root/"research/mem_chr_01d5/phase-metering/tariffs-v2.json").read_text())
 
 
 def archived_reference(root):
@@ -143,8 +175,9 @@ def analyze(root):
                 "hold_phases":dict(Counter(x["receipt"]["phases"][-1]["phase"]
                                 for x in rs if x["status"]=="HOLD")),
                 "max_observed_work":max(x["receipt"]["observed_work"] for x in rs),
-                "max_scratch":max(x["receipt"]["observed_scratch_highwater"] for x in rs)}
-    return {"profile":"E2-independent-public-transitions-v1","total":group(rows),
+                "max_scratch":max(x["receipt"]["observed_scratch_highwater"] for x in rs),
+                "cache_events":dict(Counter(e["outcome"] for x in rs for p in x["receipt"]["phases"] for e in p["cache_events"]))}
+    return {"profile":"E2-independent-public-transitions-v2","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "unexpected_holds":sum(x["status"]=="HOLD" and x["reason"] not in ("WORK_BUDGET","SCRATCH_BUDGET") for x in rows),
