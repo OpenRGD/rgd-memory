@@ -16,8 +16,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/lesson-reuse/tariffs-v2.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/lesson-reuse/tariffs-v1.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/lesson-reuse/tariffs-v3.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/lesson-reuse/tariffs-v2.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -25,15 +25,13 @@ def load_spec(root):
 
 def verify(result,prior,expected,spec):
     r=result.receipt
-    need(r["profile"]=="UP1-E22-phase-ledger-v2" and r["resolved_lesson_metadata"],
+    need(r["profile"]=="UP1-E22-phase-ledger-v3" and r["resolved_lesson_metadata"],
          "lesson receipt profile")
     envelope_audit.verify(replace(result,receipt={**r,"profile":"UP1-E21-phase-ledger-v2"}),
                           prior,expected,spec)
     descriptors=set()
     cached={}
     retained=0
-    fragments={}
-    fragment_bytes=0
     for p in r["phases"]:
         ev=p["lesson_events"]
         need(p["model"].get("e22.event",{}).get("accepted_calls",0)==len(ev),
@@ -61,18 +59,6 @@ def verify(result,prior,expected,spec):
                     need((e["source_cycle"],e["sha256"])==(oldcycle,h) and
                          oldcycle<=e["cycle"] and e["compared_bytes"]>n,
                          "exact reuse receipt")
-                elif e["kind"]=="FRAGMENT_STORE":
-                    fk=(e["domain"],e["ref"])
-                    need(fk not in fragments and e["domain"] in ("slot","trace") and
-                         type(e["ref"]) is str and 0<e["snapshot_bytes"]<e["bytes"],
-                         "fragment store")
-                    fragments[fk]=(e["cycle"],e["snapshot_bytes"])
-                    fragment_bytes+=e["bytes"]
-                    need(len(fragments)<=16 and fragment_bytes<=8192,"fragment pool limits")
-                elif e["kind"]=="FRAGMENT_HIT":
-                    oldcycle,n=fragments[(e["domain"],e["ref"])]
-                    need(e["source_cycle"]==oldcycle<=e["cycle"] and
-                         e["compared_bytes"]>n,"fragment reuse")
                 elif e["kind"]=="DIGEST_COMPUTE":
                     need(any(x["kind"]=="ML1_SUPPORT" and x["sha256"]==e["sha256"]
                              for x in p["stream_events"]),"fresh digest receipt")
@@ -83,15 +69,6 @@ def verify(result,prior,expected,spec):
         eq=p["model"].get("e22.equal",{})
         need(eq.get("accepted_calls",0)>=len(hits) and eq.get("accepted_units",0)>=
              sum(e["compared_bytes"] for e in hits),"digest equality charge")
-        fh=[e for e in ev if e["kind"]=="FRAGMENT_HIT"]
-        fc=p["model"].get("e22.row_compare",{})
-        need(fc.get("accepted_calls",0)>=len(fh) and fc.get("accepted_units",0)>=
-             sum(e["compared_bytes"] for e in fh),"fragment comparison tariff")
-        fs=[e for e in ev if e["kind"]=="FRAGMENT_STORE"]
-        fo=[e for e in p["envelope_events"] if e["kind"]=="OWN" and
-            e["name"]=="resolved_support_fragment"]
-        need(sum(e["bytes"] for e in fs)<=sum(e["bytes"] for e in fo),
-             "fragment ownership")
         store=[e for e in ev if e["kind"]=="DIGEST_STORE"]
         owns=[e for e in p["envelope_events"] if e["kind"]=="OWN" and
               e["name"]=="commitment_snapshot"]
@@ -174,7 +151,7 @@ def analyze(root):
                 "lesson_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["lesson_events"])),
                 "hold_cycles":dict(Counter(x["cycle"] for x in rs if x["status"]=="HOLD"))}
-    return {"profile":"E22-public-transition-and-chain-v2","total":group(rows),
+    return {"profile":"E22-public-transition-and-chain-v3","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

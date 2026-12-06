@@ -7,6 +7,7 @@ Only an exact typed snapshot of every digest input permits reuse.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import re
 from .mem_chr_01d5b4c4e2_meter import current, need, MAX_BUFFER
 from .mem_chr_01d5b4c4e21_fragments import SupportView, _separated, stream_hash
 from .mem_chr_01d5b4c4e21_meter import exact
@@ -86,10 +87,8 @@ class Catalog:
         self.items={}
         self.snapshots={}
         self.snapshot_bytes=0
-        self.fragment_pool={}
-        self.fragment_bytes=0
 
-    def resolve(self,s,cut,scope,origin,q,weight,codes,ordinals,commitment):
+    def resolve(self,s,cut,scope,origin,q,weight,codes,ordinals,commitment,*,materialize=True):
         m=current()
         m.model("e22.resolve",len(codes) + len(ordinals) if type(codes) is list and type(ordinals) is list else 0)
         need(cut in ml.CUTS and type(cut) is int and scope==ml.origin_scope(s,cut),"descriptor scope")
@@ -99,8 +98,17 @@ class Catalog:
         need(bool(rr) and all(type(x) is int and 1<=x<=10 for x in rr) and
              len(set(rr))==len(rr) and
              all((cut-1)//6*6+1+(x-1)%5<=cut for x in rr),"reference codes")
-        refs=tuple(mc.ref_value(scope,x) for x in rr)
-        episodes=tuple(ml.episodes_for(s,cut,ordinals))
+        ee=mc.sequence(ordinals,limit=4)
+        need(len(ee)>=2 and all(type(x) is int and (cut-1)//6*6<x<=cut
+                               for x in ee) and len(set(ee))==len(ee),"episode scope")
+        if materialize:
+            refs=tuple(mc.ref_value(scope,x) for x in rr)
+            episodes=tuple(mc.episode_value(s["life"],x) for x in ee)
+        else:
+            # No support lookup can use a historical or retired descriptor.
+            # Its immutable ordinal/code domain has still been fully checked.
+            m.model("e22.lazy_descriptor",len(rr)+len(ee))
+            refs=episodes=()
         ml.hex_digest(origin)
         if commitment is not None:
             ml.hex_digest(commitment)
@@ -166,7 +174,8 @@ class Catalog:
                 seen_keys.add((cut,q))
                 if prior:
                     need(type(h) is str,"missing prior commitment")
-                    d=self.resolve(s,cut,scope,origin,q,w,codes,ordinals,h)
+                    d=self.resolve(s,cut,scope,origin,q,w,codes,ordinals,h,
+                                   materialize=(retired is None and scope==s["scope"]))
                 else:
                     d=self.get(s,cut,q)
                     m.model("e22.metadata",len(d.codes)+len(d.ordinals)+4)
@@ -190,120 +199,133 @@ class Catalog:
         need(seen_keys==set(self.items),"resolved inventory")
 
 
-def _string_vector(values):
-    parts=[b"["]
-    _separated(parts,[token(x) for x in values])
-    parts.append(b"]")
-    return join(parts)
+SAFE_RECORD=re.compile(r"[A-Za-z0-9_.:/@-]*",re.ASCII)
 
 
-def _row_snapshot(kind,key,row):
-    """Fixed schema typed immutable projection, including every hashed field."""
+def _atoms(values):
+    """Fixed support-record reference array; no serialization yet."""
+    parts=["["]
+    for i,x in enumerate(values):
+        if i:
+            parts.append(",")
+        parts.append((x,))
+    parts.append("]")
+    return parts
+
+
+def _record(parts):
+    """Emit one bounded record from literal delimiters and typed scalar atoms.
+
+    All literal strings are private fixed grammar. A tuple marks a dynamic
+    atom; exact size and ASCII domain are checked before one materialization.
+    No intermediate encoded token or nested canonical buffer is constructed.
+    """
     m=current()
-    need(type(row) is dict and type(key) is str,"support row type")
-    if kind=="slot":
-        is_factor=row["kind"]=="factor"
-        fields={"capture","kind","tier","mask","roots","width"} if is_factor else {"capture","kind","tier"}
-        need(set(row)==fields and row["kind"] in ("root","factor") and
-             type(row["capture"]) is int and type(row["kind"]) is str and
-             type(row["tier"]) is str,"slot shape")
-        roots=row.get("roots",[])
-        need(type(roots) is list and all(type(x) is str for x in roots),"slot roots")
-        if is_factor:
-            need(type(row["width"]) is int and type(row["mask"]) is str,"factor fields")
-        n=64+len(key)+sum(len(x)+4 for x in roots)+len(row.get("mask",""))
-        m.model("e22.row_snapshot",n)
-        m.reserve(n)
-        sig=(kind,key,row["capture"],row["kind"],row["tier"])
-        if is_factor:
-            sig+= (row["mask"],tuple(roots),row["width"])
-    else:
-        need(kind=="trace" and set(row)=={"cycle","episode","outcome","q",
-                         "recorded_reason","refs","topic"} and
-             type(row["cycle"]) is int and all(type(row[x]) is str for x in
-                         ("episode","outcome","q","topic")) and
-             (row["recorded_reason"] is None or type(row["recorded_reason"]) is str) and
-             type(row["refs"]) is list and all(type(x) is str for x in row["refs"]) and
-             key==row["episode"],"trace shape")
-        n=96+len(key)+sum(len(x)+4 for x in row["refs"])
-        m.model("e22.row_snapshot",n)
-        m.reserve(n)
-        sig=(kind,key,row["cycle"],row["outcome"],row["q"],row["recorded_reason"],
-             tuple(row["refs"]),row["topic"])
-    return sig,n
+    need(type(parts) in (tuple,list) and 0<len(parts)<=128,"record fragments")
+    # Precharge traversal and input character scans before checking tokens.
+    work=sum(len(p) if type(p) is str else
+             len(p[0])+4 if type(p[0]) is str else 8 for p in parts)
+    m.model("e22.record_scan",work)
+    n=0
+    for p in parts:
+        if type(p) is str:
+            n+=len(p)
+            continue
+        need(type(p) is tuple and len(p)==1,"record atom")
+        v=p[0]
+        if v is None:
+            n+=4
+        elif type(v) is int:
+            need(0<=v<=100,"record integer")
+            n+=1 if v<10 else 2 if v<100 else 3
+        else:
+            need(type(v) is str and len(v)<=256 and SAFE_RECORD.fullmatch(v) is not None,
+                 "record ASCII")
+            n+=len(v)+2
+    need(0<n<=16384,"record bytes")
+    m.model("e22.record_emit",len(parts))
+    m.model("emit.bytes",n)
+    m.reserve(2*n)
+    raw="".join(p if type(p) is str else "null" if p[0] is None else
+                str(p[0]) if type(p[0]) is int else '"'+p[0]+'"' for p in parts).encode("ascii")
+    need(len(raw)==n,"record exact length")
+    return raw
 
 
-def _row_bytes(kind,key,row):
-    """Only these two qualified ML1 support record schemas."""
+def _record_bytes(kind,key,row):
+    """All fields of the exact qualified ML1 slot/trace schemas."""
     if kind=="slot":
-        parts=[b"[",token(key),b',{"capture":',number(row["capture"]),
-               b',"kind":',token(row["kind"])]
-        if row["kind"]=="factor":
-            parts.extend((b',"mask":',token(row["mask"]),b',"roots":',
-                          _string_vector(row["roots"])))
-        parts.extend((b',"tier":',token(row["tier"])))
-        if row["kind"]=="factor":
-            parts.extend((b',"width":',number(row["width"])))
-        parts.append(b"}]")
-        return join(parts)
-    reason=b"null" if row["recorded_reason"] is None else token(row["recorded_reason"])
-    return join((b'{"cycle":',number(row["cycle"]),b',"episode":',token(row["episode"]),
-                 b',"outcome":',token(row["outcome"]),b',"q":',token(row["q"]),
-                 b',"recorded_reason":',reason,b',"refs":',_string_vector(row["refs"]),
-                 b',"topic":',token(row["topic"]),b"}"))
+        factor=row["kind"]=="factor"
+        fields={"capture","kind","tier","mask","roots","width"} if factor else {"capture","kind","tier"}
+        need(type(key) is str and type(row) is dict and set(row)==fields and
+             row["kind"] in ("root","factor"),"support slot shape")
+        parts=["[",(key,),',{"capture":',(row["capture"],),',"kind":',(row["kind"],)]
+        if factor:
+            parts.extend((',"mask":',(row["mask"],),',"roots":',*_atoms(row["roots"])))
+        parts.extend((',"tier":',(row["tier"],)))
+        if factor:
+            parts.extend((',"width":',(row["width"],)))
+        parts.append("}]")
+        return _record(parts)
+    need(kind=="trace" and key==row["episode"] and set(row)==
+         {"cycle","episode","outcome","q","recorded_reason","refs","topic"},"support trace shape")
+    return _record(('{"cycle":',(row["cycle"],),',"episode":',(row["episode"],),
+                    ',"outcome":',(row["outcome"],),',"q":',(row["q"],),
+                    ',"recorded_reason":',(row["recorded_reason"],),
+                    ',"refs":',*_atoms(row["refs"]),',"topic":',(row["topic"],),"}"))
+
+
+
+def _freeze(v):
+    # All source/trace fields are included, typed, ordered, immutable.
+    # No identity shortcut or digest-only comparison.
+    t=type(v)
+    if t is dict:
+        return ("d",tuple((k,_freeze(v[k])) for k in sorted(v)))
+    if t is list:
+        return ("l",tuple(_freeze(x) for x in v))
+    if t is str:
+        return ("s",v)
+    if t is int:
+        return ("i",v)
+    if t is bool:
+        return ("b",v)
+    if v is None:
+        return ("n",)
+    raise ValueError("unsupported snapshot field")
 
 
 class ResolvedView(SupportView):
     def __init__(self,s,catalog):
         super().__init__(s)
         self.catalog=catalog
-        self.local={}
 
-    def _fragment(self,kind,key,row,d):
+    def fragment(self,kind,key,value):
         m=current()
-        m.model("e22.lookup",len(key)+len(kind))
+        m.model("e21.lookup",len(kind)+len(key))
         ident=(kind,key)
-        # Within this owned read-only view, each resolved identity has one
-        # exact row. No status is cached. Across views, compare all fields.
-        if ident in self.local:
+        if ident in self.cache:
             m.model("e21.alias")
-            return self.local[ident]
-        sig,n=_row_snapshot(kind,key,row)
-        entry=self.catalog.fragment_pool.get(ident)
-        if entry is not None:
-            prior,raw,oldn,cycle=entry
-            m.model("e22.row_compare",oldn+n)
-            if sig==prior:
-                m.lesson_event("FRAGMENT_HIT",self.s["cycle"],d.cut,d.q,
-                    domain=kind,ref=key,source_cycle=cycle,compared_bytes=n+oldn)
-                self.local[ident]=raw
-                return raw
-        raw=_row_bytes(kind,key,row)
-        total=n+len(raw)
-        # Account both immutable typed signature and canonical byte fragment.
-        # Do not silently overwrite an earlier context's value.
-        if (entry is None and len(self.catalog.fragment_pool)<16 and
-            self.catalog.fragment_bytes+total<=8192 and
-            m.base_scratch+m.retained+m.phase_reserved+total<=MAX_BUFFER):
-            m.own("resolved_support_fragment",total,self.s["cycle"])
-            self.catalog.fragment_pool[ident]=(sig,raw,n,self.s["cycle"])
-            self.catalog.fragment_bytes+=total
-            m.lesson_event("FRAGMENT_STORE",self.s["cycle"],d.cut,d.q,
-                           domain=kind,ref=key,bytes=total,snapshot_bytes=n)
-            self.local[ident]=raw
-        # A nonstored fragment remains phase-local. Avoid retaining an
-        # unaccounted local object across phases.
+            return self.cache[ident]
+        row=value[1] if kind=="slot" else value
+        raw=_record_bytes(kind,key,row)
+        if len(self.cache)<16 and self.bytes+len(raw)<=8192:
+            m.own("support_fragment",len(raw),self.s["cycle"])
+            self.cache[ident]=raw
+            self.bytes+=len(raw)
         return raw
 
     def support_descriptor(self,d):
         m=current()
         m.model("ml.support")
         s=self.s
-        need((d.life,d.arm,d.scope)==(s["life"],s["arm"],s["scope"]),"support scope")
+        need((d.life,d.arm,d.scope)==(s["life"],s["arm"],s["scope"]) and
+             bool(d.refs) and bool(d.episodes),"support scope")
         if self.exacts is None:
             self.exacts=old.exact_refs(s,m)
         else:
             m.model("e21.alias")
+        # Always qualify current evidence before examining digest cache.
         if not set(d.refs)<=self.exacts or not set(d.episodes)<=set(self.traces):
             return None
         selected=[self.traces[e] for e in d.episodes]
@@ -311,39 +333,46 @@ class ResolvedView(SupportView):
             {t["outcome"] for t in selected}!={"OK","FAIL"} or
             set(d.refs)!=set().union(*(set(t["refs"]) for t in selected))):
             return "CONFLICT"
-        # Exact prefix of the canonical hash payload. No generic re-encoding
-        # of complete support records; every token/emission remains metered.
-        header=join((b'["ML1-support",',token(s["life"]),b",",token(s["arm"]),
-                     b",",number(d.cut),b",",d.q_token,b",",number(d.weight),b",["))
-        m.model("e22.recipe",len(d.refs)+len(d.episodes)+4)
-        parts=[header]
-        _separated(parts,[self._fragment("slot",r,s["slots"][r],d) for r in d.refs])
-        parts.append(b"],[")
-        _separated(parts,[self._fragment("trace",t["episode"],t,d) for t in selected])
-        parts.append(b"]]")
-        recipe=tuple(parts)
-        n=sum(len(x) for x in recipe)
         k=(d.cut,d.q)
         m.model("e22.lookup",2)
         entry=self.catalog.snapshots.get(k)
-        if entry is not None:
-            prior,h,oldn,cycle=entry
-            # The entire canonical stream must be byte-identical. An
-            # identical immutable object is exact equality, never a hash.
-            m.model("e22.equal",n+oldn)
-            if recipe==prior:
-                m.lesson_event("DIGEST_HIT",s["cycle"],d.cut,d.q,
-                    source_cycle=cycle,sha256=h,compared_bytes=n+oldn)
-                return h
-        h=stream_hash(recipe,"ML1_SUPPORT")["sha256"]
-        # Only PRIOR can have a later context within this transition. Do
-        # not allocate snapshots for newly admitted or final lessons.
-        if (entry is None and m.row["phase"]=="PRIOR" and
+        # Snapshot only if this invocation can actually reuse it or make
+        # it available to the later current-context view. No new/final
+        # commitment snapshots that cannot be read in this transition.
+        sig=None
+        n=0
+        if entry is not None or m.row["phase"]=="PRIOR":
+            n=128+sum(64+len(r)+sum(len(x)+4 for x in s["slots"][r].get("roots",[]))
+                      for r in d.refs)+sum(128+len(t["episode"])+
+                      sum(len(x)+4 for x in t["refs"]) for t in selected)
+            m.model("e22.snapshot",n)
+            m.reserve(n)
+            sig=(s["life"],s["arm"],s["scope"],d.cut,d.q,d.weight,d.refs,d.episodes,
+                 tuple(_freeze(s["slots"][r]) for r in d.refs),
+                 tuple(_freeze(t) for t in selected))
+            if entry is not None:
+                oldsig,h,oldn,cycle=entry
+                m.model("e22.equal",n+oldn)
+                if sig==oldsig:
+                    m.lesson_event("DIGEST_HIT",s["cycle"],d.cut,d.q,
+                        source_cycle=cycle,sha256=h,compared_bytes=n+oldn)
+                    return h
+        header=_record(("[",( "ML1-support",),",",(s["life"],),",",(s["arm"],),
+                        ",",(d.cut,),",",(d.q,),",",(d.weight,),"]"))
+        m.model("e21.copy",len(d.refs)+len(d.episodes)+4)
+        parts=[memoryview(header)[:-1],b",["]
+        _separated(parts,[self.fragment("slot",r,[r,s["slots"][r]]) for r in d.refs])
+        parts.append(b"],[")
+        _separated(parts,[self.fragment("trace",t["episode"],t) for t in selected])
+        parts.append(b"]]")
+        h=stream_hash(parts,"ML1_SUPPORT")["sha256"]
+        # No overwrite, no lifetime extension, no storage of a status.
+        if (entry is None and sig is not None and m.row["phase"]=="PRIOR" and
             len(self.catalog.snapshots)<MAX_COMMITMENTS and
             self.catalog.snapshot_bytes+n<=MAX_SNAPSHOT_BYTES and
             m.base_scratch+m.retained+m.phase_reserved+n<=MAX_BUFFER):
             m.own("commitment_snapshot",n,s["cycle"])
-            self.catalog.snapshots[k]=(recipe,h,n,s["cycle"])
+            self.catalog.snapshots[k]=(sig,h,n,s["cycle"])
             self.catalog.snapshot_bytes+=n
             m.lesson_event("DIGEST_STORE",s["cycle"],d.cut,d.q,bytes=n,sha256=h)
         else:

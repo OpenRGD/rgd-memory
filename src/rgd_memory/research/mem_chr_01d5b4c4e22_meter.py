@@ -108,6 +108,26 @@ EXTRA.update({
     "unit_write": 0
   }
 })
+EXTRA.update({
+  "e22.record_scan": {
+    "fixed_scalar": 32,
+    "unit_scalar": 1,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e22.record_emit": {
+    "fixed_scalar": 48,
+    "unit_scalar": 2,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e22.lazy_descriptor": {
+    "fixed_scalar": 32,
+    "unit_scalar": 8,
+    "unit_read": 0,
+    "unit_write": 0
+  }
+})
 MODEL = {**E21_MODEL, **EXTRA}
 
 need(not(set(E21_MODEL)&set(EXTRA)),"overlapping tariffs")

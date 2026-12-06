@@ -69,3 +69,27 @@ full field shapes and inverse reconstruction. No duplicate whole-state
 validation of unchanged fields. All earlier rates remain unchanged; new
 rates explicitly meter typed row snapshot/comparison, recipe and changed
 review validation. No general codec change, capacity uplift or score.
+
+## V2 complete audit (retained; not selected)
+
+[Run 47639376196](https://github.com/OpenRGD/rgd-memory/actions/runs/47639376196), execution 1229cb056723159bb383a8c3a676fb9c8763cc70. 324/324 tests normal/-O, 4160/4160 rows reconciled, 3806 READY, 354 work HOLD, 192 complete actual chains. 268 digest hits, 1456 fragment hits; max scratch 57241 B. More nested token emissions and compositions increased modeled work. No unexpected HOLD. ZIP, entry and raw digests plus unique inventory independently checked outside runner; summary/manifest committed; full detail in Actions 90-day artifact.
+
+## V3 candidate: single-emission support records and lazy metadata
+
+Return to V1 pure typed snapshot design, not V2 cross-view fragment pool.
+For qualified slot/trace schemas, prepare literal delimiter/typed scalar
+parts, precharge exact bounded scan/length/ASCII validation and materialize
+one canonical record with one emit tariff. No intermediate token/vector
+serialization. The existing per-view immutable fragment cache remains.
+Prior support snapshots are retained only if a later context can reuse
+them; a new/current commitment without an existing snapshot has no reason
+to allocate one. Requalify all current support before exact comparison.
+Historical/retired descriptor code/ordinal domains still fully validated,
+but do not materialize unused expanded reference/episode strings. Missing
+prior commitment rejection retained. Retain the V2 changed-review-only
+validation after the exact deterministic gate. Current context constructed
+by copy-on-write from the qualified prefit with only review removed;
+check shared owned identity of every unchanged field before admission.
+All prior tariff entries retained, additive single-record scan/emission
+and lazy descriptor charges; fixed public matrix unchanged. No general
+codec replacement, hidden resource uplift, status/authority reuse or score.

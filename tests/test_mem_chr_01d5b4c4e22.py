@@ -163,32 +163,28 @@ class LessonReuseTests(unittest.TestCase):
         m.begin("TEST")
         with activate(m):
             for key,row in s["slots"].items():
-                self.assertEqual(lesson._row_bytes("slot",key,row),
+                self.assertEqual(lesson._record_bytes("slot",key,row),
                                  ref.mc.wire([key,row]))
             for row in s["traces"]:
-                self.assertEqual(lesson._row_bytes("trace",row["episode"],row),
+                self.assertEqual(lesson._record_bytes("trace",row["episode"],row),
                                  ref.mc.wire(row))
         m.end()
 
-    def test_changed_slot_fragment_not_reused(self):
+
+    def test_historical_descriptor_not_materialized(self):
         s,b,_=reflective()
         m=meter.LessonMeter(4096,100000)
         m.begin("PRIOR")
-        c=lesson.Catalog()
         with activate(m):
-            c.validate(s,b,prior=True)
-            d=c.get(s,b[0][0],b[0][3][0][0])
-            k=d.refs[0]
-            v=lesson.ResolvedView(s,c)
-            raw=v._fragment("slot",k,s["slots"][k],d)
-        m.end()
-        m.begin("LESSON")
-        with activate(m):
-            t={**s,"cycle":5}
-            view=lesson.ResolvedView(t,c)
-            self.assertEqual(view._fragment("slot",k,dict(s["slots"][k]),d),raw)
-            # A fresh view of changed content must not get old bytes.
-            changed={**s["slots"][k],"tier":"COLD"}
-            self.assertNotEqual(lesson.ResolvedView(t,c)._fragment("slot",k,changed,d),raw)
-        events=m.end()["lesson_events"]
-        self.assertEqual(sum(e["kind"]=="FRAGMENT_HIT" for e in events),1)
+            hist={**s,"cycle":7,"scope":s["life"]+"-r2"}
+            c=lesson.Catalog()
+            c.validate(hist,b,prior=True)
+            for batch in b:
+                for r in batch[3]:
+                    d=c.get(hist,batch[0],r[0])
+                    self.assertEqual(d.refs,())
+                    self.assertEqual(d.episodes,())
+                    self.assertEqual(lesson.ResolvedView(hist,c).status(batch,r),"HISTORICAL")
+            self.assertEqual(lesson.batch_bytes(hist,b,c),ref.mc.wire(b))
+        row=m.end()
+        self.assertIn("e22.lazy_descriptor",row["model"])

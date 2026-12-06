@@ -42,7 +42,7 @@ class Journal(e2.Journal):
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E22-phase-ledger-v2"
+        r["profile"]="UP1-E22-phase-ledger-v3"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["unmetered_or_uncertified"]+=["owned_object_heap_and_static_tariff_bounds"]
@@ -257,7 +257,7 @@ def _proposal(s,packed,raw,artifact,j):
     # is deliberately NOT persisted. No old qualification is transferred to
     # changed lesson status; LESSON computes it again from current evidence.
     m.model("e21.copy",len(s)+len(packed))
-    t={**s,"last_review_cycle":cut}
+    t={**prefit,"review":None}
     final_packed=list(packed)
     final_packed[5]=cut
     require(final_packed[-1] is None and t["review"] is None,"temporary review")
@@ -299,8 +299,10 @@ def _lessons(prior,batches,s,prefit,j):
                 (not batches or batches[-1][0]<cut),"admission identity/fence")
         # Same exact context, scope, slots, traces, eligibility; only the
         # temporary review differs. Gate already independently recomputed it.
-        m.model("e21.copy",len(s))
-        require(exact({**before,"review":None},s),"prefit/current closure mismatch")
+        m.model("e22.metadata",len(s))
+        require(set(before)==set(s) and s["review"] is None and
+                all(before[k] is s[k] for k in s if k!="review"),
+                "prefit/current owned closure mismatch")
         rows=[]
         for q,weight,codes,episodes in review_rows:
             d=j.catalog.resolve(s,cut,s["scope"],origin,q,weight,codes,episodes,None)
