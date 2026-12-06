@@ -113,3 +113,7 @@ V2 measures thread CPU as primary (single thread verified), process CPU as secon
     python3 tools/audit_mem_chr_01d5b4c4e28.py --split calibration --smoke-dir "$HOME/rgd-memory-e28-smoke" --out "$HOME/rgd-memory-e28-calibration"
 
 Use the same detached execution commit and worker scheduling for both. Validation only after review and a frozen lock.
+
+## Commissioning result and next operator action
+
+[Hosted commissioning findings and exact target handoff](MEM_CHR_01D5B4C4E28_FINDINGS.md). V2 selected. Target N150 not yet measured; no prospective budget decision approved.

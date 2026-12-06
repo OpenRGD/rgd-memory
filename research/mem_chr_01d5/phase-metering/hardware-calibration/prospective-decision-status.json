@@ -1,0 +1,38 @@
+{
+  "profile": "E28-prospective-decision-status-v1",
+  "parent": "f51d167b36af3086777821ec3d9f5a8dc58354ca",
+  "selected_execution_head": "db5d92bda60867e08238fa74dcb6509eec6831d4",
+  "selected_run": 47674262265,
+  "selected_measurement_profile": "E28-hardware-measurement-v2",
+  "frozen_split_sha256": "0a9584d1ab380271ad9893e0c732f9951aff0a822b05f02ffb5b917b5699749a",
+  "protocol_sha256": "af572b691330f0d153092412a7791d87fac6f94ebd926d3da70d273393f55df5",
+  "tariff_sha256": "a3a755eb90ea0eec32e71443bc795ffedbabda2a05a22c35299a6277a1875fdc",
+  "reference_commissioning": "PASS",
+  "reference_hardware": "AMD EPYC 9V74 80-Core Processor",
+  "target_hardware": "Paky-01 / Intel N150",
+  "target_smoke": "NOT_RUN",
+  "target_calibration": "NOT_RUN",
+  "target_validation": "NOT_RUN",
+  "objective_approval": "PENDING_OWNER_REVIEW",
+  "calibration_fit": null,
+  "validation_lock": null,
+  "physical_resource_equivalence": "HOLD",
+  "external_review": "HOLD",
+  "operational_result": {
+    "ready": 4152,
+    "rows": 4160,
+    "complete_chains": 312,
+    "total_chains": 320,
+    "holds": 8
+  },
+  "operational_limits": {
+    "work": 100000,
+    "logical_scratch": 65536,
+    "capacity": 4096
+  },
+  "operational_budget_changed": false,
+  "proposed_budget": null,
+  "E3": "HOLD",
+  "comparative_execution": "HOLD",
+  "next_action": "Operator runs exact V2 detached checkout smoke on stationary Paky-01; return summary and complete evidence archive. Review before running calibration. No validation until fit and reviewed lock frozen."
+}
