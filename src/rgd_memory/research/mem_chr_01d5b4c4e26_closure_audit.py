@@ -18,8 +18,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/nine-life-closure/closure/tariffs-v1.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/final-cut/closure/tariffs-v2.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/nine-life-closure/closure/tariffs-v2.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/nine-life-closure/closure/tariffs-v1.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -130,7 +130,7 @@ def verify_envelope(result,prior,expected,spec):
 
 def verify(result,prior,expected,spec):
     r=result.receipt
-    need(r["profile"]=="UP1-E26-closure-v1" and r["resolved_lesson_metadata"],
+    need(r["profile"]=="UP1-E26-closure-v2" and r["resolved_lesson_metadata"],
          "lesson receipt profile")
     verify_envelope(replace(result,receipt={**r,"profile":"UP1-E21-phase-ledger-v2"}),
                           prior,expected,spec)
@@ -164,9 +164,13 @@ def verify(result,prior,expected,spec):
         need(p["model"].get("e26.event",{}).get("accepted_calls",0)==len(ev),
              "nine event tariff")
         for e in ev:
-            need(e["kind"]=="BORROWED_TOKENS" and p["phase"]=="PRIOR" and
-                 0<e["count"]<=32 and type(e["cycle"]) is int and
-                 0<=e["cycle"]<=12,"borrowed token inventory")
+            need(type(e["cycle"]) is int and 0<=e["cycle"]<=12 and 0<e["count"]<=32,
+                 "owned reuse event domain")
+            if e["kind"]=="BORROWED_TOKENS":
+                need(p["phase"]=="PRIOR","borrowed token inventory")
+            else:
+                need(e["kind"]=="COMPACT_ROW_REUSE" and p["phase"]=="INGEST" and
+                     e["count"]<=19,"compact row reuse inventory")
     descriptors=set()
     cached={}
     retained=0
@@ -344,7 +348,7 @@ def analyze(root,artifact,source_artifact):
                 "lesson_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["lesson_events"])),
                 "hold_cycles":dict(Counter(x["cycle"] for x in rs if x["status"]=="HOLD"))}
-    return {"profile":"E26-closure-public-v1","total":group(rows),
+    return {"profile":"E26-closure-public-v2","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

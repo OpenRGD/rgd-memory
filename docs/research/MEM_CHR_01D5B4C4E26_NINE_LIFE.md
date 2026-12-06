@@ -41,3 +41,22 @@ All prior rates retained, charge new views, numeric format, exact fragment
 lookup and receipt event. No discount for digest bytes, final writes or
 semantic validation. Full matrix verifies every emitted intermediate
 artifact and exact state/plan against E25 and completed 27 diagnostic rows.
+
+## Candidate v1 verified result
+
+Run 47662504822, exact head 1523f5c93112e9717fa028a5a5773a5561617f17: 378 tests normal/-O, 4152 READY, 312 actual complete chains, 8 WORK_BUDGET HOLD at final COMMIT, no unexpected fault; all 4160 phase-artifact row bindings and 27 diagnostic comparisons reconciled. Worst prior 21947, packet 8804, ingest 9823, proposal 8010, lesson 33869, statistics 3986, plan 11761, commit 544 observed (censored). All original ZIP/entry/raw hashes and unique identities independently checked locally. 10 of 18 original residuals recovered.
+
+## Candidate v2: reuse exact owned context projections
+
+The retained ingest clones outer containers and replaces changed rows,
+so a prior validated MC1 row can be reused for a current row only when
+it is the same owned object and exact Life/scope. Keep the complete
+current state validator and all local consistency checks. Bind compact
+row witnesses, exact alias identities and shared immutable support
+record bytes to the single transition. Fresh support qualification
+still mandatory, no cached status or authority. New or replaced rows
+use normal projection/encoding. A direct bounded MC1 array length walk
+and one native canonical emission replace intermediate grammar parts.
+Charge all new lookup, binding, traversal and emission work and scratch;
+prior tariffs, all hashes and final persistent write unchanged. No
+per-Life branch, no altered budget or historical source.

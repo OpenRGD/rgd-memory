@@ -21,6 +21,7 @@ from .mem_chr_01d5b4c4e26_closure_meter import NineMeter
 from .mem_chr_01d5b4c4e25_closure_codec import SharedView,fork_review
 from .mem_chr_01d5b4c4e26_closure_reuse import canonical_input,BorrowedCatalog,review_splice as bounded_review_splice
 from .mem_chr_01d5b4c4e26_closure_plan import plan_artifact as compact_plan
+from .mem_chr_01d5b4c4e26_closure_owned import OwnedAliases,ContextWitness,direct_array,OwnedSupportView
 from .mem_chr_01d5b4c4e25_closure_delta import DeltaSlices
 from .mem_chr_01d5b4c4e24_fusion import (Aliases,FusionCatalog,decode_context,project_context,
     canonical,layer,materialize,review_rows,review_splice)
@@ -43,15 +44,17 @@ require=e2.require
 class Journal(e2.Journal):
     def __init__(self,cap,work_limit):
         self.m=NineMeter(cap,work_limit)
-        self.aliases=Aliases()
+        self.aliases=OwnedAliases()
+        self.context_witness=ContextWitness()
         self.slices=DeltaSlices()
         self.catalog=BorrowedCatalog(self.aliases)
+        self.catalog.shared_records={}
         self.rows=[]
         self.active=None
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E26-closure-v1"
+        r["profile"]="UP1-E26-closure-v2"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["canonical_commitment_fusion"]=True
@@ -98,11 +101,12 @@ def _open_prior(raw,j):
     m.own("prior_tree",len(raw),cycle)
     m.own("prior_expanded",old.MAX_STATE,cycle)
     s=decode_context(packed,j.aliases)
+    j.context_witness.bind(s,packed)
     j.catalog.borrow(raw,batches,spans,cycle)
     j.catalog.validate(s,batches,prior=True)
     _fence(s,batches)
     j.slices.bind(raw,batches,spans,cycle)
-    view=SharedView(s,j.catalog) if batches else None
+    view=OwnedSupportView(s,j.catalog) if batches else None
     for b in batches:
         for r in b[3]:
             require(r[5] is not None or view.status(b,r) not in
@@ -116,8 +120,8 @@ def _open_prior(raw,j):
 def _pack_context(s,j,name):
     m=j.m
     m.reserve(mc.MAX_COMPACT)
-    packed=project_context(s,j.aliases)
-    raw=canonical(packed,mc.MAX_COMPACT)
+    packed=j.context_witness.project(s,j.aliases)
+    raw=direct_array(packed,mc.MAX_COMPACT)
     m.own(name+"_tree",len(raw),s["cycle"])
     j.bytes(name,raw)
     return packed,raw
@@ -172,7 +176,7 @@ def _lessons(prior,batches,s,prefit,j):
     else:
         require(cut==0 and s["last_review_cycle"]==0 and not batches,
                 "initial context")
-    view=SharedView(s,j.catalog) if batches or prefit is not None else None
+    view=OwnedSupportView(s,j.catalog) if batches or prefit is not None else None
     new=None
     if prefit is None:
         require(prior is None or s["last_review_cycle"]==prior["last_review_cycle"],
