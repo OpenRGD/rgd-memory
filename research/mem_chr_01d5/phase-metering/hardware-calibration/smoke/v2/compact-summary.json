@@ -1,0 +1,926 @@
+{
+  "profile": "E28-commissioning-compact-summary-v1",
+  "source": "Derived from original CI log; original full summary preserved in artifact",
+  "execution_head": "db5d92bda60867e08238fa74dcb6509eec6831d4",
+  "run": 47674262265,
+  "summary": {
+    "E3_allowed": false,
+    "by_arm": {
+      "M0": {
+        "all_warm_cpu_ns": {
+          "max": 2858465,
+          "mean": 2643033.025,
+          "median": 2691491,
+          "min": 2457958,
+          "n": 40,
+          "p95": 2822771,
+          "p99": 2858465
+        },
+        "all_warm_wall_ns": {
+          "max": 2863553,
+          "mean": 2647248.55,
+          "median": 2695032.5,
+          "min": 2461656,
+          "n": 40,
+          "p95": 2826948,
+          "p99": 2863553
+        },
+        "bootstrap_process_rss_bytes": {
+          "max": 24141824,
+          "mean": 24081920,
+          "median": 24080384,
+          "min": 24002560,
+          "n": 8,
+          "p95": 24141824,
+          "p99": 24141824
+        },
+        "bootstrap_wall_ns": {
+          "max": 100744981,
+          "mean": 96794737.375,
+          "median": 96511104,
+          "min": 93555154,
+          "n": 8,
+          "p95": 100744981,
+          "p99": 100744981
+        },
+        "cold_cpu_ns": {
+          "max": 3275506,
+          "mean": 3089527.25,
+          "median": 3075172,
+          "min": 2948659,
+          "n": 8,
+          "p95": 3275506,
+          "p99": 3275506
+        },
+        "cold_wall_ns": {
+          "max": 3280832,
+          "mean": 3094670.625,
+          "median": 3080785,
+          "min": 2953376,
+          "n": 8,
+          "p95": 3280832,
+          "p99": 3280832
+        },
+        "logical_scratch_bytes": {
+          "max": 37666,
+          "mean": 37195.625,
+          "median": 37203,
+          "min": 36733,
+          "n": 8,
+          "p95": 37666,
+          "p99": 37666
+        },
+        "modeled_full_work": {
+          "max": 35973,
+          "mean": 33293,
+          "median": 33544,
+          "min": 30487,
+          "n": 8,
+          "p95": 35973,
+          "p99": 35973
+        },
+        "observer_cpu_ratio": {
+          "max": 2.0344250433027393,
+          "mean": 1.982553098061789,
+          "median": 1.9802311608729646,
+          "min": 1.9328174336494175,
+          "n": 8,
+          "p95": 2.0344250433027393,
+          "p99": 2.0344250433027393
+        },
+        "plain_process_peak_rss_bytes": {
+          "max": 24207360,
+          "mean": 24147456,
+          "median": 24145920,
+          "min": 24068096,
+          "n": 8,
+          "p95": 24207360,
+          "p99": 24207360
+        },
+        "plain_rusage_peak_bytes_secondary": {
+          "max": 126050304,
+          "mean": 126050304,
+          "median": 126050304,
+          "min": 126050304,
+          "n": 8,
+          "p95": 126050304,
+          "p99": 126050304
+        },
+        "primary_clock_inconsistent_samples": 0,
+        "process_thread_divergent_samples": 39,
+        "rows": 8,
+        "secondary_process_clock_inconsistent_samples": 39,
+        "traced_python_peak_bytes": {
+          "max": 91836,
+          "mean": 89867.375,
+          "median": 89801.5,
+          "min": 88414,
+          "n": 8,
+          "p95": 91836,
+          "p99": 91836
+        },
+        "warm_cpu_median_ns": {
+          "max": 2822771,
+          "mean": 2633797.75,
+          "median": 2619884.5,
+          "min": 2502855,
+          "n": 8,
+          "p95": 2822771,
+          "p99": 2822771
+        },
+        "warm_wall_median_ns": {
+          "max": 2826948,
+          "mean": 2637966.125,
+          "median": 2624061.5,
+          "min": 2507503,
+          "n": 8,
+          "p95": 2826948,
+          "p99": 2826948
+        }
+      },
+      "M1": {
+        "all_warm_cpu_ns": {
+          "max": 3380853,
+          "mean": 2641030.775,
+          "median": 2635137.5,
+          "min": 2461143,
+          "n": 40,
+          "p95": 2876873,
+          "p99": 3380853
+        },
+        "all_warm_wall_ns": {
+          "max": 3385587,
+          "mean": 2645505.15,
+          "median": 2638904,
+          "min": 2464931,
+          "n": 40,
+          "p95": 2881118,
+          "p99": 3385587
+        },
+        "bootstrap_process_rss_bytes": {
+          "max": 24162304,
+          "mean": 24074752,
+          "median": 24061952,
+          "min": 24018944,
+          "n": 8,
+          "p95": 24162304,
+          "p99": 24162304
+        },
+        "bootstrap_wall_ns": {
+          "max": 101880096,
+          "mean": 95415445,
+          "median": 94518394,
+          "min": 93183562,
+          "n": 8,
+          "p95": 101880096,
+          "p99": 101880096
+        },
+        "cold_cpu_ns": {
+          "max": 3265100,
+          "mean": 3055917.375,
+          "median": 3070630.5,
+          "min": 2917152,
+          "n": 8,
+          "p95": 3265100,
+          "p99": 3265100
+        },
+        "cold_wall_ns": {
+          "max": 3269886,
+          "mean": 3060786.5,
+          "median": 3075467,
+          "min": 2922641,
+          "n": 8,
+          "p95": 3269886,
+          "p99": 3269886
+        },
+        "logical_scratch_bytes": {
+          "max": 37666,
+          "mean": 37195.625,
+          "median": 37203,
+          "min": 36733,
+          "n": 8,
+          "p95": 37666,
+          "p99": 37666
+        },
+        "modeled_full_work": {
+          "max": 35973,
+          "mean": 33293,
+          "median": 33544,
+          "min": 30487,
+          "n": 8,
+          "p95": 35973,
+          "p99": 35973
+        },
+        "observer_cpu_ratio": {
+          "max": 2.2699824512108195,
+          "mean": 2.0060643691746716,
+          "median": 1.9676213965737168,
+          "min": 1.931300592086199,
+          "n": 8,
+          "p95": 2.2699824512108195,
+          "p99": 2.2699824512108195
+        },
+        "plain_process_peak_rss_bytes": {
+          "max": 24227840,
+          "mean": 24140288,
+          "median": 24127488,
+          "min": 24084480,
+          "n": 8,
+          "p95": 24227840,
+          "p99": 24227840
+        },
+        "plain_rusage_peak_bytes_secondary": {
+          "max": 126050304,
+          "mean": 126050304,
+          "median": 126050304,
+          "min": 126050304,
+          "n": 8,
+          "p95": 126050304,
+          "p99": 126050304
+        },
+        "primary_clock_inconsistent_samples": 0,
+        "process_thread_divergent_samples": 38,
+        "rows": 8,
+        "secondary_process_clock_inconsistent_samples": 38,
+        "traced_python_peak_bytes": {
+          "max": 91894,
+          "mean": 89842.375,
+          "median": 89803,
+          "min": 88252,
+          "n": 8,
+          "p95": 91894,
+          "p99": 91894
+        },
+        "warm_cpu_median_ns": {
+          "max": 2876873,
+          "mean": 2629132.25,
+          "median": 2619974.5,
+          "min": 2486491,
+          "n": 8,
+          "p95": 2876873,
+          "p99": 2876873
+        },
+        "warm_wall_median_ns": {
+          "max": 2881118,
+          "mean": 2633293,
+          "median": 2624903,
+          "min": 2489968,
+          "n": 8,
+          "p95": 2881118,
+          "p99": 2881118
+        }
+      },
+      "M2": {
+        "all_warm_cpu_ns": {
+          "max": 7368457,
+          "mean": 6251717.45,
+          "median": 6437707,
+          "min": 4705404,
+          "n": 40,
+          "p95": 7293216,
+          "p99": 7368457
+        },
+        "all_warm_wall_ns": {
+          "max": 7372228,
+          "mean": 6256630.15,
+          "median": 6441456,
+          "min": 4708943,
+          "n": 40,
+          "p95": 7296927,
+          "p99": 7372228
+        },
+        "bootstrap_process_rss_bytes": {
+          "max": 24170496,
+          "mean": 24072192,
+          "median": 24066048,
+          "min": 24031232,
+          "n": 8,
+          "p95": 24170496,
+          "p99": 24170496
+        },
+        "bootstrap_wall_ns": {
+          "max": 99094600,
+          "mean": 95078630,
+          "median": 94659769.5,
+          "min": 93594372,
+          "n": 8,
+          "p95": 99094600,
+          "p99": 99094600
+        },
+        "cold_cpu_ns": {
+          "max": 7864046,
+          "mean": 6783788.625,
+          "median": 6807332.5,
+          "min": 5303795,
+          "n": 8,
+          "p95": 7864046,
+          "p99": 7864046
+        },
+        "cold_wall_ns": {
+          "max": 7869496,
+          "mean": 6788980.875,
+          "median": 6812071.5,
+          "min": 5309245,
+          "n": 8,
+          "p95": 7869496,
+          "p99": 7869496
+        },
+        "logical_scratch_bytes": {
+          "max": 57410,
+          "mean": 52610.75,
+          "median": 53235.5,
+          "min": 44006,
+          "n": 8,
+          "p95": 57410,
+          "p99": 57410
+        },
+        "modeled_full_work": {
+          "max": 107660,
+          "mean": 89171.5,
+          "median": 90584.5,
+          "min": 59583,
+          "n": 8,
+          "p95": 107660,
+          "p99": 107660
+        },
+        "observer_cpu_ratio": {
+          "max": 2.039981401348158,
+          "mean": 1.9323132117054138,
+          "median": 1.9154070505933634,
+          "min": 1.8850060594370939,
+          "n": 8,
+          "p95": 2.039981401348158,
+          "p99": 2.039981401348158
+        },
+        "plain_process_peak_rss_bytes": {
+          "max": 24236032,
+          "mean": 24137728,
+          "median": 24131584,
+          "min": 24096768,
+          "n": 8,
+          "p95": 24236032,
+          "p99": 24236032
+        },
+        "plain_rusage_peak_bytes_secondary": {
+          "max": 126050304,
+          "mean": 126050304,
+          "median": 126050304,
+          "min": 126050304,
+          "n": 8,
+          "p95": 126050304,
+          "p99": 126050304
+        },
+        "primary_clock_inconsistent_samples": 0,
+        "process_thread_divergent_samples": 40,
+        "rows": 8,
+        "secondary_process_clock_inconsistent_samples": 40,
+        "traced_python_peak_bytes": {
+          "max": 164087,
+          "mean": 147613.625,
+          "median": 148144,
+          "min": 123993,
+          "n": 8,
+          "p95": 164087,
+          "p99": 164087
+        },
+        "warm_cpu_median_ns": {
+          "max": 7293216,
+          "mean": 6238376.875,
+          "median": 6307669,
+          "min": 4726285,
+          "n": 8,
+          "p95": 7293216,
+          "p99": 7293216
+        },
+        "warm_wall_median_ns": {
+          "max": 7296927,
+          "mean": 6243152.75,
+          "median": 6311397.5,
+          "min": 4730515,
+          "n": 8,
+          "p95": 7296927,
+          "p99": 7296927
+        }
+      },
+      "M3": {
+        "all_warm_cpu_ns": {
+          "max": 3106013,
+          "mean": 2856448.125,
+          "median": 2882100,
+          "min": 2720329,
+          "n": 40,
+          "p95": 2998273,
+          "p99": 3106013
+        },
+        "all_warm_wall_ns": {
+          "max": 3112842,
+          "mean": 2861956.95,
+          "median": 2886947.5,
+          "min": 2723715,
+          "n": 40,
+          "p95": 3002478,
+          "p99": 3112842
+        },
+        "bootstrap_process_rss_bytes": {
+          "max": 24174592,
+          "mean": 24070144,
+          "median": 24057856,
+          "min": 24039424,
+          "n": 8,
+          "p95": 24174592,
+          "p99": 24174592
+        },
+        "bootstrap_wall_ns": {
+          "max": 98492526,
+          "mean": 95512515.5,
+          "median": 95334867,
+          "min": 93947696,
+          "n": 8,
+          "p95": 98492526,
+          "p99": 98492526
+        },
+        "cold_cpu_ns": {
+          "max": 3474031,
+          "mean": 3291351.5,
+          "median": 3282340.5,
+          "min": 3172492,
+          "n": 8,
+          "p95": 3474031,
+          "p99": 3474031
+        },
+        "cold_wall_ns": {
+          "max": 3479647,
+          "mean": 3296454.25,
+          "median": 3287662.5,
+          "min": 3177188,
+          "n": 8,
+          "p95": 3479647,
+          "p99": 3479647
+        },
+        "logical_scratch_bytes": {
+          "max": 38096,
+          "mean": 37612.375,
+          "median": 37620,
+          "min": 37133,
+          "n": 8,
+          "p95": 38096,
+          "p99": 38096
+        },
+        "modeled_full_work": {
+          "max": 38559,
+          "mean": 35805.75,
+          "median": 36069,
+          "min": 32895,
+          "n": 8,
+          "p95": 38559,
+          "p99": 38559
+        },
+        "observer_cpu_ratio": {
+          "max": 1.9835883684278441,
+          "mean": 1.9484449887002921,
+          "median": 1.9428905380835193,
+          "min": 1.9276641323230737,
+          "n": 8,
+          "p95": 1.9835883684278441,
+          "p99": 1.9835883684278441
+        },
+        "plain_process_peak_rss_bytes": {
+          "max": 24240128,
+          "mean": 24135680,
+          "median": 24123392,
+          "min": 24104960,
+          "n": 8,
+          "p95": 24240128,
+          "p99": 24240128
+        },
+        "plain_rusage_peak_bytes_secondary": {
+          "max": 126050304,
+          "mean": 126050304,
+          "median": 126050304,
+          "min": 126050304,
+          "n": 8,
+          "p95": 126050304,
+          "p99": 126050304
+        },
+        "primary_clock_inconsistent_samples": 0,
+        "process_thread_divergent_samples": 36,
+        "rows": 8,
+        "secondary_process_clock_inconsistent_samples": 36,
+        "traced_python_peak_bytes": {
+          "max": 95058,
+          "mean": 93710.375,
+          "median": 93686.5,
+          "min": 92459,
+          "n": 8,
+          "p95": 95058,
+          "p99": 95058
+        },
+        "warm_cpu_median_ns": {
+          "max": 2998273,
+          "mean": 2847979.125,
+          "median": 2832210.5,
+          "min": 2744315,
+          "n": 8,
+          "p95": 2998273,
+          "p99": 2998273
+        },
+        "warm_wall_median_ns": {
+          "max": 3002478,
+          "mean": 2852495.875,
+          "median": 2836422,
+          "min": 2747980,
+          "n": 8,
+          "p95": 3002478,
+          "p99": 3002478
+        }
+      },
+      "M4": {
+        "all_warm_cpu_ns": {
+          "max": 7919728,
+          "mean": 6390671.275,
+          "median": 6553489.5,
+          "min": 4746355,
+          "n": 40,
+          "p95": 7525121,
+          "p99": 7919728
+        },
+        "all_warm_wall_ns": {
+          "max": 7924338,
+          "mean": 6395680.875,
+          "median": 6559321,
+          "min": 4750044,
+          "n": 40,
+          "p95": 7535059,
+          "p99": 7924338
+        },
+        "bootstrap_process_rss_bytes": {
+          "max": 24170496,
+          "mean": 24084992,
+          "median": 24088576,
+          "min": 24018944,
+          "n": 8,
+          "p95": 24170496,
+          "p99": 24170496
+        },
+        "bootstrap_wall_ns": {
+          "max": 97325724,
+          "mean": 95064536.75,
+          "median": 94676965,
+          "min": 93984242,
+          "n": 8,
+          "p95": 97325724,
+          "p99": 97325724
+        },
+        "cold_cpu_ns": {
+          "max": 8002712,
+          "mean": 6977275.625,
+          "median": 7218259.5,
+          "min": 5290815,
+          "n": 8,
+          "p95": 8002712,
+          "p99": 8002712
+        },
+        "cold_wall_ns": {
+          "max": 8008283,
+          "mean": 6983683.625,
+          "median": 7227768.5,
+          "min": 5295965,
+          "n": 8,
+          "p95": 8008283,
+          "p99": 8008283
+        },
+        "logical_scratch_bytes": {
+          "max": 57410,
+          "mean": 52610.75,
+          "median": 53235.5,
+          "min": 44006,
+          "n": 8,
+          "p95": 57410,
+          "p99": 57410
+        },
+        "modeled_full_work": {
+          "max": 107649,
+          "mean": 89162.25,
+          "median": 90575.5,
+          "min": 59574,
+          "n": 8,
+          "p95": 107649,
+          "p99": 107649
+        },
+        "observer_cpu_ratio": {
+          "max": 1.9538154210585474,
+          "mean": 1.905792225742781,
+          "median": 1.9012415092828716,
+          "min": 1.868526824316867,
+          "n": 8,
+          "p95": 1.9538154210585474,
+          "p99": 1.9538154210585474
+        },
+        "plain_process_peak_rss_bytes": {
+          "max": 24236032,
+          "mean": 24150528,
+          "median": 24154112,
+          "min": 24084480,
+          "n": 8,
+          "p95": 24236032,
+          "p99": 24236032
+        },
+        "plain_rusage_peak_bytes_secondary": {
+          "max": 126050304,
+          "mean": 126050304,
+          "median": 126050304,
+          "min": 126050304,
+          "n": 8,
+          "p95": 126050304,
+          "p99": 126050304
+        },
+        "primary_clock_inconsistent_samples": 0,
+        "process_thread_divergent_samples": 36,
+        "rows": 8,
+        "secondary_process_clock_inconsistent_samples": 36,
+        "traced_python_peak_bytes": {
+          "max": 164035,
+          "mean": 147566.875,
+          "median": 147984,
+          "min": 123833,
+          "n": 8,
+          "p95": 164035,
+          "p99": 164035
+        },
+        "warm_cpu_median_ns": {
+          "max": 7525121,
+          "mean": 6363687,
+          "median": 6555142,
+          "min": 4768648,
+          "n": 8,
+          "p95": 7525121,
+          "p99": 7525121
+        },
+        "warm_wall_median_ns": {
+          "max": 7535059,
+          "mean": 6369380.125,
+          "median": 6558985.5,
+          "min": 4772958,
+          "n": 8,
+          "p95": 7535059,
+          "p99": 7535059
+        }
+      }
+    },
+    "calibration_smoke_summary_sha256": null,
+    "calibration_validated": false,
+    "comparative_execution_allowed": false,
+    "complete": 40,
+    "energy_measured": false,
+    "environment_before": {
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "energy_measured": false,
+      "energy_sensor_availability": [],
+      "frequency_snapshot": {
+        "0": {
+          "scaling_cur_freq": null,
+          "scaling_governor": null,
+          "scaling_max_freq": null,
+          "scaling_min_freq": null
+        },
+        "1": {
+          "scaling_cur_freq": null,
+          "scaling_governor": null,
+          "scaling_max_freq": null,
+          "scaling_min_freq": null
+        },
+        "2": {
+          "scaling_cur_freq": null,
+          "scaling_governor": null,
+          "scaling_max_freq": null,
+          "scaling_min_freq": null
+        },
+        "3": {
+          "scaling_cur_freq": null,
+          "scaling_governor": null,
+          "scaling_max_freq": null,
+          "scaling_min_freq": null
+        }
+      },
+      "implementation": "CPython",
+      "kernel": "7.0.0-1020-azure",
+      "load_average": [
+        0.14111328125,
+        0.0322265625,
+        0.01025390625
+      ],
+      "machine": "x86_64",
+      "memory_total": "16367500 kB",
+      "python": "3.12.3",
+      "visible_cpu_count": 4
+    },
+    "environment_identity": {
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "implementation": "CPython",
+      "kernel": "7.0.0-1020-azure",
+      "machine": "x86_64",
+      "python": "3.12.3",
+      "visible_cpu_count": 4
+    },
+    "execution_head": "db5d92bda60867e08238fa74dcb6509eec6831d4",
+    "external_review": false,
+    "full_primitive_coverage": false,
+    "full_work_over_100000": 2,
+    "isolation_probe": {
+      "exec_denied": true,
+      "fork_denied": true,
+      "generator_not_loaded": true,
+      "list_denied": true,
+      "open_denied": true,
+      "oracle_not_loaded": true,
+      "sentinel_env_absent": true,
+      "socket_denied": true
+    },
+    "measurement_complete": true,
+    "operational_budget_changed": false,
+    "operational_source": "1523f5c93112e9717fa028a5a5773a5561617f17",
+    "physical_resource_equivalence": false,
+    "primary_clock_quality_pass": true,
+    "primary_cpu_clock": "thread_time_ns",
+    "profile": "E28-hardware-measurement-v2",
+    "proposed_operational_work_limit": null,
+    "protocol_sha256": "af572b691330f0d153092412a7791d87fac6f94ebd926d3da70d273393f55df5",
+    "review_parent": "f51d167b36af3086777821ec3d9f5a8dc58354ca",
+    "rows": 40,
+    "rows_gzip_bytes": 115735,
+    "rows_gzip_sha256": "8e0d386f3b543556ee62ac4e628df37e999e46532d3fba64f3ed51a48440c447",
+    "rows_raw_bytes": 1377782,
+    "rows_raw_sha256": "17a48a7aecbe0c1b5dc9e4dcff5fe691f05067c3b8ed7d1da6b1b8b7fc86bcf2",
+    "split": "smoke",
+    "split_sha256": "0a9584d1ab380271ad9893e0c732f9951aff0a822b05f02ffb5b917b5699749a",
+    "statuses": {
+      "COMPLETE": 40
+    },
+    "target_hardware_identity_attested": false,
+    "target_hardware_match": false,
+    "tariff_sha256": "a3a755eb90ea0eec32e71443bc795ffedbabda2a05a22c35299a6277a1875fdc",
+    "total": {
+      "all_warm_cpu_ns": {
+        "max": 7919728,
+        "mean": 4156580.13,
+        "median": 2889676.5,
+        "min": 2457958,
+        "n": 200,
+        "p95": 7246957,
+        "p99": 7525121
+      },
+      "all_warm_wall_ns": {
+        "max": 7924338,
+        "mean": 4161404.335,
+        "median": 2895245,
+        "min": 2461656,
+        "n": 200,
+        "p95": 7251679,
+        "p99": 7535059
+      },
+      "bootstrap_process_rss_bytes": {
+        "max": 24174592,
+        "mean": 24076800,
+        "median": 24068096,
+        "min": 24002560,
+        "n": 40,
+        "p95": 24170496,
+        "p99": 24174592
+      },
+      "bootstrap_wall_ns": {
+        "max": 101880096,
+        "mean": 95573172.925,
+        "median": 94708201.5,
+        "min": 93183562,
+        "n": 40,
+        "p95": 100222836,
+        "p99": 101880096
+      },
+      "cold_cpu_ns": {
+        "max": 8002712,
+        "mean": 4639572.075,
+        "median": 3301789.5,
+        "min": 2917152,
+        "n": 40,
+        "p95": 7621114,
+        "p99": 8002712
+      },
+      "cold_wall_ns": {
+        "max": 8008283,
+        "mean": 4644915.175,
+        "median": 3306866,
+        "min": 2922641,
+        "n": 40,
+        "p95": 7626185,
+        "p99": 8008283
+      },
+      "logical_scratch_bytes": {
+        "max": 57410,
+        "mean": 43445.025,
+        "median": 37807,
+        "min": 36733,
+        "n": 40,
+        "p95": 54934,
+        "p99": 57410
+      },
+      "modeled_full_work": {
+        "max": 107660,
+        "mean": 56145.1,
+        "median": 36395,
+        "min": 30487,
+        "n": 40,
+        "p95": 97286,
+        "p99": 107660
+      },
+      "observer_cpu_ratio": {
+        "max": 2.2699824512108195,
+        "mean": 1.9550335786769895,
+        "median": 1.9428905380835193,
+        "min": 1.868526824316867,
+        "n": 40,
+        "p95": 2.0344250433027393,
+        "p99": 2.2699824512108195
+      },
+      "plain_process_peak_rss_bytes": {
+        "max": 24240128,
+        "mean": 24142336,
+        "median": 24133632,
+        "min": 24068096,
+        "n": 40,
+        "p95": 24236032,
+        "p99": 24240128
+      },
+      "plain_rusage_peak_bytes_secondary": {
+        "max": 126050304,
+        "mean": 126050304,
+        "median": 126050304,
+        "min": 126050304,
+        "n": 40,
+        "p95": 126050304,
+        "p99": 126050304
+      },
+      "primary_clock_inconsistent_samples": 0,
+      "process_thread_divergent_samples": 189,
+      "rows": 40,
+      "secondary_process_clock_inconsistent_samples": 189,
+      "traced_python_peak_bytes": {
+        "max": 164087,
+        "mean": 113720.125,
+        "median": 93686.5,
+        "min": 88252,
+        "n": 40,
+        "p95": 155208,
+        "p99": 164087
+      },
+      "warm_cpu_median_ns": {
+        "max": 7525121,
+        "mean": 4142594.6,
+        "median": 2886927.5,
+        "min": 2486491,
+        "n": 40,
+        "p95": 6904146,
+        "p99": 7525121
+      },
+      "warm_wall_median_ns": {
+        "max": 7535059,
+        "mean": 4147257.575,
+        "median": 2891348.5,
+        "min": 2489968,
+        "n": 40,
+        "p95": 6913747,
+        "p99": 7535059
+      }
+    },
+    "worker_cpu": -1,
+    "worker_nice": 10,
+    "worker_schedule": {
+      "cpu": -1,
+      "intercase_sleep_ms": 25,
+      "nice": 10
+    }
+  },
+  "local_checks": {
+    "unique_rows": 40,
+    "archive_hashes": true,
+    "split_hash": true,
+    "reference_digest_bindings": 40,
+    "nonacceptance": 40,
+    "warm_samples": 200,
+    "phase_profile_rows": 320,
+    "process_snapshots": 160,
+    "clock_primary_valid_rows": 40,
+    "all_process_snapshots_single_thread": true
+  }
+}
