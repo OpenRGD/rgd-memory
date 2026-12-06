@@ -18,8 +18,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v1.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/lesson-reuse/tariffs-v3.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v2.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v1.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -111,7 +111,7 @@ def verify_envelope(result,prior,expected,spec):
 
 def verify(result,prior,expected,spec):
     r=result.receipt
-    need(r["profile"]=="UP1-E24-phase-ledger-v1" and r["resolved_lesson_metadata"],
+    need(r["profile"]=="UP1-E24-phase-ledger-v2" and r["resolved_lesson_metadata"],
          "lesson receipt profile")
     verify_envelope(replace(result,receipt={**r,"profile":"UP1-E21-phase-ledger-v2"}),
                           prior,expected,spec)
@@ -122,15 +122,20 @@ def verify(result,prior,expected,spec):
              "fusion event tariff")
         for e in ev:
             need(type(e["cycle"]) is int and 0<=e["cycle"]<=12 and
-                 e["kind"] in ("DIRECT_PRIOR","DIRECT_PROJECT","REVIEW_DESCRIPTOR"),
+                 e["kind"] in ("DIRECT_PRIOR","DIRECT_PROJECT","REVIEW_DESCRIPTOR","PRIOR_SLICES","BATCH_SLICE","ROW_SLICE"),
                  "fusion event")
             if e["kind"]=="DIRECT_PRIOR":
                 need(p["phase"]=="PRIOR","prior projection")
             elif e["kind"]=="DIRECT_PROJECT":
                 need(p["phase"] in ("INGEST","CONTEXT_INIT"),"current projection")
-            else:
+            elif e["kind"]=="REVIEW_DESCRIPTOR":
                 need(p["phase"]=="LESSON" and e["cut"]==e["cycle"] and
                      e["q"] in ("x","y","z"),"descriptor witness")
+            elif e["kind"]=="PRIOR_SLICES":
+                need(p["phase"]=="PRIOR" and 0<e["count"]<=12,"prior slice inventory")
+            else:
+                need(p["phase"]=="LESSON" and e["cut"]<e["cycle"] and
+                     0<e["bytes"]<=4096,"lesson slice reuse")
     descriptors=set()
     cached={}
     retained=0
@@ -292,7 +297,7 @@ def analyze(root,artifact):
                 "lesson_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["lesson_events"])),
                 "hold_cycles":dict(Counter(x["cycle"] for x in rs if x["status"]=="HOLD"))}
-    return {"profile":"E24-public-transition-and-chain-v1","total":group(rows),
+    return {"profile":"E24-public-transition-and-chain-v2","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

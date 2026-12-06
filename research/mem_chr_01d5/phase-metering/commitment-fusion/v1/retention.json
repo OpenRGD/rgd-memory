@@ -1,0 +1,23 @@
+{
+  "profile": "E24-v1-retention-v1",
+  "execution_head": "14a39030c4c3be0b11761a116ff4a9ebd60f4da5",
+  "run": 47643784959,
+  "job": 146063927408,
+  "artifact_id": 15984848882,
+  "artifact_bytes": 5769638,
+  "artifact_zip_sha256": "bd001dd87a17b52c0156a60dc9f56dfc31dc489d4bc48b75b45148c42370aef4",
+  "summary_bytes": 7401,
+  "summary_sha256": "bd6f9cd7a01e0a24e8668a206da88f428950a2c40dffac670287a69520d5b406",
+  "summary_git_blob": "17ac8e55b887c8ea1a40ccbf29d5bb323f31a1b5",
+  "detail_gzip_bytes": 5920919,
+  "detail_gzip_sha256": "2c729401a30902340f6b7c4b63487e987eb22b718a91c8e2eb188d31d9d43d78",
+  "detail_raw_bytes": 111567110,
+  "detail_raw_sha256": "8a3e4aa7016efdca983d3264295ec6763ada24e9833678ef9989e9e28a6d644e",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_tests": 343,
+  "complete_chains": 278,
+  "disposition": "HOLD 42 reflective final-cycle rows"
+}

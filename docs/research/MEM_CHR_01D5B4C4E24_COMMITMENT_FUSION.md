@@ -53,3 +53,24 @@ No imputed improvement for censored candidate. Require 4160 READY and
 negative results. No allocator, recovery, score, held-out cohort,
 freeze, merge or deployment. Full tariff, CPU/heap/observer and
 isolation review remains open.
+
+## V1 complete audit (retained)
+
+[Run 47643784959](https://github.com/OpenRGD/rgd-memory/actions/runs/47643784959), exact head 14a39030c4c3be0b11761a116ff4a9ebd60f4da5. 343 tests normal/-O, 4160 receipt/reference rows reconciled, 4118 READY (all actual chain rows), 278 complete chains, 42 work HOLD all at cycle 12 (18 PLAN, 24 COMMIT). 142/184 original HOLD recovered. Worst row still censored: 99756 observed units, no full-work claim. Max scratch 57111 B. Original ZIP, entry and raw digests and unique inventory checked locally; exact summary and manifest retained. No tariff or limit change.
+
+## V2 candidate: canonical prior slices and fixed plan stream
+
+Extend the existing canonical lexer to observe bounded ML1 array spans in
+the same scan. Only after full prior semantic qualification bind exact raw
+byte views to the complete immutable batch/row values. At current output,
+compare the full typed tuple (including retirement) after catalog validation;
+reuse unchanged bytes or emit changed/new rows. No cached status, no
+caller token, no identity inferred from a hash. Retain logical ownership
+of span descriptors and new row buffers. Fixed NC1 top-level and mapping
+keys and typed weight vectors avoid per-field generic emission; use exact
+canonical fragments and existing scalar token/record tariffs. A repeated
+weight map may reuse canonical bytes only for the identical validated
+typed vector. Reuse descriptor origin/support tokens. Hash all actual
+canonical plan bytes, do not materialize a redundant complete plan. All
+previous tariffs remain unchanged; additive scan/bind/compare and plan
+shape/lookup costs. No additional policy work budget.

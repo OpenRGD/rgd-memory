@@ -144,3 +144,50 @@ class FusionTests(unittest.TestCase):
     def test_no_operational_budget_uplift(self):
         with self.assertRaises(ValueError):
             new.step(prior_at("M2",3),wire(packets()[3]),work_limit=100001)
+
+
+    def test_exact_prior_slice_inventory_and_retirement(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e24_slices import parse_with_spans,PriorSlices
+        raw=prior_at("M2",11)
+        _,_,s,batches=ref.unpack(raw)
+        m=meter.FusionMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            tree,spans=parse_with_spans(raw,16384)
+            self.assertEqual(tree,json.loads(raw))
+            c=PriorSlices()
+            c.bind(raw,batches,spans,11)
+            t={**s,"cycle":12}
+            self.assertEqual(b"".join(c.parts(t,batches)),ref.mc.wire(batches))
+            changed=copy.deepcopy(batches)
+            changed[0][3][0][5]=["REVOKED",12]
+            self.assertEqual(b"".join(c.parts(t,changed)),ref.mc.wire(changed))
+        ev=m.end()["fusion_events"]
+        self.assertTrue(any(x["kind"]=="BATCH_SLICE" for x in ev))
+
+    def test_fixed_plan_stream_exact(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e24_slices import plan_artifact
+        from rgd_memory.research.mem_chr_01d5b4c4e22_lessons import Catalog
+        for arm in ("M2","M3","M4"):
+            raw=prior_at(arm,12)
+            stats,_,s,batches=ref.unpack(raw)
+            plan=ref.nc.plan(stats)
+            expected=ref.mc.wire(plan)
+            m=meter.FusionMeter(4096,100000)
+            m.begin("TEST")
+            with activate(m):
+                c=Catalog()
+                c.validate(s,batches,prior=True)
+                self.assertEqual(plan_artifact(plan,s,c),
+                    {"bytes":len(expected),"sha256":hashlib.sha256(expected).hexdigest()})
+            m.end()
+
+    def test_span_lexer_rejects_noncanonical(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e24_slices import parse_with_spans
+        m=meter.FusionMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            for bad in (b'[01]',b'[ 1]',b'["\\u0061"]',b'[{}]',b'[1.0]',b'[1,]',b'[1] '):
+                with self.assertRaises(ValueError):
+                    parse_with_spans(bad,4096)
+        m.end()

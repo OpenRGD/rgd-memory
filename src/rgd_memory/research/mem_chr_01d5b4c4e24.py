@@ -20,6 +20,7 @@ from .mem_chr_01d5b4c4e21_meter import exact, array
 from .mem_chr_01d5b4c4e24_meter import FusionMeter
 from .mem_chr_01d5b4c4e24_fusion import (Aliases,FusionCatalog,decode_context,project_context,
     canonical,layer,materialize,review_rows,review_splice)
+from .mem_chr_01d5b4c4e24_slices import PriorSlices,parse_with_spans,plan_artifact as fused_plan
 from .mem_chr_01d5b4c4e22_lessons import Catalog, ResolvedView, batch_bytes, plan_artifact
 from .mem_chr_01d5b4c4e21_fragments import (parse_array,splice_review,
     episode_ordinal,plan_artifact as base_plan_artifact)
@@ -39,13 +40,14 @@ class Journal(e2.Journal):
     def __init__(self,cap,work_limit):
         self.m=FusionMeter(cap,work_limit)
         self.aliases=Aliases()
+        self.slices=PriorSlices()
         self.catalog=FusionCatalog(self.aliases)
         self.rows=[]
         self.active=None
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E24-phase-ledger-v1"
+        r["profile"]="UP1-E24-phase-ledger-v2"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["canonical_commitment_fusion"]=True
@@ -71,7 +73,8 @@ def _open_prior(raw,j):
     m.model("up.unpack")
     m.model("sc.open_envelope")
     m.model("ml.open_envelope")
-    outer=mc.sequence(parse_array(raw,e2.MAX_ENVELOPE),length=2)
+    tree,spans=parse_with_spans(raw,e2.MAX_ENVELOPE)
+    outer=mc.sequence(tree,length=2)
     require(outer[0]==e2.PROFILE,"UP1 profile")
     stats=mc.sequence(outer[1],length=3)
     require(stats[0]==sc.PROFILE,"statistical profile")
@@ -91,6 +94,7 @@ def _open_prior(raw,j):
     s=decode_context(packed,j.aliases)
     j.catalog.validate(s,batches,prior=True)
     _fence(s,batches)
+    j.slices.bind(raw,batches,spans,cycle)
     view=ResolvedView(s,j.catalog) if batches else None
     for b in batches:
         for r in b[3]:
@@ -222,11 +226,11 @@ def _lesson_bytes(s,compact,batches,j):
     m.model("ml.seal")
     # Same immutable batch values as the validated catalog. A single
     # canonical array emission replaces repeated row/token framing.
-    rows=canonical(batches,ml.MAX_ENVELOPE)
-    m.own("lesson_rows_tree",len(rows),s["cycle"])
+    rows=j.slices.parts(s,batches)
+    m.own("lesson_rows_tree",sum(len(x) for x in rows),s["cycle"])
     if type(compact) is bytes:
         compact=(compact,)
-    parts=(b'["ML1",',*compact,b",",rows,b"]")
+    parts=(b'["ML1",',*compact,b",",*rows,b"]")
     j.active["artifacts"]["ML1"]=layer(parts,"ML1_LAYER",ml.MAX_ENVELOPE)
     return parts
 
@@ -298,8 +302,7 @@ def _plan(s,batches,statuses,codes,stats_hash,j):
     # The finite NC1 plan has one canonical emission, not a serializer per
     # field. For repeated exact objects, the selected weights still appear
     # in the canonical bytes exactly as in E1.
-    raw=canonical(plan,16384,objects=True)
-    j.active["artifacts"]["NC1"]=layer((raw,),"NC1_PLAN",16384)
+    j.active["artifacts"]["NC1"]=fused_plan(plan,s,j.catalog)
     m.mark("PLAN_BOUND",s["cycle"])
     return plan
 

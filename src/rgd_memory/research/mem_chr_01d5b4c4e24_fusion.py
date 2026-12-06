@@ -277,7 +277,7 @@ def canonical(value,limit,*,objects=False):
 def layer(parts,kind,limit):
     """Owned immutable fragments; hash at the boundary, defer composition."""
     m=current()
-    need(type(parts) is tuple and 0<len(parts)<=32,"layer parts")
+    need(type(parts) is tuple and 0<len(parts)<=96,"layer parts")
     m.model("e24.fragments",len(parts))
     n=sum(len(x) for x in parts)
     need(n<=limit,"layer size")
@@ -286,7 +286,7 @@ def layer(parts,kind,limit):
 
 def materialize(parts,limit):
     m=current()
-    need(type(parts) is tuple and 0<len(parts)<=32,"commit fragments")
+    need(type(parts) is tuple and 0<len(parts)<=96,"commit fragments")
     n=sum(len(x) for x in parts)
     need(n<=limit,"commit bound")
     m.model("e24.fragments",len(parts))
