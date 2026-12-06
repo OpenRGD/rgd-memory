@@ -1,0 +1,44 @@
+name: MEM-CHR-01D.5B.4C.4E.2 phase metering
+on:
+  pull_request:
+    branches: [research/mem-chr-01d5b4c4e1-unified-pipeline]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-mode: ["normal", "optimized"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and E2 tests
+        run: |
+          if [ "${{ matrix.python-mode }}" = optimized ]; then
+            PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+          else
+            PYTHONPATH=src python3 -m unittest discover -s tests -v
+          fi
+  public-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Fixed public independent transition matrix
+        run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4c4e2.py "$RUNNER_TEMP/phase-metering"
+      - name: Preserve audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b4c4e2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/phase-metering/
+          if-no-files-found: warn
+          retention-days: 90

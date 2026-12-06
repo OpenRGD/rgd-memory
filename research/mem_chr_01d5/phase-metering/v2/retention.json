@@ -1,0 +1,34 @@
+{
+  "profile": "E2-v2-evidence-retention-v1",
+  "execution_head": "549931c21046ae30890545b2457b0301580d97a3",
+  "run": 47632368105,
+  "job": 146027609787,
+  "artifact_id": 15980009007,
+  "artifact_bytes": 3336892,
+  "artifact_zip_sha256": "3ea4ee085c7e995f6b53ebbb5dac1271602ca49ea2589f7226b49188c90dceb4",
+  "summary_bytes": 3125,
+  "summary_sha256": "ac3993a4ec998111805364b7600328341311f19c54613f0aa1d619dc21ff9a92",
+  "summary_git_blob": "c2fb4f184d91a0b0f63f0dfca522c653301a96c2",
+  "detail_gzip_bytes": 3413603,
+  "detail_gzip_sha256": "9bb93afe0404ebc06bdb5d60269e5dc68ae6bbfd473282f34ce2af58e4f76e80",
+  "detail_raw_bytes": 51122924,
+  "detail_raw_sha256": "6e1471a487c0033efe35a435579ee2bbc5d247083e844c3862ffe1d0040fdd6d",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "ready_reference_hashes_verified": 320,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_jobs": [
+    {
+      "job": 146027609753,
+      "mode": "normal",
+      "passed": 295
+    },
+    {
+      "job": 146027609564,
+      "mode": "optimized",
+      "passed": 295
+    }
+  ],
+  "disposition": "HOLD operational feasibility, accounting completeness and comparative execution"
+}
