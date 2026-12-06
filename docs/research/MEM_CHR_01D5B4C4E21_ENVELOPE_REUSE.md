@@ -141,3 +141,7 @@ all reuse lookups and stores charged. Tests check changed rows cannot
 reuse old bytes; accepted state and plan hashes match archived E1.
 Full accounting and Python heap/CPU bounds remain uncertified. No
 capacity calibration, allocation, recovery, scores or protected cohort.
+
+## Final candidate disposition
+
+See [E21 acceptance and remaining HOLD](MEM_CHR_01D5B4C4E21_FINDINGS.md). V3 is not selected; active source restored exactly to V2.

@@ -1,0 +1,23 @@
+{
+  "profile": "E21-v3-retention-v1",
+  "execution_head": "8f53691e5097b00b00063d2dbe7baffea236ffde",
+  "run": 47636954921,
+  "job": 146042260451,
+  "artifact_id": 15982387333,
+  "artifact_bytes": 6375165,
+  "artifact_zip_sha256": "c9a3e87072af3e9461fc7a86a3eccc9f62f677258475c949f45ba655ac0bef55",
+  "summary_bytes": 6453,
+  "summary_sha256": "9c51f38cc303d0cf56478278b0c9207df01e8cac59bea181478eca8f0da18474",
+  "summary_git_blob": "6d101c6dff447fa89e4dfd4a96862268901a5d96",
+  "detail_gzip_bytes": 6546250,
+  "detail_gzip_sha256": "5df3d502484679f2fc5bc53aa05b7561cfb9bf75bd045ad73cf0f430538fbf6e",
+  "detail_raw_bytes": 118303370,
+  "detail_raw_sha256": "01368bed46e4cfca7fbcf37bd135cc423a0365a8cf3b2176cfbc0c0884168131",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_tests": 316,
+  "complete_chains": 192,
+  "disposition": "NOT_SELECTED regression relative to E21 v2; HOLD reflective feasibility"
+}
