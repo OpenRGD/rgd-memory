@@ -96,3 +96,7 @@ collects exact prior lesson spans without reconstructing scalar tokens.
 Bound integer conversion and depth explicitly. All prior tariffs remain
 unchanged; additional recipe/token/delimiter/integer operations charged.
 No work or scratch limit uplift, no change to output bytes or acceptance.
+
+## Final candidate disposition
+
+See [E24 findings and remaining HOLD](MEM_CHR_01D5B4C4E24_FINDINGS.md). V2 is selected; V3 is not selected.

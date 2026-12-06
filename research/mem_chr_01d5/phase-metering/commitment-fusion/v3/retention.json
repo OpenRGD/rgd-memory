@@ -1,0 +1,23 @@
+{
+  "profile": "E24-v3-retention-v1",
+  "execution_head": "b5bcd597fedc4fc1e3501d77367d2011a330db1b",
+  "run": 47644652365,
+  "job": 146066676769,
+  "artifact_id": 15985810851,
+  "artifact_bytes": 6217971,
+  "artifact_zip_sha256": "89164f1feabf507d16dc85197807ffcc35b39336153802ce340a1cb091668d7f",
+  "summary_bytes": 7400,
+  "summary_sha256": "5b17880f991a3442d040436b063f7753486e1081442a7a206a8430b992545a85",
+  "summary_git_blob": "e9f0fa89b4726abcb705b5d9f150042c810baf9c",
+  "detail_gzip_bytes": 6394464,
+  "detail_gzip_sha256": "314655c447be1857c5f4ea3f2196b0daa1a4021bee4d0dc78c5cc3608a27e01b",
+  "detail_raw_bytes": 113736680,
+  "detail_raw_sha256": "6764810ea0f9638623bbfdfe6be137e7fab372928b8fbe429047a5a383461a74",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_tests": 349,
+  "complete_chains": 286,
+  "disposition": "NOT_SELECTED regression relative to E24 v2; HOLD final-cycle operational feasibility"
+}

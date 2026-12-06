@@ -1,0 +1,47 @@
+{
+  "profile": "E24-candidate-selection-v1",
+  "selected_execution_head": "8df3a525157523f73ffe6c8d36f467c7c4ca6ea9",
+  "selected_run": 47644213398,
+  "selected_profile": "UP1-E24-phase-ledger-v2",
+  "tests": 346,
+  "ready": 4128,
+  "work_holds": 32,
+  "actual_chain_ready": 4128,
+  "complete_chains": 288,
+  "total_chains": 320,
+  "all_chains_reach_cycle_12": true,
+  "original_hold_ready": 152,
+  "hold_phases": {
+    "PLAN": 8,
+    "COMMIT": 24
+  },
+  "worst_comparison": {
+    "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+    "arm": "M2",
+    "cycle": 12,
+    "baseline_full_work": 147156,
+    "candidate_observed_work": 99950,
+    "candidate_full_work": null,
+    "status": "HOLD"
+  },
+  "selected_reason": "Highest READY and actual complete chains among E24 candidates",
+  "rejected_candidate": {
+    "execution_head": "b5bcd597fedc4fc1e3501d77367d2011a330db1b",
+    "run": 47644652365,
+    "ready": 4126,
+    "work_holds": 34,
+    "complete_chains": 286,
+    "tests": 349
+  },
+  "restored_blobs": {
+    "src/rgd_memory/research/mem_chr_01d5b4c4e24.py": "737bf77cabf9330203a750595aacf8e19be8c313",
+    "src/rgd_memory/research/mem_chr_01d5b4c4e24_slices.py": "8285890b6c0a3b5375fb6715c0c34cb3e8aa65f4",
+    "src/rgd_memory/research/mem_chr_01d5b4c4e24_meter.py": "c3e8094b5e68262b6e50985b49aabcb281aeeff7",
+    "src/rgd_memory/research/mem_chr_01d5b4c4e24_audit.py": "2d87695ca3f7c5b65fc7f3f9d09de52f142f486e",
+    "tests/test_mem_chr_01d5b4c4e24.py": "7281eeef382a3f60de33e06cb7d271dd6d4bca90"
+  },
+  "full_accounting_verified": false,
+  "resource_conformance": false,
+  "comparative_execution_allowed": false,
+  "disposition": "PASS fusion and receipt/reference checks; HOLD final-cycle operational feasibility and E.3"
+}

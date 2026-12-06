@@ -84,38 +84,6 @@ EXTRA.update({
     "unit_write": 0
   }
 })
-EXTRA.update({
-  "e24.support_recipe": {
-    "fixed_scalar": 32,
-    "unit_scalar": 6,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e24.token_lookup": {
-    "fixed_scalar": 8,
-    "unit_scalar": 1,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e24.token_store": {
-    "fixed_scalar": 24,
-    "unit_scalar": 1,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e24.delimiter": {
-    "fixed_scalar": 0,
-    "unit_scalar": 3,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e24.lex_integer": {
-    "fixed_scalar": 8,
-    "unit_scalar": 1,
-    "unit_read": 0,
-    "unit_write": 0
-  }
-})
 MODEL = {**E22_MODEL, **EXTRA}
 need(not(set(E22_MODEL)&set(EXTRA)),"overlapping tariffs")
 
