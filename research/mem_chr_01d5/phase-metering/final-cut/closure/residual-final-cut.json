@@ -1,0 +1,154 @@
+{
+  "profile": "E25-V2-residual-identity-v1",
+  "source_execution_head": "3df6dac88aabe05cff8483741244f8b2849757d6",
+  "source_run": 47660063586,
+  "source_gzip_sha256": "fb2ebfb7c4e20ac5073d9e534dcfc39b820048e2c9c52c76b2cbcfb2ba20ad20",
+  "rows": [
+    {
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 99505,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 99496,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l105f45332361644f28205006cfe912e9",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97437,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l105f45332361644f28205006cfe912e9",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97426,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97483,
+      "stop_phase": "PLAN",
+      "full_work": null
+    },
+    {
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97480,
+      "stop_phase": "PLAN",
+      "full_work": null
+    },
+    {
+      "life": "l41e29c418177537900f4b2e3bf19a15e",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97492,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l41e29c418177537900f4b2e3bf19a15e",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97483,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 98858,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 98849,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l72ed5a55a4fc2fb6f80847c08f411dac",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97664,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l72ed5a55a4fc2fb6f80847c08f411dac",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97655,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 99003,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 98990,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "ld2ed02636706f02690574181287f9f53",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97352,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "ld2ed02636706f02690574181287f9f53",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97341,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "ledaa8b8fa508a7c5a0b362a6e1dca4de",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 98697,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "ledaa8b8fa508a7c5a0b362a6e1dca4de",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 99996,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    }
+  ],
+  "full_work_known": false,
+  "diagnostic_state_accepted": false
+}

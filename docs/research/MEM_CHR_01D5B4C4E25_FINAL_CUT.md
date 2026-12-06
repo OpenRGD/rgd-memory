@@ -77,3 +77,7 @@ support digests. The SHA prefix fork now reserves actual processed bytes
 as one operation and publishes both completed boundary artifacts together;
 partial admission must not expose either digest. New tests include bounded
 work denial within the PROPOSAL phase. No new budget or tariff discount.
+
+## Final candidate disposition
+
+[Diagnostic and closure findings](MEM_CHR_01D5B4C4E25_FINDINGS.md). V2 selected; E.3 remains HOLD.
