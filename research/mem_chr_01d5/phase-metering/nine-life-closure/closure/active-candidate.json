@@ -1,0 +1,35 @@
+{
+  "profile": "E26-closure-candidate-selection-v1",
+  "selected_execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+  "selected_run": 47662504822,
+  "selected_profile": "UP1-E26-closure-v1",
+  "tests": 378,
+  "ready": 4152,
+  "work_holds": 8,
+  "complete_chains": 312,
+  "total_chains": 320,
+  "actual_chain_ready": 4152,
+  "diagnostic_rows": 27,
+  "boundary_artifact_rows_verified": 4160,
+  "recovered_original_holds": 10,
+  "paired_residual_lives": 4,
+  "selected_reason": "Equal acceptance identities to v2, lower aggregate accepted work (153238799 versus 154707671), lower maximum logical scratch (57410 versus 59378), fewer retained witness structures",
+  "restored_blobs": {
+    "src/rgd_memory/research/mem_chr_01d5b4c4e26_closure.py": "e7692acb0d32212a08f021a113423cf797781f99",
+    "src/rgd_memory/research/mem_chr_01d5b4c4e26_closure_meter.py": "d371c642f29a3fddde9ff0693cce7c2b912cac6e",
+    "src/rgd_memory/research/mem_chr_01d5b4c4e26_closure_audit.py": "4db8707fcfabe4a411c13116e01062cb74a7511c",
+    "tests/test_mem_chr_01d5b4c4e26_closure.py": "86f12e9c0d485e91b5f180994755736d016624ce"
+  },
+  "rejected_candidate": {
+    "execution_head": "69d0351c7d84fafe7b167d510d3547bf2074a7da",
+    "run": 47663052226,
+    "ready": 4152,
+    "work_holds": 8,
+    "complete_chains": 312,
+    "tests": 380
+  },
+  "full_accounting_verified": false,
+  "resource_conformance": false,
+  "comparative_execution_allowed": false,
+  "disposition": "PASS diagnostic and canonical mechanisms; HOLD final operational acceptance"
+}

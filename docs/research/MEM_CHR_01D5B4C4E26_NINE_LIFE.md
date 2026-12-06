@@ -60,3 +60,7 @@ and one native canonical emission replace intermediate grammar parts.
 Charge all new lookup, binding, traversal and emission work and scratch;
 prior tariffs, all hashes and final persistent write unchanged. No
 per-Life branch, no altered budget or historical source.
+
+## Final candidate disposition
+
+[Diagnostic and closure findings](MEM_CHR_01D5B4C4E26_FINDINGS.md). V1 selected, V2 retained as a negative engineering result. Final operational acceptance and E.3 remain HOLD.

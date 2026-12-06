@@ -1,0 +1,74 @@
+{
+  "profile": "E26-V1-residual-identity-v1",
+  "source_execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+  "source_run": 47662504822,
+  "source_gzip_sha256": "8518d0cdfe21da75d851539836df03d234575507537bc02733e4a6f537fcaadb",
+  "rows": [
+    {
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97935,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97926,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 98744,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 98733,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 99824,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 99815,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "arm": "M2",
+      "cycle": 12,
+      "observed_work": 97352,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    },
+    {
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "arm": "M4",
+      "cycle": 12,
+      "observed_work": 97339,
+      "stop_phase": "COMMIT",
+      "full_work": null
+    }
+  ],
+  "full_work_known": false,
+  "diagnostic_state_accepted": false
+}

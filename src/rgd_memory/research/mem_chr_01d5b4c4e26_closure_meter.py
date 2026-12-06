@@ -33,26 +33,6 @@ EXTRA = {
     "unit_write": 0
   }
 }
-EXTRA.update({
-  "e26.owned_lookup": {
-    "fixed_scalar": 12,
-    "unit_scalar": 4,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e26.owned_bind": {
-    "fixed_scalar": 24,
-    "unit_scalar": 6,
-    "unit_read": 0,
-    "unit_write": 0
-  },
-  "e26.owned_array": {
-    "fixed_scalar": 32,
-    "unit_scalar": 8,
-    "unit_read": 0,
-    "unit_write": 0
-  }
-})
 MODEL = {**E25_MODEL, **EXTRA}
 need(not(set(E25_MODEL)&set(EXTRA)),"overlap")
 class NineMeter(ClosureMeter):
