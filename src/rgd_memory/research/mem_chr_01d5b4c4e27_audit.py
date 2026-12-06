@@ -411,7 +411,7 @@ def analyze(root,artifact):
     holds=[x for x in rows if x["cohort"]=="ORIGINAL_WORK_HOLD"]
     summary={"profile":"E27-four-life-diagnostic-v1","source_rows_verified":4160,
         "diagnostic_rows":len(rows),"archived_prefix_reconciled":len(rows),
-        "source_execution_head":manifest["source_execution_head"],
+        "source_execution_head":manifest["selected_execution_head"],
         "limits":{"operational_work":OP_LIMIT,"diagnostic_work":DIAG_LIMIT,
                   "diagnostic_scratch":SCRATCH_LIMIT,"capacity":CAPACITY},
         "independent_archive_replay":independent,
