@@ -66,3 +66,7 @@ group arithmetic must reconcile. Successful diagnostic execution does
 not imply operational feasibility. Report remaining work gap and recommend
 bounded algorithmic remediation at the unchanged operational ceiling.
 No comparative execution or E.3 GO based on diagnostics.
+
+## Verified findings
+
+[Diagnostic findings, residual work and proposed E.2.4](MEM_CHR_01D5B4C4E23_FINDINGS.md).
