@@ -93,3 +93,7 @@ check shared owned identity of every unchanged field before admission.
 All prior tariff entries retained, additive single-record scan/emission
 and lazy descriptor charges; fixed public matrix unchanged. No general
 codec replacement, hidden resource uplift, status/authority reuse or score.
+
+## Final candidate disposition
+
+See [E22 findings and remaining HOLD](MEM_CHR_01D5B4C4E22_FINDINGS.md). V3 is selected for continuation; V2 is not selected.

@@ -1,0 +1,29 @@
+{
+  "profile": "E22-candidate-selection-v1",
+  "selected_execution_head": "be3c3e665c078c5c43f5ea2c29d44c83a1dc37e4",
+  "selected_run": 47639711622,
+  "selected_profile": "UP1-E22-phase-ledger-v3",
+  "tests": 324,
+  "ready": 3976,
+  "work_holds": 184,
+  "actual_chain_ready": 3750,
+  "complete_chains": 202,
+  "total_chains": 320,
+  "first_chain_holds_by_cycle": {
+    "4": 36,
+    "10": 2,
+    "12": 80
+  },
+  "selected_reason": "Highest READY and actual complete chains among E22 candidates, actual chain READY also improves relative to E21 v2",
+  "rejected_candidate": {
+    "execution_head": "1229cb056723159bb383a8c3a676fb9c8763cc70",
+    "run": 47639376196,
+    "ready": 3806,
+    "work_holds": 354,
+    "complete_chains": 192
+  },
+  "full_accounting_verified": false,
+  "resource_conformance": false,
+  "comparative_execution_allowed": false,
+  "disposition": "PASS mechanism and receipt/reference checks; HOLD reflective operational feasibility and E.3"
+}
