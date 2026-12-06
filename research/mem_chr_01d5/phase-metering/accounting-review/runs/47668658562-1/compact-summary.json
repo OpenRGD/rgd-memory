@@ -1,0 +1,1495 @@
+{
+  "profile": "E27-compact-derived-review-v1",
+  "execution_head": "3c5c42ab514c4171b1de7a87bcaf98c7a9630456",
+  "run": 47668658562,
+  "observation": {
+    "accepted_candidate_states": 0,
+    "archived_prefix_reconciled": 12,
+    "chain_continuations": 0,
+    "comparative_execution_allowed": false,
+    "diagnostic_rows": 12,
+    "evaluation_cohort_generated": false,
+    "full_accounting_verified": false,
+    "gzip_sha256": "5b958655c007e72bd36fb546493cedd7c6b6f7234c2a5d14d4aa6de2f8b19bd0",
+    "hypothetical_hash_matches": 12,
+    "knowledge_scores_computed": false,
+    "limits": {
+      "capacity": 4096,
+      "diagnostic_scratch": 65536,
+      "diagnostic_work": 250000,
+      "operational_work": 100000
+    },
+    "operational_budget_changed": false,
+    "profile": "E27-four-life-diagnostic-v1",
+    "raw_sha256": "0aeac6de9a2798ba6e472e93e533b3e741381ad80c01a24ec235c175131ce252",
+    "resource_conformance": false,
+    "source_execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+    "source_rows_verified": 4160,
+    "unexpected_faults": 0,
+    "worst_full": {
+      "arm": "M2",
+      "cycle": 12,
+      "full_work": 107660,
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "phase_work": {
+        "COMMIT": 9460,
+        "INGEST": 9823,
+        "LESSON": 33869,
+        "PACKET": 8804,
+        "PLAN": 11761,
+        "PRIOR": 21947,
+        "PROPOSAL": 8010,
+        "STATISTICS": 3986
+      }
+    }
+  },
+  "independent_archive_replay": {
+    "accepted_work": 153238799,
+    "all_observed_work": 154026467,
+    "complete_chains": 312,
+    "denials_by_origin": {
+      "legacy": 2,
+      "model": 6
+    },
+    "families": {
+      "COMPOSITION": 1592090,
+      "EMISSION": 9709856,
+      "HASH": 33262098,
+      "LEGACY_DECLARED": 12176704,
+      "OTHER_MODELED": 87245441,
+      "PARSE": 10040278
+    },
+    "full_accounting_verified": false,
+    "hash_inventory": {
+      "actual_hash_bytes": 16148169,
+      "canonical_hash_payload_bytes": 16252959,
+      "hash_calls": 30180,
+      "shared_prefix_bytes": 104790
+    },
+    "historical_tariff_pins": [
+      {
+        "labels": 69,
+        "path": "tariffs-v2.json",
+        "sha256": "eefadd09520d58eda160bc991eb4df57745cb42a7458e7eadb86b63183227e38"
+      },
+      {
+        "labels": 75,
+        "path": "envelope-reuse/tariffs-v1.json",
+        "sha256": "63349518abb4e58eb220365a0be118f5c6253c3f7b709e2bd477e322978dbc05"
+      },
+      {
+        "labels": 81,
+        "path": "envelope-reuse/tariffs-v2.json",
+        "sha256": "945047516390cdbf2b543eeba06c0a0ae1b806f33064e7bb2cb310cdd1e8b339"
+      },
+      {
+        "labels": 86,
+        "path": "envelope-reuse/tariffs-v3.json",
+        "sha256": "5bb663624ba746084a4cc3321f8f9a1697d69e9fc9e5220252382e77d21bf148"
+      },
+      {
+        "labels": 94,
+        "path": "lesson-reuse/tariffs-v1.json",
+        "sha256": "e15da1fb0c068be9b2973c2312fc535345340fa8e4c20a43888fe99764b9083e"
+      },
+      {
+        "labels": 98,
+        "path": "lesson-reuse/tariffs-v2.json",
+        "sha256": "37c50f241d6ab4ed7dedff1dc26af2366eb536014f3b48c7e4590962686c7808"
+      },
+      {
+        "labels": 101,
+        "path": "lesson-reuse/tariffs-v3.json",
+        "sha256": "9475917ff6c0e01c04306511023d4c73a8f989c32745b9fad3fb1fe5aec40fed"
+      },
+      {
+        "labels": 109,
+        "path": "commitment-fusion/tariffs-v1.json",
+        "sha256": "fccf20b541dd46f550a020175524c59bdbf62ccb373541f46daa72f51e4350c1"
+      },
+      {
+        "labels": 114,
+        "path": "commitment-fusion/tariffs-v2.json",
+        "sha256": "b8cabe555e2ba6dd9d5acacc021a649c3c138806f4020ec177ad0ad9cc68ef96"
+      },
+      {
+        "labels": 119,
+        "path": "commitment-fusion/tariffs-v3.json",
+        "sha256": "b8dfdcb588e16d97401acbf042a1b1b57111a215b8bb44bcb9655e4fc50b4623"
+      },
+      {
+        "labels": 125,
+        "path": "final-cut/closure/tariffs-v1.json",
+        "sha256": "878bd8fd2ea5e90ac27512e32c5fd32afa7f5754009fc61993b119cf3b3e0340"
+      },
+      {
+        "labels": 127,
+        "path": "final-cut/closure/tariffs-v2.json",
+        "sha256": "3b19c850993e9eb97977e77d0da014029865d11f3b2cc7729555ca22d568efe6"
+      }
+    ],
+    "holds": 8,
+    "independent_human_review": false,
+    "independent_implementation": true,
+    "phases": 32320,
+    "physical_resource_equivalence": false,
+    "profile": "E27-stdlib-accounting-replay-v1",
+    "ready": 4152,
+    "residual_predictions": [
+      {
+        "arm": "M2",
+        "commit_work": 8928,
+        "components": {
+          "e21.compose": 1420,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2792,
+          "final_persistent_write": 1388,
+          "hash.bytes": 2808,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "hash.bytes",
+        "denied_work": 2808,
+        "excess": 2147,
+        "fragments": 47,
+        "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+        "observed_work": 97935,
+        "precommit_work": 93219,
+        "predicted_full_work": 102147,
+        "remaining_work": 4212,
+        "state_bytes": 1388
+      },
+      {
+        "arm": "M4",
+        "commit_work": 8928,
+        "components": {
+          "e21.compose": 1420,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2792,
+          "final_persistent_write": 1388,
+          "hash.bytes": 2808,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "hash.bytes",
+        "denied_work": 2808,
+        "excess": 2138,
+        "fragments": 47,
+        "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+        "observed_work": 97926,
+        "precommit_work": 93210,
+        "predicted_full_work": 102138,
+        "remaining_work": 4212,
+        "state_bytes": 1388
+      },
+      {
+        "arm": "M2",
+        "commit_work": 9460,
+        "components": {
+          "e21.compose": 1502,
+          "e21.event": 16,
+          "e24.fragments": 240,
+          "e25.closure_check": 272,
+          "emit.bytes": 2956,
+          "final_persistent_write": 1470,
+          "hash.bytes": 2972,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "e21.compose",
+        "denied_work": 1502,
+        "excess": 7660,
+        "fragments": 52,
+        "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+        "observed_work": 98744,
+        "precommit_work": 98200,
+        "predicted_full_work": 107660,
+        "remaining_work": 8916,
+        "state_bytes": 1470
+      },
+      {
+        "arm": "M4",
+        "commit_work": 9460,
+        "components": {
+          "e21.compose": 1502,
+          "e21.event": 16,
+          "e24.fragments": 240,
+          "e25.closure_check": 272,
+          "emit.bytes": 2956,
+          "final_persistent_write": 1470,
+          "hash.bytes": 2972,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "e21.compose",
+        "denied_work": 1502,
+        "excess": 7649,
+        "fragments": 52,
+        "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+        "observed_work": 98733,
+        "precommit_work": 98189,
+        "predicted_full_work": 107649,
+        "remaining_work": 8916,
+        "state_bytes": 1470
+      },
+      {
+        "arm": "M2",
+        "commit_work": 8946,
+        "components": {
+          "e21.compose": 1423,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2798,
+          "final_persistent_write": 1391,
+          "hash.bytes": 2814,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "FINAL_PERSISTENT_WRITE",
+        "denied_work": 1391,
+        "excess": 1231,
+        "fragments": 47,
+        "life": "l41eeb61149a711f4fcfbde345b4357d7",
+        "observed_work": 99824,
+        "precommit_work": 92285,
+        "predicted_full_work": 101231,
+        "remaining_work": 1407,
+        "state_bytes": 1391
+      },
+      {
+        "arm": "M4",
+        "commit_work": 8946,
+        "components": {
+          "e21.compose": 1423,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2798,
+          "final_persistent_write": 1391,
+          "hash.bytes": 2814,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "FINAL_PERSISTENT_WRITE",
+        "denied_work": 1391,
+        "excess": 1222,
+        "fragments": 47,
+        "life": "l41eeb61149a711f4fcfbde345b4357d7",
+        "observed_work": 99815,
+        "precommit_work": 92276,
+        "predicted_full_work": 101222,
+        "remaining_work": 1407,
+        "state_bytes": 1391
+      },
+      {
+        "arm": "M2",
+        "commit_work": 8516,
+        "components": {
+          "e21.compose": 1350,
+          "e21.event": 16,
+          "e24.fragments": 224,
+          "e25.closure_check": 256,
+          "emit.bytes": 2652,
+          "final_persistent_write": 1318,
+          "hash.bytes": 2668,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "hash.bytes",
+        "denied_work": 2668,
+        "excess": 1354,
+        "fragments": 48,
+        "life": "l853d61339ea6554eec97ab3d62fd81ed",
+        "observed_work": 97352,
+        "precommit_work": 92838,
+        "predicted_full_work": 101354,
+        "remaining_work": 4002,
+        "state_bytes": 1318
+      },
+      {
+        "arm": "M4",
+        "commit_work": 8516,
+        "components": {
+          "e21.compose": 1350,
+          "e21.event": 16,
+          "e24.fragments": 224,
+          "e25.closure_check": 256,
+          "emit.bytes": 2652,
+          "final_persistent_write": 1318,
+          "hash.bytes": 2668,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "cycle": 12,
+        "denied_operation": "hash.bytes",
+        "denied_work": 2668,
+        "excess": 1341,
+        "fragments": 48,
+        "life": "l853d61339ea6554eec97ab3d62fd81ed",
+        "observed_work": 97339,
+        "precommit_work": 92825,
+        "predicted_full_work": 101341,
+        "remaining_work": 4002,
+        "state_bytes": 1318
+      }
+    ],
+    "rows": 4160,
+    "tariff_labels": 132,
+    "unused_labels": [
+      "cache.compare",
+      "cache.hit",
+      "cache.insert",
+      "cache.lookup",
+      "cache.scan",
+      "e21.atom_dynamic",
+      "e21.atom_hit",
+      "e21.node",
+      "e21.part",
+      "e21.project",
+      "e21.token",
+      "e22.frame",
+      "e22.recipe",
+      "e22.row_compare",
+      "e22.row_snapshot",
+      "e24.lex_integer",
+      "e24.support_recipe",
+      "e24.token_lookup",
+      "e24.token_store",
+      "e26.native_domain",
+      "legacy.review_valid",
+      "mc.decode",
+      "mc.encode",
+      "mc.episode_code",
+      "mc.measure",
+      "ml.episodes_for",
+      "ml.inspect",
+      "ml.refs_for",
+      "ml.state",
+      "sc.forget",
+      "sc.inspect",
+      "sc.joint_objective",
+      "sc.pair_information",
+      "size.node",
+      "size.string"
+    ],
+    "used_labels": 97
+  },
+  "by_cohort": {
+    "ORIGINAL_WORK_HOLD": {
+      "censored": {},
+      "excess_work": {
+        "max": 7660,
+        "mean": 3092.75,
+        "median": 1746,
+        "min": 1222,
+        "n": 8,
+        "p90": 7660,
+        "p95": 7660
+      },
+      "first_crossing_groups": {
+        "BOUNDARY_HASH": 4,
+        "COMMIT_MATERIALIZATION": 2,
+        "COMMIT_OTHER": 2
+      },
+      "full_work": {
+        "max": 107660,
+        "mean": 103092.75,
+        "median": 101746,
+        "min": 101222,
+        "n": 8,
+        "p90": 107660,
+        "p95": 107660
+      },
+      "observed": 8,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 9460,
+          "mean": 8962.5,
+          "median": 8937,
+          "min": 8516,
+          "n": 8,
+          "p90": 9460,
+          "p95": 9460
+        },
+        "INGEST": {
+          "max": 10529,
+          "mean": 10122.5,
+          "median": 10156,
+          "min": 9649,
+          "n": 8,
+          "p90": 10529,
+          "p95": 10529
+        },
+        "LESSON": {
+          "max": 33869,
+          "mean": 31138,
+          "median": 31070,
+          "min": 28543,
+          "n": 8,
+          "p90": 33869,
+          "p95": 33869
+        },
+        "PACKET": {
+          "max": 8888,
+          "mean": 8832,
+          "median": 8818,
+          "min": 8804,
+          "n": 8,
+          "p90": 8888,
+          "p95": 8888
+        },
+        "PLAN": {
+          "max": 11761,
+          "mean": 11024.75,
+          "median": 11028.5,
+          "min": 10280,
+          "n": 8,
+          "p90": 11761,
+          "p95": 11761
+        },
+        "PRIOR": {
+          "max": 22520,
+          "mean": 21600.5,
+          "median": 22231.5,
+          "min": 19419,
+          "n": 8,
+          "p90": 22520,
+          "p95": 22520
+        },
+        "PROPOSAL": {
+          "max": 8010,
+          "mean": 7625,
+          "median": 7671,
+          "min": 7148,
+          "n": 8,
+          "p90": 8010,
+          "p95": 8010
+        },
+        "STATISTICS": {
+          "max": 3986,
+          "mean": 3787.5,
+          "median": 3765,
+          "min": 3634,
+          "n": 8,
+          "p90": 3986,
+          "p95": 3986
+        }
+      },
+      "rows": 8,
+      "scratch_highwater": {
+        "max": 57410,
+        "mean": 56280.25,
+        "median": 55975,
+        "min": 55761,
+        "n": 8,
+        "p90": 57410,
+        "p95": 57410
+      },
+      "work_after_archived_stop": {
+        "max": 8916,
+        "mean": 4634.25,
+        "median": 4107,
+        "min": 1407,
+        "n": 8,
+        "p90": 8916,
+        "p95": 8916
+      }
+    },
+    "ACTIVE_CONTROL_C12": {
+      "censored": {},
+      "excess_work": {
+        "max": 0,
+        "mean": 0,
+        "median": 0,
+        "min": 0,
+        "n": 4,
+        "p90": 0,
+        "p95": 0
+      },
+      "first_crossing_groups": {},
+      "full_work": {
+        "max": 38465,
+        "mean": 37639,
+        "median": 37637,
+        "min": 36817,
+        "n": 4,
+        "p90": 38465,
+        "p95": 38465
+      },
+      "observed": 4,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 2480,
+          "mean": 2402,
+          "median": 2396,
+          "min": 2336,
+          "n": 4,
+          "p90": 2480,
+          "p95": 2480
+        },
+        "INGEST": {
+          "max": 8508,
+          "mean": 8155,
+          "median": 8150,
+          "min": 7812,
+          "n": 4,
+          "p90": 8508,
+          "p95": 8508
+        },
+        "LESSON": {
+          "max": 1738,
+          "mean": 1712,
+          "median": 1710,
+          "min": 1690,
+          "n": 4,
+          "p90": 1738,
+          "p95": 1738
+        },
+        "PACKET": {
+          "max": 8888,
+          "mean": 8832,
+          "median": 8818,
+          "min": 8804,
+          "n": 4,
+          "p90": 8888,
+          "p95": 8888
+        },
+        "PLAN": {
+          "max": 5879,
+          "mean": 5874,
+          "median": 5874,
+          "min": 5869,
+          "n": 4,
+          "p90": 5879,
+          "p95": 5879
+        },
+        "PRIOR": {
+          "max": 9700,
+          "mean": 9348,
+          "median": 9340,
+          "min": 9012,
+          "n": 4,
+          "p90": 9700,
+          "p95": 9700
+        },
+        "PROPOSAL": {
+          "max": 56,
+          "mean": 56,
+          "median": 56,
+          "min": 56,
+          "n": 4,
+          "p90": 56,
+          "p95": 56
+        },
+        "STATISTICS": {
+          "max": 1286,
+          "mean": 1260,
+          "median": 1258,
+          "min": 1238,
+          "n": 4,
+          "p90": 1286,
+          "p95": 1286
+        }
+      },
+      "rows": 4,
+      "scratch_highwater": {
+        "max": 38072,
+        "mean": 38014,
+        "median": 38015,
+        "min": 37954,
+        "n": 4,
+        "p90": 38072,
+        "p95": 38072
+      },
+      "work_after_archived_stop": null
+    }
+  },
+  "runtime_observation": {
+    "by_cohort": {
+      "ACTIVE_CONTROL_C12": {
+        "median_cpu_ns": {
+          "max": 2838981,
+          "mean": 2830020.75,
+          "median": 2828737,
+          "min": 2823628,
+          "n": 4,
+          "p90": 2838981,
+          "p95": 2838981
+        },
+        "median_ns_per_modeled_unit": {
+          "max": 76.93506951031138,
+          "mean": 75.22,
+          "median": 75.17570571507298,
+          "min": 73.59930159226539,
+          "n": 4,
+          "p90": 76.93506951031138,
+          "p95": 76.93506951031138
+        },
+        "median_wall_ns": {
+          "max": 2842902,
+          "mean": 2834689,
+          "median": 2833795,
+          "min": 2828264,
+          "n": 4,
+          "p90": 2842902,
+          "p95": 2842902
+        },
+        "observer_cpu_ratio_single": {
+          "max": 1.9105710808930922,
+          "mean": 1.9,
+          "median": 1.9035450110268193,
+          "min": 1.8855899352619832,
+          "n": 4,
+          "p90": 1.9105710808930922,
+          "p95": 1.9105710808930922
+        },
+        "pearson_work_cpu_descriptive": -0.1466902926079534,
+        "python_traced_peak_bytes": {
+          "max": 94407,
+          "mean": 94118.5,
+          "median": 94063.5,
+          "min": 93940,
+          "n": 4,
+          "p90": 94407,
+          "p95": 94407
+        },
+        "rows": 4
+      },
+      "ORIGINAL_WORK_HOLD": {
+        "median_cpu_ns": {
+          "max": 6673081,
+          "mean": 6380767.5,
+          "median": 6305693,
+          "min": 6225613,
+          "n": 8,
+          "p90": 6673081,
+          "p95": 6673081
+        },
+        "median_ns_per_modeled_unit": {
+          "max": 62.33582656575325,
+          "mean": 61.89,
+          "median": 61.99681175026863,
+          "min": 61.499076369886694,
+          "n": 8,
+          "p90": 62.33582656575325,
+          "p95": 62.33582656575325
+        },
+        "median_wall_ns": {
+          "max": 6677884,
+          "mean": 6387288.5,
+          "median": 6310804.5,
+          "min": 6230416,
+          "n": 8,
+          "p90": 6677884,
+          "p95": 6677884
+        },
+        "observer_cpu_ratio_single": {
+          "max": 1.9844956175415824,
+          "mean": 1.96,
+          "median": 1.9602766602456017,
+          "min": 1.9317584204965035,
+          "n": 8,
+          "p90": 1.9844956175415824,
+          "p95": 1.9844956175415824
+        },
+        "pearson_work_cpu_descriptive": 0.986864231905685,
+        "python_traced_peak_bytes": {
+          "max": 163215,
+          "mean": 158880.12,
+          "median": 157571,
+          "min": 157020,
+          "n": 8,
+          "p90": 163215,
+          "p95": 163215
+        },
+        "rows": 8
+      }
+    },
+    "calibration_validated": false,
+    "environment": {
+      "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "runner_only": true,
+      "visible_cpu_count": 4
+    },
+    "fresh_process_per_sample": false,
+    "full_observer_timing_single": true,
+    "isolated_worker_certified": false,
+    "measurements_per_row": 5,
+    "no_cpu_budget_inference": true,
+    "robot_measured": false,
+    "total": {
+      "median_cpu_ns": {
+        "max": 6673081,
+        "mean": 5197185.25,
+        "median": 6282269.5,
+        "min": 2823628,
+        "n": 12,
+        "p90": 6636503,
+        "p95": 6673081
+      },
+      "median_ns_per_modeled_unit": {
+        "max": 76.93506951031138,
+        "mean": 66.34,
+        "median": 62.02780402571494,
+        "min": 61.499076369886694,
+        "n": 12,
+        "p90": 76.69359263383762,
+        "p95": 76.93506951031138
+      },
+      "median_wall_ns": {
+        "max": 6677884,
+        "mean": 5203088.67,
+        "median": 6287504,
+        "min": 2828264,
+        "n": 12,
+        "p90": 6640794,
+        "p95": 6677884
+      },
+      "observer_cpu_ratio_single": {
+        "max": 1.9844956175415824,
+        "mean": 1.94,
+        "median": 1.9473057304607324,
+        "min": 1.8855899352619832,
+        "n": 12,
+        "p90": 1.9803841974792393,
+        "p95": 1.9844956175415824
+      },
+      "pearson_work_cpu_descriptive": 0.9997799408797916,
+      "python_traced_peak_bytes": {
+        "max": 163215,
+        "mean": 137292.92,
+        "median": 157365.5,
+        "min": 93940,
+        "n": 12,
+        "p90": 163163,
+        "p95": 163215
+      },
+      "rows": 12
+    },
+    "tracemalloc_separate": true
+  },
+  "rows": [
+    {
+      "arm": "M2",
+      "commit": {
+        "commit_work": 8928,
+        "components": {
+          "e21.compose": 1420,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2792,
+          "final_persistent_write": 1388,
+          "hash.bytes": 2808,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 47,
+        "precommit_work": 93219,
+        "predicted_full_work": 102147,
+        "state_bytes": 1388
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1420,
+        "EMISSION": 9778,
+        "HASH": 26726,
+        "LEGACY_DECLARED": 8012,
+        "OTHER_MODELED": 51875,
+        "PARSE": 4336
+      },
+      "full_work": 102147,
+      "hashes": {
+        "actual_hash_bytes": 13203,
+        "canonical_hash_payload_bytes": 13669,
+        "hash_calls": 10,
+        "shared_prefix_bytes": 466
+      },
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "phases": {
+        "COMMIT": 8928,
+        "INGEST": 10489,
+        "LESSON": 29933,
+        "PACKET": 8818,
+        "PLAN": 10289,
+        "PRIOR": 22520,
+        "PROPOSAL": 7408,
+        "STATISTICS": 3762
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6335018,
+        "median_wall_ns": 6352597,
+        "observer_cpu_ns_single": 12346874,
+        "observer_wall_ns_single": 12354745,
+        "python_traced_peak_bytes": 157770,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M3",
+      "commit": {
+        "commit_work": 2456,
+        "components": {
+          "e21.compose": 388,
+          "e21.event": 16,
+          "e24.fragments": 80,
+          "e25.closure_check": 112,
+          "emit.bytes": 728,
+          "final_persistent_write": 356,
+          "hash.bytes": 744,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 12,
+        "precommit_work": 35917,
+        "predicted_full_work": 38373,
+        "state_bytes": 356
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 388,
+        "EMISSION": 1952,
+        "HASH": 7648,
+        "LEGACY_DECLARED": 4198,
+        "OTHER_MODELED": 21271,
+        "PARSE": 2916
+      },
+      "full_work": 38373,
+      "hashes": {
+        "actual_hash_bytes": 3712,
+        "canonical_hash_payload_bytes": 3712,
+        "hash_calls": 7,
+        "shared_prefix_bytes": 0
+      },
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "phases": {
+        "COMMIT": 2456,
+        "INGEST": 8488,
+        "LESSON": 1730,
+        "PACKET": 8818,
+        "PLAN": 5879,
+        "PRIOR": 9668,
+        "PROPOSAL": 56,
+        "STATISTICS": 1278
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 2824226,
+        "median_wall_ns": 2829530,
+        "observer_cpu_ns_single": 5368343,
+        "observer_wall_ns_single": 5375443,
+        "python_traced_peak_bytes": 94407,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M4",
+      "commit": {
+        "commit_work": 8928,
+        "components": {
+          "e21.compose": 1420,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2792,
+          "final_persistent_write": 1388,
+          "hash.bytes": 2808,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 47,
+        "precommit_work": 93210,
+        "predicted_full_work": 102138,
+        "state_bytes": 1388
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1420,
+        "EMISSION": 9778,
+        "HASH": 26720,
+        "LEGACY_DECLARED": 8012,
+        "OTHER_MODELED": 51872,
+        "PARSE": 4336
+      },
+      "full_work": 102138,
+      "hashes": {
+        "actual_hash_bytes": 13200,
+        "canonical_hash_payload_bytes": 13666,
+        "hash_calls": 10,
+        "shared_prefix_bytes": 466
+      },
+      "life": "l0c4bbd3354e8dda612addb5fb39126f8",
+      "phases": {
+        "COMMIT": 8928,
+        "INGEST": 10489,
+        "LESSON": 29933,
+        "PACKET": 8818,
+        "PLAN": 10280,
+        "PRIOR": 22520,
+        "PROPOSAL": 7408,
+        "STATISTICS": 3762
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6294211,
+        "median_wall_ns": 6298926,
+        "observer_cpu_ns_single": 12464956,
+        "observer_wall_ns_single": 12472588,
+        "python_traced_peak_bytes": 157020,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M2",
+      "commit": {
+        "commit_work": 9460,
+        "components": {
+          "e21.compose": 1502,
+          "e21.event": 16,
+          "e24.fragments": 240,
+          "e25.closure_check": 272,
+          "emit.bytes": 2956,
+          "final_persistent_write": 1470,
+          "hash.bytes": 2972,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 52,
+        "precommit_work": 98200,
+        "predicted_full_work": 107660,
+        "state_bytes": 1470
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1502,
+        "EMISSION": 10544,
+        "HASH": 28900,
+        "LEGACY_DECLARED": 7053,
+        "OTHER_MODELED": 55347,
+        "PARSE": 4314
+      },
+      "full_work": 107660,
+      "hashes": {
+        "actual_hash_bytes": 14274,
+        "canonical_hash_payload_bytes": 14722,
+        "hash_calls": 11,
+        "shared_prefix_bytes": 448
+      },
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "phases": {
+        "COMMIT": 9460,
+        "INGEST": 9823,
+        "LESSON": 33869,
+        "PACKET": 8804,
+        "PLAN": 11761,
+        "PRIOR": 21947,
+        "PROPOSAL": 8010,
+        "STATISTICS": 3986
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6673081,
+        "median_wall_ns": 6677884,
+        "observer_cpu_ns_single": 13242700,
+        "observer_wall_ns_single": 13249844,
+        "python_traced_peak_bytes": 163163,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M3",
+      "commit": {
+        "commit_work": 2336,
+        "components": {
+          "e21.compose": 368,
+          "e21.event": 16,
+          "e24.fragments": 80,
+          "e25.closure_check": 112,
+          "emit.bytes": 688,
+          "final_persistent_write": 336,
+          "hash.bytes": 704,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 12,
+        "precommit_work": 34481,
+        "predicted_full_work": 36817,
+        "state_bytes": 336
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 368,
+        "EMISSION": 1870,
+        "HASH": 7440,
+        "LEGACY_DECLARED": 3072,
+        "OTHER_MODELED": 21191,
+        "PARSE": 2876
+      },
+      "full_work": 36817,
+      "hashes": {
+        "actual_hash_bytes": 3608,
+        "canonical_hash_payload_bytes": 3608,
+        "hash_calls": 7,
+        "shared_prefix_bytes": 0
+      },
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "phases": {
+        "COMMIT": 2336,
+        "INGEST": 7812,
+        "LESSON": 1690,
+        "PACKET": 8804,
+        "PLAN": 5869,
+        "PRIOR": 9012,
+        "PROPOSAL": 56,
+        "STATISTICS": 1238
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 2823628,
+        "median_wall_ns": 2828264,
+        "observer_cpu_ns_single": 5394742,
+        "observer_wall_ns_single": 5401178,
+        "python_traced_peak_bytes": 93985,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M4",
+      "commit": {
+        "commit_work": 9460,
+        "components": {
+          "e21.compose": 1502,
+          "e21.event": 16,
+          "e24.fragments": 240,
+          "e25.closure_check": 272,
+          "emit.bytes": 2956,
+          "final_persistent_write": 1470,
+          "hash.bytes": 2972,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 52,
+        "precommit_work": 98189,
+        "predicted_full_work": 107649,
+        "state_bytes": 1470
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1502,
+        "EMISSION": 10544,
+        "HASH": 28892,
+        "LEGACY_DECLARED": 7053,
+        "OTHER_MODELED": 55344,
+        "PARSE": 4314
+      },
+      "full_work": 107649,
+      "hashes": {
+        "actual_hash_bytes": 14270,
+        "canonical_hash_payload_bytes": 14718,
+        "hash_calls": 11,
+        "shared_prefix_bytes": 448
+      },
+      "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+      "phases": {
+        "COMMIT": 9460,
+        "INGEST": 9823,
+        "LESSON": 33869,
+        "PACKET": 8804,
+        "PLAN": 11750,
+        "PRIOR": 21947,
+        "PROPOSAL": 8010,
+        "STATISTICS": 3986
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6636503,
+        "median_wall_ns": 6640794,
+        "observer_cpu_ns_single": 12912136,
+        "observer_wall_ns_single": 12918186,
+        "python_traced_peak_bytes": 163215,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M2",
+      "commit": {
+        "commit_work": 8946,
+        "components": {
+          "e21.compose": 1423,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2798,
+          "final_persistent_write": 1391,
+          "hash.bytes": 2814,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 47,
+        "precommit_work": 92285,
+        "predicted_full_work": 101231,
+        "state_bytes": 1391
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1423,
+        "EMISSION": 10000,
+        "HASH": 25964,
+        "LEGACY_DECLARED": 8000,
+        "OTHER_MODELED": 51490,
+        "PARSE": 4354
+      },
+      "full_work": 101231,
+      "hashes": {
+        "actual_hash_bytes": 12822,
+        "canonical_hash_payload_bytes": 13296,
+        "hash_calls": 10,
+        "shared_prefix_bytes": 474
+      },
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "phases": {
+        "COMMIT": 8946,
+        "INGEST": 10529,
+        "LESSON": 28543,
+        "PACKET": 8818,
+        "PLAN": 10963,
+        "PRIOR": 22516,
+        "PROPOSAL": 7148,
+        "STATISTICS": 3768
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6225613,
+        "median_wall_ns": 6230416,
+        "observer_cpu_ns_single": 12223898,
+        "observer_wall_ns_single": 12229602,
+        "python_traced_peak_bytes": 157473,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M3",
+      "commit": {
+        "commit_work": 2480,
+        "components": {
+          "e21.compose": 392,
+          "e21.event": 16,
+          "e24.fragments": 80,
+          "e25.closure_check": 112,
+          "emit.bytes": 736,
+          "final_persistent_write": 360,
+          "hash.bytes": 752,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 12,
+        "precommit_work": 35985,
+        "predicted_full_work": 38465,
+        "state_bytes": 360
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 392,
+        "EMISSION": 1968,
+        "HASH": 7688,
+        "LEGACY_DECLARED": 4206,
+        "OTHER_MODELED": 21287,
+        "PARSE": 2924
+      },
+      "full_work": 38465,
+      "hashes": {
+        "actual_hash_bytes": 3732,
+        "canonical_hash_payload_bytes": 3732,
+        "hash_calls": 7,
+        "shared_prefix_bytes": 0
+      },
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "phases": {
+        "COMMIT": 2480,
+        "INGEST": 8508,
+        "LESSON": 1738,
+        "PACKET": 8818,
+        "PLAN": 5879,
+        "PRIOR": 9700,
+        "PROPOSAL": 56,
+        "STATISTICS": 1286
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 2833248,
+        "median_wall_ns": 2838060,
+        "observer_cpu_ns_single": 5400938,
+        "observer_wall_ns_single": 5407024,
+        "python_traced_peak_bytes": 94142,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M4",
+      "commit": {
+        "commit_work": 8946,
+        "components": {
+          "e21.compose": 1423,
+          "e21.event": 16,
+          "e24.fragments": 220,
+          "e25.closure_check": 252,
+          "emit.bytes": 2798,
+          "final_persistent_write": 1391,
+          "hash.bytes": 2814,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 47,
+        "precommit_work": 92276,
+        "predicted_full_work": 101222,
+        "state_bytes": 1391
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1423,
+        "EMISSION": 10000,
+        "HASH": 25958,
+        "LEGACY_DECLARED": 8000,
+        "OTHER_MODELED": 51487,
+        "PARSE": 4354
+      },
+      "full_work": 101222,
+      "hashes": {
+        "actual_hash_bytes": 12819,
+        "canonical_hash_payload_bytes": 13293,
+        "hash_calls": 10,
+        "shared_prefix_bytes": 474
+      },
+      "life": "l41eeb61149a711f4fcfbde345b4357d7",
+      "phases": {
+        "COMMIT": 8946,
+        "INGEST": 10529,
+        "LESSON": 28543,
+        "PACKET": 8818,
+        "PLAN": 10954,
+        "PRIOR": 22516,
+        "PROPOSAL": 7148,
+        "STATISTICS": 3768
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6279506,
+        "median_wall_ns": 6284398,
+        "observer_cpu_ns_single": 12289422,
+        "observer_wall_ns_single": 12295124,
+        "python_traced_peak_bytes": 157258,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M2",
+      "commit": {
+        "commit_work": 8516,
+        "components": {
+          "e21.compose": 1350,
+          "e21.event": 16,
+          "e24.fragments": 224,
+          "e25.closure_check": 256,
+          "emit.bytes": 2652,
+          "final_persistent_write": 1318,
+          "hash.bytes": 2668,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 48,
+        "precommit_work": 92838,
+        "predicted_full_work": 101354,
+        "state_bytes": 1318
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1350,
+        "EMISSION": 10042,
+        "HASH": 26974,
+        "LEGACY_DECLARED": 6763,
+        "OTHER_MODELED": 52163,
+        "PARSE": 4062
+      },
+      "full_work": 101354,
+      "hashes": {
+        "actual_hash_bytes": 13311,
+        "canonical_hash_payload_bytes": 13723,
+        "hash_calls": 11,
+        "shared_prefix_bytes": 412
+      },
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "phases": {
+        "COMMIT": 8516,
+        "INGEST": 9649,
+        "LESSON": 32207,
+        "PACKET": 8888,
+        "PLAN": 11107,
+        "PRIOR": 19419,
+        "PROPOSAL": 7934,
+        "STATISTICS": 3634
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6285033,
+        "median_wall_ns": 6290610,
+        "observer_cpu_ns_single": 12341123,
+        "observer_wall_ns_single": 12347880,
+        "python_traced_peak_bytes": 157597,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M3",
+      "commit": {
+        "commit_work": 2336,
+        "components": {
+          "e21.compose": 368,
+          "e21.event": 16,
+          "e24.fragments": 80,
+          "e25.closure_check": 112,
+          "emit.bytes": 688,
+          "final_persistent_write": 336,
+          "hash.bytes": 704,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 12,
+        "precommit_work": 34565,
+        "predicted_full_work": 36901,
+        "state_bytes": 336
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 368,
+        "EMISSION": 1870,
+        "HASH": 7464,
+        "LEGACY_DECLARED": 3072,
+        "OTHER_MODELED": 21227,
+        "PARSE": 2900
+      },
+      "full_work": 36901,
+      "hashes": {
+        "actual_hash_bytes": 3620,
+        "canonical_hash_payload_bytes": 3620,
+        "hash_calls": 7,
+        "shared_prefix_bytes": 0
+      },
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "phases": {
+        "COMMIT": 2336,
+        "INGEST": 7812,
+        "LESSON": 1690,
+        "PACKET": 8888,
+        "PLAN": 5869,
+        "PRIOR": 9012,
+        "PROPOSAL": 56,
+        "STATISTICS": 1238
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 2838981,
+        "median_wall_ns": 2842902,
+        "observer_cpu_ns_single": 5353154,
+        "observer_wall_ns_single": 5359459,
+        "python_traced_peak_bytes": 93940,
+        "repetitions": 5
+      }
+    },
+    {
+      "arm": "M4",
+      "commit": {
+        "commit_work": 8516,
+        "components": {
+          "e21.compose": 1350,
+          "e21.event": 16,
+          "e24.fragments": 224,
+          "e25.closure_check": 256,
+          "emit.bytes": 2652,
+          "final_persistent_write": 1318,
+          "hash.bytes": 2668,
+          "phase_entry": 16,
+          "up.pack": 16
+        },
+        "fragments": 48,
+        "precommit_work": 92825,
+        "predicted_full_work": 101341,
+        "state_bytes": 1318
+      },
+      "cycle": 12,
+      "families": {
+        "COMPOSITION": 1350,
+        "EMISSION": 10042,
+        "HASH": 26964,
+        "LEGACY_DECLARED": 6763,
+        "OTHER_MODELED": 52160,
+        "PARSE": 4062
+      },
+      "full_work": 101341,
+      "hashes": {
+        "actual_hash_bytes": 13306,
+        "canonical_hash_payload_bytes": 13718,
+        "hash_calls": 11,
+        "shared_prefix_bytes": 412
+      },
+      "life": "l853d61339ea6554eec97ab3d62fd81ed",
+      "phases": {
+        "COMMIT": 8516,
+        "INGEST": 9649,
+        "LESSON": 32207,
+        "PACKET": 8888,
+        "PLAN": 11094,
+        "PRIOR": 19419,
+        "PROPOSAL": 7934,
+        "STATISTICS": 3634
+      },
+      "runtime": {
+        "accepted_state": false,
+        "median_cpu_ns": 6317175,
+        "median_wall_ns": 6322683,
+        "observer_cpu_ns_single": 12203256,
+        "observer_wall_ns_single": 12209942,
+        "python_traced_peak_bytes": 157545,
+        "repetitions": 5
+      }
+    }
+  ],
+  "local_verification": {
+    "source_zip_and_entries_verified": true,
+    "source_rows": 4160,
+    "original_phase_hash_and_stream_inventory": 32320,
+    "original_ready_commit_formula_matches": 4152,
+    "original_residual_predictions": 8,
+    "diagnostic_hold_prefixes": 8,
+    "diagnostic_ready_receipts": 4,
+    "diagnostic_phase_group_partitions": 96,
+    "diagnostic_commit_predictions": 12,
+    "diagnostic_reference_bindings": 12,
+    "diagnostic_nonacceptance": 12
+  },
+  "diagnostic_held_mean_family_work": {
+    "COMPOSITION": 1423.75,
+    "EMISSION": 10091,
+    "HASH": 27137.25,
+    "LEGACY_DECLARED": 7457,
+    "OTHER_MODELED": 52717.25,
+    "PARSE": 4266.5
+  },
+  "scope": "Derived compact summary from original CI log and local checks. Full original summary and detail remain in pinned downloadable ZIP and Actions artifact. Runtime observations are descriptive only."
+}
