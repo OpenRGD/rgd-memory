@@ -18,8 +18,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v2.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v1.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v3.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v2.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -53,7 +53,7 @@ def verify_envelope(result,prior,expected,spec):
         streams=p["stream_events"]
         for e in streams:
             need(e["kind"] in ("ML1_SUPPORT","NC1_PLAN","PREFIT_MC1","CURRENT_MC1","ML1_LAYER","SC1_LAYER") and
-                 0<e["parts"]<=256 and 0<e["bytes"]<=16384 and
+                 0<e["parts"]<=512 and 0<e["bytes"]<=16384 and
                  type(e["sha256"]) is str and len(e["sha256"])==64,
                  "stream event")
         sc=p["model"].get("e21.stream",{})
@@ -111,7 +111,7 @@ def verify_envelope(result,prior,expected,spec):
 
 def verify(result,prior,expected,spec):
     r=result.receipt
-    need(r["profile"]=="UP1-E24-phase-ledger-v2" and r["resolved_lesson_metadata"],
+    need(r["profile"]=="UP1-E24-phase-ledger-v3" and r["resolved_lesson_metadata"],
          "lesson receipt profile")
     verify_envelope(replace(result,receipt={**r,"profile":"UP1-E21-phase-ledger-v2"}),
                           prior,expected,spec)
@@ -297,7 +297,7 @@ def analyze(root,artifact):
                 "lesson_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["lesson_events"])),
                 "hold_cycles":dict(Counter(x["cycle"] for x in rs if x["status"]=="HOLD"))}
-    return {"profile":"E24-public-transition-and-chain-v2","total":group(rows),
+    return {"profile":"E24-public-transition-and-chain-v3","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

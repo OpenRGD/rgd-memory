@@ -8,28 +8,36 @@ change. The plan uses its fixed schema and existing token/record tariffs.
 from __future__ import annotations
 
 import json
+import re
 from .mem_chr_01d5b4c4e2_meter import current, need, MAX_STATE
 from .mem_chr_01d5b4c4e21_fragments import TOKEN, stream_hash, _separated
 from .mem_chr_01d5b4c4e22_lessons import token, number, _record, STATUS
 from .mem_chr_01d5b4c4e24_fusion import canonical
 
 
+# Disjoint token alternatives; possessive repetition avoids backtracking
+# over long malformed numeric runs. JSON grammar still parsed separately.
+CANONICAL_LEX=re.compile(rb'(?:[\[\],]|"[A-Za-z0-9_.:/@-]{0,256}"|0|[1-9][0-9]{0,77}+|true|false|null)++')
+DELIMITER=re.compile(rb'[\[\],]')
+
+
 def parse_with_spans(raw,limit):
-    """Same E21 canonical lexer, with bounded array-position observations."""
+    """Bounded whole-token lexical validation plus delimiter-only span scan."""
     m=current()
     need(type(raw) is bytes and 0<len(raw)<=limit<=MAX_STATE,"array input bound")
     m.model("parse.bytes",len(raw))
     m.model("e21.lex",len(raw))
     m.model("e24.span_scan",len(raw))
     m.reserve(2*len(raw)+24*24)
-    pos=0
+    need(CANONICAL_LEX.fullmatch(raw) is not None and raw[0]==91,
+         "noncanonical array token")
     stack=[]
     spans={}
-    while pos<len(raw):
-        match=TOKEN.match(raw,pos)
-        need(match is not None,"noncanonical array token")
-        n=match.end()-pos
-        m.model("e21.token",n)
+    # The canonical string alphabet excludes delimiters, so the second
+    # pass need not visit or reconstruct any scalar tokens.
+    for match in DELIMITER.finditer(raw):
+        m.model("e24.delimiter",1)
+        pos=match.start()
         c=raw[pos]
         if c==91:
             path=(*stack[-1][0],stack[-1][1]) if stack else ()
@@ -42,16 +50,15 @@ def parse_with_spans(raw,limit):
                 (len(path)==6 and path[:3]==(1,1,2) and path[4]==3)):
                 need(len(spans)<12,"lesson span count")
                 spans[path]=(start,match.end())
-        elif c==44:
+        else:
             need(bool(stack),"array comma")
             stack[-1][1]+=1
-        elif c==34:
-            need(n<=258,"string bound")
-        elif 48<=c<=57:
-            need(n<=78 and int(raw[pos:match.end()])<1<<256,"integer bound")
-        pos=match.end()
-    need(not stack and raw[0]==91,"array root")
-    value=json.loads(raw.decode("ascii"))
+    need(not stack,"array depth")
+    def integer(s):
+        m.model("e24.lex_integer",len(s))
+        need(len(s)<=78 and 0<=int(s)<1<<256,"integer bound")
+        return int(s)
+    value=json.loads(raw.decode("ascii"),parse_int=integer)
     need(type(value) is list,"array root")
     return value,spans
 

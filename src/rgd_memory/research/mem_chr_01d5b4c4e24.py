@@ -21,6 +21,7 @@ from .mem_chr_01d5b4c4e24_meter import FusionMeter
 from .mem_chr_01d5b4c4e24_fusion import (Aliases,FusionCatalog,decode_context,project_context,
     canonical,layer,materialize,review_rows,review_splice)
 from .mem_chr_01d5b4c4e24_slices import PriorSlices,parse_with_spans,plan_artifact as fused_plan
+from .mem_chr_01d5b4c4e24_recipes import TokenPool,FusedSupportView
 from .mem_chr_01d5b4c4e22_lessons import Catalog, ResolvedView, batch_bytes, plan_artifact
 from .mem_chr_01d5b4c4e21_fragments import (parse_array,splice_review,
     episode_ordinal,plan_artifact as base_plan_artifact)
@@ -41,13 +42,14 @@ class Journal(e2.Journal):
         self.m=FusionMeter(cap,work_limit)
         self.aliases=Aliases()
         self.slices=PriorSlices()
+        self.support_tokens=TokenPool()
         self.catalog=FusionCatalog(self.aliases)
         self.rows=[]
         self.active=None
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E24-phase-ledger-v2"
+        r["profile"]="UP1-E24-phase-ledger-v3"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["canonical_commitment_fusion"]=True
@@ -95,7 +97,7 @@ def _open_prior(raw,j):
     j.catalog.validate(s,batches,prior=True)
     _fence(s,batches)
     j.slices.bind(raw,batches,spans,cycle)
-    view=ResolvedView(s,j.catalog) if batches else None
+    view=FusedSupportView(s,j.catalog,j.support_tokens) if batches else None
     for b in batches:
         for r in b[3]:
             require(r[5] is not None or view.status(b,r) not in
@@ -165,7 +167,7 @@ def _lessons(prior,batches,s,prefit,j):
     else:
         require(cut==0 and s["last_review_cycle"]==0 and not batches,
                 "initial context")
-    view=ResolvedView(s,j.catalog) if batches or prefit is not None else None
+    view=FusedSupportView(s,j.catalog,j.support_tokens) if batches or prefit is not None else None
     new=None
     if prefit is None:
         require(prior is None or s["last_review_cycle"]==prior["last_review_cycle"],

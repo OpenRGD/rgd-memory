@@ -74,3 +74,25 @@ typed vector. Reuse descriptor origin/support tokens. Hash all actual
 canonical plan bytes, do not materialize a redundant complete plan. All
 previous tariffs remain unchanged; additive scan/bind/compare and plan
 shape/lookup costs. No additional policy work budget.
+
+## V2 complete audit (retained)
+
+[Run 47644213398](https://github.com/OpenRGD/rgd-memory/actions/runs/47644213398), exact head 8df3a525157523f73ffe6c8d36f467c7c4ca6ea9. 4128 READY, 288 actual complete chains, 32 work HOLD all at cycle 12 (8 PLAN, 24 COMMIT); 152/184 original HOLD recovered. Worst row remains censored (99950 observed units). Max scratch 57771 B. Original ZIP, entry and raw digests and unique inventory checked locally. Same tariff/limit and reference bindings. No post-HOLD reference probes needed because every first HOLD is at cycle 12.
+
+## V3 candidate: streaming support-record recipes
+
+Retain the fresh current support closure, exact typed snapshot comparison,
+retirement and deterministic gate. Construct each fixed support slot/trace
+record as a bounded recipe of literal syntax and checked scalar tokens;
+share exact dynamic atom bytes within a transition (64 entries, 4096
+logical bytes), never support status or hash identity. The retained per-view
+record recipe cache is bounded by 16 entries/8192 logical bytes, conservatively
+reserving full byte and descriptor size. Hash every canonical byte at the
+original tariff, without materializing a composite row buffer; larger finite
+stream bound 512 parts. Current and prior views remain independent. Batch
+canonical lexical validation checks the whole token alphabet with a
+nonbacktracking regex and the same JSON grammar; a delimiter-only scan
+collects exact prior lesson spans without reconstructing scalar tokens.
+Bound integer conversion and depth explicitly. All prior tariffs remain
+unchanged; additional recipe/token/delimiter/integer operations charged.
+No work or scratch limit uplift, no change to output bytes or acceptance.
