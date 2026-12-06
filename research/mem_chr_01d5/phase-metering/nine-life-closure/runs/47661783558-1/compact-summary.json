@@ -1,0 +1,518 @@
+{
+  "accepted_candidate_states": 0,
+  "archived_prefix_reconciled": 27,
+  "chain_continuations": 0,
+  "comparative_execution_allowed": false,
+  "diagnostic_rows": 27,
+  "evaluation_cohort_generated": false,
+  "full_accounting_verified": false,
+  "gzip_sha256": "2d2f129dc0765c264d31ab70ddfc044e88b223ad03289b41deb5b61f712d24d7",
+  "hypothetical_hash_matches": 27,
+  "knowledge_scores_computed": false,
+  "limits": {
+    "capacity": 4096,
+    "diagnostic_scratch": 65536,
+    "diagnostic_work": 250000,
+    "operational_work": 100000
+  },
+  "operational_budget_changed": false,
+  "profile": "E26-compact-summary-from-run-log-v1",
+  "raw_sha256": "9104288af5711a6430956fef5e8df01712ba5d78d7e34dfb21bacaab80ac0ec2",
+  "resource_conformance": false,
+  "source_execution_head": "3df6dac88aabe05cff8483741244f8b2849757d6",
+  "source_rows_verified": 4160,
+  "unexpected_faults": 0,
+  "worst_full": {
+    "arm": "M2",
+    "cycle": 12,
+    "full_work": 112413,
+    "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+    "phase_work": {
+      "COMMIT": 9460,
+      "INGEST": 9823,
+      "LESSON": 33869,
+      "PACKET": 8823,
+      "PLAN": 13780,
+      "PRIOR": 23690,
+      "PROPOSAL": 8982,
+      "STATISTICS": 3986
+    }
+  },
+  "by_cohort": {
+    "ORIGINAL_WORK_HOLD": {
+      "censored": {},
+      "excess_work": {
+        "max": 12413,
+        "mean": 4081.94,
+        "median": 1775.5,
+        "min": 12,
+        "n": 18,
+        "p90": 12402,
+        "p95": 12413
+      },
+      "first_crossing_groups": {
+        "BOUNDARY_HASH": 8,
+        "COMMIT_MATERIALIZATION": 6,
+        "COMMIT_OTHER": 2,
+        "PLAN_FRAMING": 2
+      },
+      "full_work": {
+        "max": 112413,
+        "mean": 104081.94,
+        "median": 101775.5,
+        "min": 100012,
+        "n": 18,
+        "p90": 112402,
+        "p95": 112413
+      },
+      "observed": 18,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 9460,
+          "mean": 8755.56,
+          "median": 8664,
+          "min": 8440,
+          "n": 18,
+          "p90": 9460,
+          "p95": 9460
+        },
+        "INGEST": {
+          "max": 10529,
+          "mean": 10050.78,
+          "median": 9889,
+          "min": 9355,
+          "n": 18,
+          "p90": 10529,
+          "p95": 10529
+        },
+        "LESSON": {
+          "max": 33869,
+          "mean": 28903.89,
+          "median": 28543,
+          "min": 25493,
+          "n": 18,
+          "p90": 33869,
+          "p95": 33869
+        },
+        "PACKET": {
+          "max": 8921,
+          "mean": 8521.44,
+          "median": 8837,
+          "min": 7263,
+          "n": 18,
+          "p90": 8921,
+          "p95": 8921
+        },
+        "PLAN": {
+          "max": 13780,
+          "mean": 12627.72,
+          "median": 12803,
+          "min": 11872,
+          "n": 18,
+          "p90": 13769,
+          "p95": 13780
+        },
+        "PRIOR": {
+          "max": 24250,
+          "mean": 23267.89,
+          "median": 23690,
+          "min": 20958,
+          "n": 18,
+          "p90": 24250,
+          "p95": 24250
+        },
+        "PROPOSAL": {
+          "max": 8982,
+          "mean": 8277.11,
+          "median": 8198,
+          "min": 7852,
+          "n": 18,
+          "p90": 8982,
+          "p95": 8982
+        },
+        "STATISTICS": {
+          "max": 3986,
+          "mean": 3677.56,
+          "median": 3650,
+          "min": 3530,
+          "n": 18,
+          "p90": 3986,
+          "p95": 3986
+        }
+      },
+      "rows": 18,
+      "scratch_highwater": {
+        "max": 57686,
+        "mean": 55711.44,
+        "median": 55254,
+        "min": 54785,
+        "n": 18,
+        "p90": 57686,
+        "p95": 57686
+      },
+      "work_after_archived_stop": {
+        "max": 14930,
+        "mean": 5848.22,
+        "median": 4116,
+        "min": 16,
+        "n": 18,
+        "p90": 14922,
+        "p95": 14930
+      }
+    },
+    "ACTIVE_CONTROL_C12": {
+      "censored": {},
+      "excess_work": {
+        "max": 0,
+        "mean": 0,
+        "median": 0,
+        "min": 0,
+        "n": 9,
+        "p90": 0,
+        "p95": 0
+      },
+      "first_crossing_groups": {},
+      "full_work": {
+        "max": 39585,
+        "mean": 38150,
+        "median": 37927,
+        "min": 36153,
+        "n": 9,
+        "p90": 39585,
+        "p95": 39585
+      },
+      "observed": 9,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 2480,
+          "mean": 2395.33,
+          "median": 2384,
+          "min": 2270,
+          "n": 9,
+          "p90": 2480,
+          "p95": 2480
+        },
+        "INGEST": {
+          "max": 8508,
+          "mean": 8091.33,
+          "median": 7878,
+          "min": 7470,
+          "n": 9,
+          "p90": 8508,
+          "p95": 8508
+        },
+        "LESSON": {
+          "max": 1738,
+          "mean": 1709.78,
+          "median": 1706,
+          "min": 1668,
+          "n": 9,
+          "p90": 1738,
+          "p95": 1738
+        },
+        "PACKET": {
+          "max": 8921,
+          "mean": 8521.44,
+          "median": 8837,
+          "min": 7263,
+          "n": 9,
+          "p90": 8921,
+          "p95": 8921
+        },
+        "PLAN": {
+          "max": 6467,
+          "mean": 6452.56,
+          "median": 6457,
+          "min": 6437,
+          "n": 9,
+          "p90": 6467,
+          "p95": 6467
+        },
+        "PRIOR": {
+          "max": 10129,
+          "mean": 9665.78,
+          "median": 9441,
+          "min": 9080,
+          "n": 9,
+          "p90": 10129,
+          "p95": 10129
+        },
+        "PROPOSAL": {
+          "max": 56,
+          "mean": 56,
+          "median": 56,
+          "min": 56,
+          "n": 9,
+          "p90": 56,
+          "p95": 56
+        },
+        "STATISTICS": {
+          "max": 1286,
+          "mean": 1257.78,
+          "median": 1254,
+          "min": 1216,
+          "n": 9,
+          "p90": 1286,
+          "p95": 1286
+        }
+      },
+      "rows": 9,
+      "scratch_highwater": {
+        "max": 38096,
+        "mean": 37858.11,
+        "median": 37978,
+        "min": 37270,
+        "n": 9,
+        "p90": 38096,
+        "p95": 38096
+      },
+      "work_after_archived_stop": null
+    }
+  },
+  "by_original_hold_phase": {
+    "PLAN": {
+      "censored": {},
+      "excess_work": {
+        "max": 12413,
+        "mean": 12407.5,
+        "median": 12407.5,
+        "min": 12402,
+        "n": 2,
+        "p90": 12413,
+        "p95": 12413
+      },
+      "first_crossing_groups": {
+        "PLAN_FRAMING": 2
+      },
+      "full_work": {
+        "max": 112413,
+        "mean": 112407.5,
+        "median": 112407.5,
+        "min": 112402,
+        "n": 2,
+        "p90": 112413,
+        "p95": 112413
+      },
+      "observed": 2,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 9460,
+          "mean": 9460,
+          "median": 9460,
+          "min": 9460,
+          "n": 2,
+          "p90": 9460,
+          "p95": 9460
+        },
+        "INGEST": {
+          "max": 9823,
+          "mean": 9823,
+          "median": 9823,
+          "min": 9823,
+          "n": 2,
+          "p90": 9823,
+          "p95": 9823
+        },
+        "LESSON": {
+          "max": 33869,
+          "mean": 33869,
+          "median": 33869,
+          "min": 33869,
+          "n": 2,
+          "p90": 33869,
+          "p95": 33869
+        },
+        "PACKET": {
+          "max": 8823,
+          "mean": 8823,
+          "median": 8823,
+          "min": 8823,
+          "n": 2,
+          "p90": 8823,
+          "p95": 8823
+        },
+        "PLAN": {
+          "max": 13780,
+          "mean": 13774.5,
+          "median": 13774.5,
+          "min": 13769,
+          "n": 2,
+          "p90": 13780,
+          "p95": 13780
+        },
+        "PRIOR": {
+          "max": 23690,
+          "mean": 23690,
+          "median": 23690,
+          "min": 23690,
+          "n": 2,
+          "p90": 23690,
+          "p95": 23690
+        },
+        "PROPOSAL": {
+          "max": 8982,
+          "mean": 8982,
+          "median": 8982,
+          "min": 8982,
+          "n": 2,
+          "p90": 8982,
+          "p95": 8982
+        },
+        "STATISTICS": {
+          "max": 3986,
+          "mean": 3986,
+          "median": 3986,
+          "min": 3986,
+          "n": 2,
+          "p90": 3986,
+          "p95": 3986
+        }
+      },
+      "rows": 2,
+      "scratch_highwater": {
+        "max": 57686,
+        "mean": 57686,
+        "median": 57686,
+        "min": 57686,
+        "n": 2,
+        "p90": 57686,
+        "p95": 57686
+      },
+      "work_after_archived_stop": {
+        "max": 14930,
+        "mean": 14926,
+        "median": 14926,
+        "min": 14922,
+        "n": 2,
+        "p90": 14930,
+        "p95": 14930
+      }
+    },
+    "COMMIT": {
+      "censored": {},
+      "excess_work": {
+        "max": 6509,
+        "mean": 3041.25,
+        "median": 1673,
+        "min": 12,
+        "n": 16,
+        "p90": 6500,
+        "p95": 6509
+      },
+      "first_crossing_groups": {
+        "BOUNDARY_HASH": 8,
+        "COMMIT_MATERIALIZATION": 6,
+        "COMMIT_OTHER": 2
+      },
+      "full_work": {
+        "max": 106509,
+        "mean": 103041.25,
+        "median": 101673,
+        "min": 100012,
+        "n": 16,
+        "p90": 106500,
+        "p95": 106509
+      },
+      "observed": 16,
+      "phase_work_completed_only": {
+        "COMMIT": {
+          "max": 8946,
+          "mean": 8667.5,
+          "median": 8619,
+          "min": 8440,
+          "n": 16,
+          "p90": 8946,
+          "p95": 8946
+        },
+        "INGEST": {
+          "max": 10529,
+          "mean": 10079.25,
+          "median": 10175,
+          "min": 9355,
+          "n": 16,
+          "p90": 10529,
+          "p95": 10529
+        },
+        "LESSON": {
+          "max": 32207,
+          "mean": 28283.25,
+          "median": 28427.5,
+          "min": 25493,
+          "n": 16,
+          "p90": 32207,
+          "p95": 32207
+        },
+        "PACKET": {
+          "max": 8921,
+          "mean": 8483.75,
+          "median": 8872,
+          "min": 7263,
+          "n": 16,
+          "p90": 8921,
+          "p95": 8921
+        },
+        "PLAN": {
+          "max": 12988,
+          "mean": 12484.38,
+          "median": 12799.5,
+          "min": 11872,
+          "n": 16,
+          "p90": 12975,
+          "p95": 12988
+        },
+        "PRIOR": {
+          "max": 24250,
+          "mean": 23215.12,
+          "median": 23420.5,
+          "min": 20958,
+          "n": 16,
+          "p90": 24250,
+          "p95": 24250
+        },
+        "PROPOSAL": {
+          "max": 8798,
+          "mean": 8189,
+          "median": 8196.5,
+          "min": 7852,
+          "n": 16,
+          "p90": 8798,
+          "p95": 8798
+        },
+        "STATISTICS": {
+          "max": 3768,
+          "mean": 3639,
+          "median": 3642,
+          "min": 3530,
+          "n": 16,
+          "p90": 3768,
+          "p95": 3768
+        }
+      },
+      "rows": 16,
+      "scratch_highwater": {
+        "max": 56341,
+        "mean": 55464.62,
+        "median": 55202,
+        "min": 54785,
+        "n": 16,
+        "p90": 56341,
+        "p95": 56341
+      },
+      "work_after_archived_stop": {
+        "max": 7019,
+        "mean": 4713.5,
+        "median": 4099.5,
+        "min": 16,
+        "n": 16,
+        "p90": 7019,
+        "p95": 7019
+      }
+    }
+  },
+  "verified_local": {
+    "hold_prefixes": 18,
+    "ready_receipts": 9,
+    "group_partitions": 27,
+    "reference_bindings": 27
+  }
+}

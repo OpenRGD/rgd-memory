@@ -1,0 +1,23 @@
+{
+  "profile": "E26-closure-v1-retention-v1",
+  "execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+  "run": 47662504822,
+  "job": 146122994496,
+  "artifact_id": 15992806978,
+  "artifact_bytes": 6378860,
+  "artifact_zip_sha256": "aafa4795f45dd2871fe2231a09e2e78bb39d869dcae57387a99fbb15797fd3cf",
+  "summary_bytes": 7384,
+  "summary_sha256": "c0a125753449939c29d28b1353c1966d0bcdc824625cc4f1074712d3860f1566",
+  "detail_gzip_bytes": 6559378,
+  "detail_gzip_sha256": "8518d0cdfe21da75d851539836df03d234575507537bc02733e4a6f537fcaadb",
+  "detail_raw_bytes": 117532701,
+  "detail_raw_sha256": "15bda8002a0873138c0f059664f1210a64abc653f51f1ba93c193b014205e79e",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "boundary_artifact_rows_verified": 4160,
+  "diagnostic_comparisons": 27,
+  "retention_days": 90,
+  "unit_tests": 378,
+  "complete_chains": 312,
+  "disposition": "HOLD eight final-cut rows"
+}
