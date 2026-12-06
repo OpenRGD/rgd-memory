@@ -1,0 +1,136 @@
+"""Independent arithmetic and public transition comparison (no score)."""
+from __future__ import annotations
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+from . import mem_chr_01d5a as protocol
+from . import mem_chr_01d5b4c4e1 as reference
+from . import mem_chr_01d5b4c4e2 as candidate
+from . import mem_chr_01d5b4b as cal
+from . import mem_chr_01d5b4a2_audit as baseline
+from .mem_chr_01d5b3_ipc import wire
+
+
+def need(ok,msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def verify(result, prior, expected, spec):
+    r=result.receipt
+    costs=spec["primitive_cost"]
+    need(costs==protocol.WORK_COST,"primitive schedule")
+    rows=r["phases"]
+    need(bool(rows) and [p["phase"] for p in rows]==list(expected[:len(rows)]),
+         "phase prefix")
+    need(all(p["status"]=="OK" for p in rows[:-1]),"phase continuation")
+    need(result.status in ("READY","HOLD"),"status")
+    need((result.status=="READY")==(len(rows)==len(expected) and
+         rows[-1]["status"]=="OK"),"phase terminal")
+    total=dict.fromkeys(costs,0)
+    work=0
+    peak=0
+    retained=0
+    for p in rows:
+        model=dict.fromkeys(costs,0)
+        model_denied=dict.fromkeys(costs,0)
+        for label,x in p["model"].items():
+            t=spec["model"][label]
+            ac,au=x["accepted_calls"],x["accepted_units"]
+            tc,tu=x["attempted_calls"],x["attempted_units"]
+            need(0<=ac<=tc and 0<=au<=tu and
+                 0<=x["failed_after_admission"]<=ac,"model attempts")
+            for target,c,u in ((model,ac,au),(model_denied,tc-ac,tu-au)):
+                target["scalar_operation"]+=c*t["fixed_scalar"]+u*t["unit_scalar"]
+                target["read_byte"]+=u*t["unit_read"]
+                target["write_byte"]+=u*t["unit_write"]
+        need(model==p["model_counts"],"model tariff arithmetic")
+        need(all(p["counts"][k]==model[k]+p["legacy_counts"][k] for k in costs),
+             "primitive partition")
+        denied=dict.fromkeys(costs,0)
+        modeled=dict.fromkeys(costs,0)
+        for d in p["denials"]:
+            delta=sum(costs[k]*v for k,v in d["counts"].items())
+            need(delta==d["requested_work"] and d["work_before"]+delta>
+                 r["observed_work_limit"],"denied reservation")
+            for k,v in d["counts"].items():
+                denied[k]+=v
+                if d["origin"]=="model":
+                    modeled[k]+=v
+        need(denied==p["denied_counts"] and modeled==model_denied,"denied partition")
+        for k in costs:
+            total[k]+=p["counts"][k]
+        w=sum(costs[k]*v for k,v in p["counts"].items())
+        need(w==p["observed_work"],"phase work")
+        work+=w
+        need(p["scratch_highwater_before"]==peak and
+             peak<=p["scratch_highwater_after"]<=65536,"scratch chain")
+        peak=p["scratch_highwater_after"]
+        need(p["retained_before"]==retained and p["retained_after"]>=retained,
+             "retained chain")
+        retained=p["retained_after"]
+        need(all(x>65536 for x in p["scratch_denials"]),"scratch denial")
+    need(total==r["observed_counts"] and work==r["observed_work"]<=
+         r["observed_work_limit"] and peak==r["observed_scratch_highwater"],"receipt total")
+    need(not any(r[k] for k in ("prior_is_current_on_hold","full_accounting_verified",
+         "resource_conformance","policy_consumption","allocation_executed",
+         "recovery_executed","comparative_execution_allowed","source_bytes",
+         "source_attempts")),"scope")
+    need(r["prior_bytes"]==(len(prior) if prior is not None else None),"prior binding")
+    if result.status=="READY":
+        h=hashlib.sha256(result.state).hexdigest()
+        need(r["accepted_sha256"]==h and r["accepted_bytes"]==len(result.state)<=r["capacity"]
+             and rows[-1]["artifacts"]["candidate_UP1"]=={"bytes":len(result.state),"sha256":h},
+             "accepted bytes")
+    else:
+        need(result.state is None and r["accepted_bytes"]==0 and
+             r["accepted_sha256"] is None,"atomic HOLD")
+
+
+def load_spec(root):
+    return json.loads((root/"research/mem_chr_01d5/phase-metering/tariffs-v1.json").read_text())
+
+
+def analyze(root):
+    spec=load_spec(root)
+    rows=[]
+    for public,stratum in cal.read_dev(root):
+        for arm in protocol.ARMS:
+            prior=None
+            for cycle in range(13):
+                if cycle==0:
+                    header=wire(baseline.header(public))
+                    old=reference.initialize(arm,header)
+                    new=candidate.initialize(arm,header)
+                    expected=reference.PHASES_INIT
+                else:
+                    packet=wire(public["packets"][cycle-1])
+                    old=reference.step(prior,packet)
+                    new=candidate.step(prior,packet)
+                    expected=reference.PHASES_STEP
+                need(old.status=="READY","E1 reference transition")
+                verify(new,prior,expected,spec)
+                if new.status=="READY":
+                    need(new.state==old.state and
+                         new.receipt["plan_sha256"]==old.receipt["plan_sha256"],
+                         "E2 behavior divergence")
+                row={"life":public["life"],"stratum":stratum,"arm":arm,"cycle":cycle,
+                     "reference_sha256":old.receipt["accepted_sha256"],
+                     "status":new.status,"reason":new.reason,"receipt":new.receipt}
+                rows.append(row)
+                prior=old.state
+    need(len(rows)==4160,"public inventory")
+    def group(rs):
+        return {"rows":len(rs),"ready":sum(x["status"]=="READY" for x in rs),
+                "holds":dict(Counter(str(x["reason"]) for x in rs if x["status"]=="HOLD")),
+                "hold_phases":dict(Counter(x["receipt"]["phases"][-1]["phase"]
+                                for x in rs if x["status"]=="HOLD")),
+                "max_observed_work":max(x["receipt"]["observed_work"] for x in rs),
+                "max_scratch":max(x["receipt"]["observed_scratch_highwater"] for x in rs)}
+    return {"profile":"E2-independent-public-transitions-v1","total":group(rows),
+            "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
+            "rows_reconciled":len(rows),"reference_prior_per_transition":True,
+            "full_accounting_verified":False,"resource_conformance":False,
+            "knowledge_scores_computed":False,"evaluation_cohort_generated":False,
+            "comparative_execution_allowed":False},rows
