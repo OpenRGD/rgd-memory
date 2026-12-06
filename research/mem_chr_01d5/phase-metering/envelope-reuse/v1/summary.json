@@ -1,0 +1,194 @@
+{
+  "by_arm": {
+    "M0": {
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 51830,
+      "max_ready_work": 51830,
+      "max_scratch": 41141,
+      "min_ready_work": 16678,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 4032,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768
+    },
+    "M1": {
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 51830,
+      "max_ready_work": 51830,
+      "max_scratch": 41141,
+      "min_ready_work": 16678,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 4032,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768
+    },
+    "M2": {
+      "chain_attempted": 408,
+      "chain_ready": 344,
+      "hold_phases": {
+        "COMMIT": 33,
+        "LESSON": 86,
+        "PLAN": 81,
+        "STATISTICS": 22
+      },
+      "holds": {
+        "WORK_BUDGET": 222
+      },
+      "init_ready": 64,
+      "max_observed_work": 100000,
+      "max_ready_work": 99925,
+      "max_scratch": 48004,
+      "min_ready_work": 16693,
+      "qualification_events": {
+        "COMMIT": 610,
+        "COMPACT_REUSED": 628,
+        "CONTEXT_QUALIFIED": 832,
+        "FENCE_CHANGED": 140,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 765,
+        "OWN": 4234,
+        "PLAN_BOUND": 643,
+        "PREFIT_QUALIFIED": 140,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 724
+      },
+      "ready": 610,
+      "rows": 832,
+      "step_ready": 546
+    },
+    "M3": {
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 56028,
+      "max_ready_work": 56028,
+      "max_scratch": 41729,
+      "min_ready_work": 16678,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 4032,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768
+    },
+    "M4": {
+      "chain_attempted": 408,
+      "chain_ready": 344,
+      "hold_phases": {
+        "COMMIT": 33,
+        "LESSON": 86,
+        "PLAN": 81,
+        "STATISTICS": 22
+      },
+      "holds": {
+        "WORK_BUDGET": 222
+      },
+      "init_ready": 64,
+      "max_observed_work": 100000,
+      "max_ready_work": 99910,
+      "max_scratch": 48004,
+      "min_ready_work": 16678,
+      "qualification_events": {
+        "COMMIT": 610,
+        "COMPACT_REUSED": 628,
+        "CONTEXT_QUALIFIED": 832,
+        "FENCE_CHANGED": 140,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 765,
+        "OWN": 4234,
+        "PLAN_BOUND": 643,
+        "PREFIT_QUALIFIED": 140,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 724
+      },
+      "ready": 610,
+      "rows": 832,
+      "step_ready": 546
+    }
+  },
+  "comparative_execution_allowed": false,
+  "complete_candidate_chains": 192,
+  "evaluation_cohort_generated": false,
+  "full_accounting_verified": false,
+  "gzip_sha256": "648055fe626c7b24c696e1cf6204ccc417dfdebf7669a47f664aa08119589984",
+  "knowledge_scores_computed": false,
+  "probe_after_chain_hold": true,
+  "profile": "E21-public-transition-and-chain-v1",
+  "raw_sha256": "a8380915e2cbdb5b5d1e63d8514eb556b23cb988e6eb519ed61059b1cad28b0d",
+  "resource_conformance": false,
+  "retained_e1_hashes_verified": 4160,
+  "rows_reconciled": 4160,
+  "total": {
+    "chain_attempted": 3312,
+    "chain_ready": 3184,
+    "hold_phases": {
+      "COMMIT": 66,
+      "LESSON": 172,
+      "PLAN": 162,
+      "STATISTICS": 44
+    },
+    "holds": {
+      "WORK_BUDGET": 444
+    },
+    "init_ready": 320,
+    "max_observed_work": 100000,
+    "max_ready_work": 99925,
+    "max_scratch": 48004,
+    "min_ready_work": 16678,
+    "qualification_events": {
+      "COMMIT": 3716,
+      "COMPACT_REUSED": 3560,
+      "CONTEXT_QUALIFIED": 4160,
+      "FENCE_CHANGED": 280,
+      "INVALIDATE_PRIOR": 3840,
+      "LESSONS_QUALIFIED": 4026,
+      "OWN": 20564,
+      "PLAN_BOUND": 3782,
+      "PREFIT_QUALIFIED": 280,
+      "PRIOR_QUALIFIED": 3840,
+      "STATS_QUALIFIED": 3944
+    },
+    "ready": 3716,
+    "rows": 4160,
+    "step_ready": 3396
+  },
+  "unexpected_holds": 0
+}

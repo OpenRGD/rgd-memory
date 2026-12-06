@@ -1,0 +1,266 @@
+{
+  "by_arm": {
+    "M0": {
+      "atom_events": {
+        "HIT": 1856,
+        "STORE": 3968
+      },
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "fragment_events": {},
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 45865,
+      "max_ready_work": 45865,
+      "max_scratch": 36705,
+      "min_ready_work": 17230,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 9664,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768,
+      "stream_events": {
+        "ML1_LAYER": 832,
+        "NC1_PLAN": 832,
+        "SC1_LAYER": 832
+      }
+    },
+    "M1": {
+      "atom_events": {
+        "HIT": 1856,
+        "STORE": 3968
+      },
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "fragment_events": {},
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 45865,
+      "max_ready_work": 45865,
+      "max_scratch": 36705,
+      "min_ready_work": 17230,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 9664,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768,
+      "stream_events": {
+        "ML1_LAYER": 832,
+        "NC1_PLAN": 832,
+        "SC1_LAYER": 832
+      }
+    },
+    "M2": {
+      "atom_events": {
+        "HIT": 8543,
+        "STORE": 9138
+      },
+      "chain_attempted": 414,
+      "chain_ready": 350,
+      "fragment_events": {
+        "REUSE": 2110,
+        "STORE": 2887
+      },
+      "hold_phases": {
+        "COMMIT": 42,
+        "LESSON": 51,
+        "PLAN": 99,
+        "STATISTICS": 10
+      },
+      "holds": {
+        "WORK_BUDGET": 202
+      },
+      "init_ready": 64,
+      "max_observed_work": 100000,
+      "max_ready_work": 99927,
+      "max_scratch": 51825,
+      "min_ready_work": 17242,
+      "qualification_events": {
+        "COMMIT": 630,
+        "COMPACT_REUSED": 628,
+        "CONTEXT_QUALIFIED": 832,
+        "FENCE_CHANGED": 140,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 810,
+        "OWN": 17861,
+        "PLAN_BOUND": 672,
+        "PREFIT_QUALIFIED": 140,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 771
+      },
+      "ready": 630,
+      "rows": 832,
+      "step_ready": 566,
+      "stream_events": {
+        "ML1_LAYER": 781,
+        "ML1_SUPPORT": 681,
+        "NC1_PLAN": 672,
+        "SC1_LAYER": 771
+      }
+    },
+    "M3": {
+      "atom_events": {
+        "HIT": 1856,
+        "STORE": 4736
+      },
+      "chain_attempted": 832,
+      "chain_ready": 832,
+      "fragment_events": {},
+      "hold_phases": {},
+      "holds": {},
+      "init_ready": 64,
+      "max_observed_work": 49655,
+      "max_ready_work": 49655,
+      "max_scratch": 37131,
+      "min_ready_work": 17230,
+      "qualification_events": {
+        "COMMIT": 832,
+        "COMPACT_REUSED": 768,
+        "CONTEXT_QUALIFIED": 832,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 832,
+        "OWN": 10432,
+        "PLAN_BOUND": 832,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 832
+      },
+      "ready": 832,
+      "rows": 832,
+      "step_ready": 768,
+      "stream_events": {
+        "ML1_LAYER": 832,
+        "NC1_PLAN": 832,
+        "SC1_LAYER": 832
+      }
+    },
+    "M4": {
+      "atom_events": {
+        "HIT": 8524,
+        "STORE": 9122
+      },
+      "chain_attempted": 414,
+      "chain_ready": 350,
+      "fragment_events": {
+        "REUSE": 2110,
+        "STORE": 2887
+      },
+      "hold_phases": {
+        "COMMIT": 42,
+        "LESSON": 51,
+        "PLAN": 99,
+        "STATISTICS": 10
+      },
+      "holds": {
+        "WORK_BUDGET": 202
+      },
+      "init_ready": 64,
+      "max_observed_work": 100000,
+      "max_ready_work": 99915,
+      "max_scratch": 51825,
+      "min_ready_work": 17230,
+      "qualification_events": {
+        "COMMIT": 630,
+        "COMPACT_REUSED": 628,
+        "CONTEXT_QUALIFIED": 832,
+        "FENCE_CHANGED": 140,
+        "INVALIDATE_PRIOR": 768,
+        "LESSONS_QUALIFIED": 810,
+        "OWN": 17845,
+        "PLAN_BOUND": 672,
+        "PREFIT_QUALIFIED": 140,
+        "PRIOR_QUALIFIED": 768,
+        "STATS_QUALIFIED": 771
+      },
+      "ready": 630,
+      "rows": 832,
+      "step_ready": 566,
+      "stream_events": {
+        "ML1_LAYER": 781,
+        "ML1_SUPPORT": 681,
+        "NC1_PLAN": 672,
+        "SC1_LAYER": 771
+      }
+    }
+  },
+  "comparative_execution_allowed": false,
+  "complete_candidate_chains": 192,
+  "evaluation_cohort_generated": false,
+  "full_accounting_verified": false,
+  "gzip_sha256": "5df3d502484679f2fc5bc53aa05b7561cfb9bf75bd045ad73cf0f430538fbf6e",
+  "knowledge_scores_computed": false,
+  "probe_after_chain_hold": true,
+  "profile": "E21-public-transition-and-chain-v3",
+  "raw_sha256": "01368bed46e4cfca7fbcf37bd135cc423a0365a8cf3b2176cfbc0c0884168131",
+  "resource_conformance": false,
+  "retained_e1_hashes_verified": 4160,
+  "rows_reconciled": 4160,
+  "total": {
+    "atom_events": {
+      "HIT": 22635,
+      "STORE": 30932
+    },
+    "chain_attempted": 3324,
+    "chain_ready": 3196,
+    "fragment_events": {
+      "REUSE": 4220,
+      "STORE": 5774
+    },
+    "hold_phases": {
+      "COMMIT": 84,
+      "LESSON": 102,
+      "PLAN": 198,
+      "STATISTICS": 20
+    },
+    "holds": {
+      "WORK_BUDGET": 404
+    },
+    "init_ready": 320,
+    "max_observed_work": 100000,
+    "max_ready_work": 99927,
+    "max_scratch": 51825,
+    "min_ready_work": 17230,
+    "qualification_events": {
+      "COMMIT": 3756,
+      "COMPACT_REUSED": 3560,
+      "CONTEXT_QUALIFIED": 4160,
+      "FENCE_CHANGED": 280,
+      "INVALIDATE_PRIOR": 3840,
+      "LESSONS_QUALIFIED": 4116,
+      "OWN": 65466,
+      "PLAN_BOUND": 3840,
+      "PREFIT_QUALIFIED": 280,
+      "PRIOR_QUALIFIED": 3840,
+      "STATS_QUALIFIED": 4038
+    },
+    "ready": 3756,
+    "rows": 4160,
+    "step_ready": 3436,
+    "stream_events": {
+      "ML1_LAYER": 4058,
+      "ML1_SUPPORT": 1362,
+      "NC1_PLAN": 3840,
+      "SC1_LAYER": 4038
+    }
+  },
+  "unexpected_holds": 0
+}
