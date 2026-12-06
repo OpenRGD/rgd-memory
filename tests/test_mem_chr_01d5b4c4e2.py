@@ -62,17 +62,19 @@ class E2Tests(unittest.TestCase):
 
     def test_init_all_arms(self):
         ready=0
+        evidence=[]
         for arm in ("M0","M1","M2","M3","M4"):
             old=ref.initialize(arm,wire(HEADER))
             new=e2.initialize(arm,wire(HEADER))
             audit.verify(new,None,ref.PHASES_INIT,SPEC)
+            evidence.append((arm,new.status,new.reason,[(x["phase"],x["observed_work"],x["scratch_highwater_after"],x["denials"],x["scratch_denials"]) for x in new.receipt["phases"]]))
             if new.status=="READY":
                 ready+=1
                 self.assertEqual(new.state,old.state)
                 self.assertEqual(new.receipt["plan_sha256"],old.receipt["plan_sha256"])
                 labels={k for p in new.receipt["phases"] for k in p["model"]}
                 self.assertTrue({"mc.check_state","ml.open_envelope","sc.begin","nc.plan","hash.bytes"}<=labels)
-        self.assertGreater(ready,0,"at least one full metered initial path")
+        self.assertGreater(ready,0,"at least one full metered initial path: "+repr(evidence))
 
     def test_work_stop_atomic(self):
         r=e2.initialize("M2",wire(HEADER),work_limit=1)

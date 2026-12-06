@@ -2,6 +2,7 @@
 from __future__ import annotations
 from collections import Counter
 import hashlib
+import gzip
 import json
 from pathlib import Path
 from . import mem_chr_01d5a as protocol
@@ -92,8 +93,21 @@ def load_spec(root):
     return json.loads((root/"research/mem_chr_01d5/phase-metering/tariffs-v1.json").read_text())
 
 
+def archived_reference(root):
+    p=root/"research/mem_chr_01d5/methodological-audit/unified-pipeline/runs/47550190294-1/rows.json.gz"
+    packed=p.read_bytes()
+    need(hashlib.sha256(packed).hexdigest()=="824178f07e2d629582bc57f2f5a7c3243e74c32cf20625723ad497efd68effd1","E1 archive gzip pin")
+    raw=gzip.decompress(packed)
+    need(hashlib.sha256(raw).hexdigest()=="cc4c7a62b66a3b9bb6dea72ab37bb7e5b1d54bdb3433d2ff559a9231603d2dd8","E1 archive raw pin")
+    rows=json.loads(raw)
+    result={(r["life"],r["arm"],r["cycle"]):r for r in rows}
+    need(len(rows)==len(result)==4160,"E1 archive inventory")
+    return result
+
+
 def analyze(root):
     spec=load_spec(root)
+    archived=archived_reference(root)
     rows=[]
     for public,stratum in cal.read_dev(root):
         for arm in protocol.ARMS:
@@ -110,6 +124,8 @@ def analyze(root):
                     new=candidate.step(prior,packet)
                     expected=reference.PHASES_STEP
                 need(old.status=="READY","E1 reference transition")
+                saved=archived.pop((public["life"],arm,cycle))
+                need(saved["status"]=="READY" and saved["state_sha256"]==old.receipt["accepted_sha256"] and saved["receipt"]["plan_sha256"]==old.receipt["plan_sha256"],"E1 retained reference binding")
                 verify(new,prior,expected,spec)
                 if new.status=="READY":
                     need(new.state==old.state and
@@ -120,7 +136,7 @@ def analyze(root):
                      "status":new.status,"reason":new.reason,"receipt":new.receipt}
                 rows.append(row)
                 prior=old.state
-    need(len(rows)==4160,"public inventory")
+    need(len(rows)==4160 and not archived,"public inventory")
     def group(rs):
         return {"rows":len(rs),"ready":sum(x["status"]=="READY" for x in rs),
                 "holds":dict(Counter(str(x["reason"]) for x in rs if x["status"]=="HOLD")),
@@ -130,7 +146,9 @@ def analyze(root):
                 "max_scratch":max(x["receipt"]["observed_scratch_highwater"] for x in rs)}
     return {"profile":"E2-independent-public-transitions-v1","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
-            "rows_reconciled":len(rows),"reference_prior_per_transition":True,
+            "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
+            "unexpected_holds":sum(x["status"]=="HOLD" and x["reason"] not in ("WORK_BUDGET","SCRATCH_BUDGET") for x in rows),
+            "reference_prior_per_transition":True,
             "full_accounting_verified":False,"resource_conformance":False,
             "knowledge_scores_computed":False,"evaluation_cohort_generated":False,
             "comparative_execution_allowed":False},rows

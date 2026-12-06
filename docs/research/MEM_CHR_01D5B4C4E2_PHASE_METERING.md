@@ -50,3 +50,13 @@ HOLD and denied reservation; no tuning ceilings or deleting rows. A failed
 budget is a result, not a reason to raise per-arm caps. No knowledge scoring,
 held-out cohort, allocation, recovery, or freeze. E.3 remains gated on
 review of actual ledger feasibility and outstanding accounting gaps.
+
+## First candidate negative result (retained)
+
+Exact first candidate a05604c7eb5efa7e4aea28cb67eb6df58cd7cc31.
+[CI 47631846284](https://github.com/OpenRGD/rgd-memory/actions/runs/47631846284):
+293 tests attempted, 292 passed, initialization feasibility assertion failed
+(0/5 READY). The original matrix was skipped because tests shared one job.
+The next commit separates unit jobs from negative-evidence collection, keeps
+that exact feasibility assertion, adds phase detail and pins all 4160 E.1
+reference hashes. No policy or tariff changes, no budget uplift.

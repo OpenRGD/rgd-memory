@@ -5,9 +5,13 @@ on:
 permissions:
   contents: read
 jobs:
-  metering:
+  unit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-mode: ["normal", "optimized"]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -15,8 +19,19 @@ jobs:
           persist-credentials: false
       - name: Retained and E2 tests
         run: |
-          PYTHONPATH=src python3 -m unittest discover -s tests -v
-          PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+          if [ "${{ matrix.python-mode }}" = optimized ]; then
+            PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+          else
+            PYTHONPATH=src python3 -m unittest discover -s tests -v
+          fi
+  public-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - name: Fixed public independent transition matrix
         run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4c4e2.py "$RUNNER_TEMP/phase-metering"
       - name: Preserve audit evidence
