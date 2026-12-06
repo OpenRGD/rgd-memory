@@ -69,6 +69,20 @@ EXTRA = {
     "unit_write": 0
   }
 }
+EXTRA.update({
+  "e25.retire_delta": {
+    "fixed_scalar": 32,
+    "unit_scalar": 1,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e25.row_tokens": {
+    "fixed_scalar": 32,
+    "unit_scalar": 6,
+    "unit_read": 0,
+    "unit_write": 0
+  }
+})
 MODEL = {**E24_MODEL, **EXTRA}
 need(not(set(E24_MODEL)&set(EXTRA)),"overlap")
 

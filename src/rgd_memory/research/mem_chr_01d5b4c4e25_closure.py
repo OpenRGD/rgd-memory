@@ -19,6 +19,7 @@ from .mem_chr_01d5b4c4e2_meter import current, size
 from .mem_chr_01d5b4c4e21_meter import exact, array
 from .mem_chr_01d5b4c4e25_closure_meter import ClosureMeter
 from .mem_chr_01d5b4c4e25_closure_codec import canonical_input,SharedCatalog,SharedView,fork_review
+from .mem_chr_01d5b4c4e25_closure_delta import DeltaSlices
 from .mem_chr_01d5b4c4e24_fusion import (Aliases,FusionCatalog,decode_context,project_context,
     canonical,layer,materialize,review_rows,review_splice)
 from .mem_chr_01d5b4c4e24_slices import PriorSlices,parse_with_spans,plan_artifact as fused_plan
@@ -41,14 +42,14 @@ class Journal(e2.Journal):
     def __init__(self,cap,work_limit):
         self.m=ClosureMeter(cap,work_limit)
         self.aliases=Aliases()
-        self.slices=PriorSlices()
+        self.slices=DeltaSlices()
         self.catalog=SharedCatalog(self.aliases)
         self.rows=[]
         self.active=None
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E25-closure-v1"
+        r["profile"]="UP1-E25-closure-v2"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["canonical_commitment_fusion"]=True
@@ -228,7 +229,7 @@ def _lesson_bytes(s,compact,batches,j):
     m.model("ml.seal")
     # Same immutable batch values as the validated catalog. A single
     # canonical array emission replaces repeated row/token framing.
-    rows=j.slices.parts(s,batches)
+    rows=j.slices.parts(s,batches,j.catalog)
     m.own("lesson_rows_tree",sum(len(x) for x in rows),s["cycle"])
     if type(compact) is bytes:
         compact=(compact,)

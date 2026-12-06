@@ -18,8 +18,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/final-cut/closure/tariffs-v1.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/commitment-fusion/tariffs-v3.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/final-cut/closure/tariffs-v2.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/final-cut/closure/tariffs-v1.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -76,7 +76,7 @@ def verify_envelope(result,prior,expected,spec):
             need(not any("hashed_bytes" in e or "hashed_parts" in e for e in streams),
                  "unbound shared hash")
         sc=p["model"].get("e21.stream",{})
-        need(len(streams)<=sc.get("accepted_calls",0)<=len(streams)+int(p["status"]=="FAILED") and
+        need(len(streams)-len(forks)<=sc.get("accepted_calls",0)<=len(streams)-len(forks)+int(p["status"]=="FAILED") and
              sc.get("accepted_units",0)>=sum(e.get("hashed_parts",e["parts"]) for e in streams) and
              p["model"].get("hash.bytes",{}).get("accepted_units",0)>=
                  sum(e.get("hashed_bytes",e["bytes"]) for e in streams),"stream accounting")
@@ -130,7 +130,7 @@ def verify_envelope(result,prior,expected,spec):
 
 def verify(result,prior,expected,spec):
     r=result.receipt
-    need(r["profile"]=="UP1-E25-closure-v1" and r["resolved_lesson_metadata"],
+    need(r["profile"]=="UP1-E25-closure-v2" and r["resolved_lesson_metadata"],
          "lesson receipt profile")
     verify_envelope(replace(result,receipt={**r,"profile":"UP1-E21-phase-ledger-v2"}),
                           prior,expected,spec)
@@ -141,7 +141,7 @@ def verify(result,prior,expected,spec):
              "fusion event tariff")
         for e in ev:
             need(type(e["cycle"]) is int and 0<=e["cycle"]<=12 and
-                 e["kind"] in ("DIRECT_PRIOR","DIRECT_PROJECT","REVIEW_DESCRIPTOR","PRIOR_SLICES","BATCH_SLICE","ROW_SLICE"),
+                 e["kind"] in ("DIRECT_PRIOR","DIRECT_PROJECT","REVIEW_DESCRIPTOR","PRIOR_SLICES","BATCH_SLICE","ROW_SLICE","ROW_RETIRE_DELTA","NEW_ROW_TOKENS"),
                  "fusion event")
             if e["kind"]=="DIRECT_PRIOR":
                 need(p["phase"]=="PRIOR","prior projection")
@@ -152,6 +152,9 @@ def verify(result,prior,expected,spec):
                      e["q"] in ("x","y","z"),"descriptor witness")
             elif e["kind"]=="PRIOR_SLICES":
                 need(p["phase"]=="PRIOR" and 0<e["count"]<=12,"prior slice inventory")
+            elif e["kind"]=="NEW_ROW_TOKENS":
+                need(p["phase"]=="LESSON" and e["cut"]==e["cycle"] and
+                     e["q"] in ("x","y","z") and e["bytes"]==66,"new descriptor token")
             else:
                 need(p["phase"]=="LESSON" and e["cut"]<e["cycle"] and
                      0<e["bytes"]<=4096,"lesson slice reuse")
@@ -332,7 +335,7 @@ def analyze(root,artifact,source_artifact):
                 "lesson_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["lesson_events"])),
                 "hold_cycles":dict(Counter(x["cycle"] for x in rs if x["status"]=="HOLD"))}
-    return {"profile":"E25-closure-public-v1","total":group(rows),
+    return {"profile":"E25-closure-public-v2","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

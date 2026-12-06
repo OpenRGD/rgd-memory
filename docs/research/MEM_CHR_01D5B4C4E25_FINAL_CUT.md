@@ -57,3 +57,23 @@ and no final write or digest skipped. Audit every phase artifact on all 4160
 rows using E24 operational receipts and the E25 completed diagnostic receipts
 for the original final-cut holds. Require all accepted state/plan hashes and
 all complete chain identities exactly match E1. No operational uplift.
+
+## Closure v1 verified result
+
+[Run 47659593578](https://github.com/OpenRGD/rgd-memory/actions/runs/47659593578), exact head 0dd513407692c26df99d14f2dcff59fdeea454ca. 361 tests normal/-O, 4140/4160 READY, 300 actual complete chains, 20 WORK_BUDGET HOLD at cycle 12 (2 PLAN, 18 COMMIT). All 4160 boundary artifact rows and retained E1 state/plan references, 192 diagnostic comparisons reconciled. 12 original residual holds recovered (mean reduction 2789 declared units), max logical scratch 59035 B. Worst remains censored, observed work 98753, no full-work claim. Original ZIP, entry/raw hashes, all boundary bindings and inventory independently checked outside runner. No changes to limits or prior tariffs.
+
+## Closure v2 bounded delta candidate
+
+For previously active rows changing only to a terminal retirement, exact
+immutable row fields must agree with the prior slice; splice only the new
+retirement tail onto the original null-terminated row prefix. An unchanged
+row or batch still reuses the whole slice. New rows consume the already
+bound canonical support digest token from the descriptor, avoiding another
+emission of its 64 hexadecimal characters; new batch header similarly
+consumes the origin token. All dynamic fields, types and sticky lifecycle
+validated before composition; charge actual new emissions, comparisons,
+fragment descriptors, and all hash bytes. No change in plan/state or
+support digests. The SHA prefix fork now reserves actual processed bytes
+as one operation and publishes both completed boundary artifacts together;
+partial admission must not expose either digest. New tests include bounded
+work denial within the PROPOSAL phase. No new budget or tariff discount.

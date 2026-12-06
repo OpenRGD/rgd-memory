@@ -107,3 +107,62 @@ class ClosureTests(unittest.TestCase):
             audit.verify(r,prior,ref.PHASES_STEP,SPEC)
         with self.assertRaises(ValueError):
             new.step(prior,p,work_limit=100001)
+
+
+    def test_retirement_delta_and_new_row_hash_binding(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e25_closure_delta import DeltaSlices
+        from rgd_memory.research.mem_chr_01d5b4c4e24_fusion import Aliases
+        r=ref.initialize("M2",wire(HEADER))
+        for p in packets()[:11]:
+            r=ref.step(r.state,wire(p))
+        _,_,s,batches=ref.unpack(r.state)
+        m=meter.ClosureMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            _,spans=codec.canonical_input(r.state,16384,depth=24,arrays_only=True,spans=True)
+            slices=DeltaSlices()
+            cat=codec.SharedCatalog(Aliases())
+            cat.validate(s,batches,prior=True)
+            slices.bind(r.state,batches,spans,11)
+            changed=copy.deepcopy(batches)
+            row=next(row for b in changed for row in b[3] if row[5] is None)
+            row[5]=["REVOKED",12]
+            t={**s,"cycle":12}
+            cat.validate(t,changed,prior=False)
+            self.assertEqual(b"".join(slices.parts(t,changed,cat)),ref.mc.wire(changed))
+            self.assertTrue(any(x["kind"]=="ROW_RETIRE_DELTA" for x in m.row["fusion_events"]))
+            row[1]+=1
+            with self.assertRaises(ValueError):
+                slices.parts(t,changed,cat)
+        m.end()
+
+    def test_partial_fork_admission_never_exposes_hash(self):
+        from rgd_memory.research.mem_chr_01d5b4c4e2_meter import Hold
+        prefix=(b'["MC1",',b'4',b',')
+        a=(*prefix,b'[1,2]',b']')
+        b=(*prefix,b'null',b']')
+        for limit in (1,100,200):
+            m=meter.ClosureMeter(4096,limit)
+            m.begin("PROPOSAL")
+            with activate(m):
+                with self.assertRaises(Hold):
+                    codec.fork_review(a,b,4)
+                self.assertFalse(m.row["stream_events"])
+                self.assertFalse(m.row["artifacts"])
+            m.end()
+
+    def test_reflective_partial_proposal_receipts(self):
+        r=ref.initialize("M2",wire(HEADER))
+        for p in packets()[:3]:
+            r=ref.step(r.state,wire(p))
+        packet=wire(packets()[3])
+        full=new.step(r.state,packet)
+        self.assertEqual(full.status,"READY",full.reason)
+        rows=full.receipt["phases"]
+        start=sum(x["observed_work"] for x in rows[:3])
+        prop=rows[3]["observed_work"]
+        for limit in range(start+1,start+prop,137):
+            stopped=new.step(r.state,packet,work_limit=limit)
+            self.assertEqual(stopped.status,"HOLD")
+            self.assertIsNone(stopped.state)
+            audit.verify(stopped,r.state,ref.PHASES_STEP,SPEC)

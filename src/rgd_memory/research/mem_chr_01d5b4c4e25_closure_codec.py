@@ -274,10 +274,8 @@ def fork_review(preparts,parts,cycle):
     # Same per-byte hash tariff, only bytes actually processed once.
     # Both digests cover the complete original byte streams.
     m.model("e24.fragments",len(preparts)+len(parts))
-    m.model("e21.stream",len(preparts))
-    m.model("hash.bytes",a)
-    m.model("e21.stream",len(parts)-3)
-    m.model("hash.bytes",b-shared)
+    m.model("e21.stream",len(preparts)+len(parts)-3)
+    m.model("hash.bytes",a+b-shared)
     m.model("e25.hash_copy",1)
     m.reserve(192)
     base=hashlib.sha256()
@@ -296,4 +294,8 @@ def fork_review(preparts,parts,cycle):
                     "hashed_parts":len(parts)-3,"hashed_bytes":b-shared,**h2})
     m.row["closure_events"].append({"kind":"HASH_FORK","cycle":cycle,
         "shared_bytes":shared,"shared_parts":3,"prefit_bytes":a,"current_bytes":b})
+    # Publish both completed boundary artifacts before any later charge
+    # can deny a mark. Partial hash reservation emits neither artifact.
+    m.row["artifacts"]["prefit_MC1"]=h1
+    m.row["artifacts"]["current_MC1"]=h2
     return h1,h2
