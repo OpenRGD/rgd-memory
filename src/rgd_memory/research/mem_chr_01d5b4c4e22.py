@@ -42,7 +42,7 @@ class Journal(e2.Journal):
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E22-phase-ledger-v1"
+        r["profile"]="UP1-E22-phase-ledger-v2"
         r["qualified_envelope_reuse"]=True
         r["resolved_lesson_metadata"]=True
         r["unmetered_or_uncertified"]+=["owned_object_heap_and_static_tariff_bounds"]
@@ -204,9 +204,33 @@ def _proposal(s,packed,raw,artifact,j):
     # The base context was already inverse-checked, so only new fields need
     # inverse reconstruction. Direct ordinal parsing replaces a 12-step
     # linear search; exact episode identity and future fence are checked.
-    m.model("mc.check_state")
-    old.validate_state(prefit,m)
-    require(old.review_valid(prefit,m),"invalid review closure")
+    # Base state was fully validated and inverse-checked, and common_gate
+    # independently recomputed the exact proposal AND review_valid().
+    # No changed base fields survive the exact equality immediately above.
+    # Validate only new review fields before reconstructing them below.
+    m.model("e22.review_delta",len(proposal["assignments"]))
+    require(type(proposal) is dict and set(proposal)=={"scope","cycle","shuffled","assignments"}
+            and proposal["scope"]==s["scope"] and type(proposal["cycle"]) is int
+            and proposal["cycle"]==cut and proposal["shuffled"] is False
+            and type(proposal["assignments"]) is list and
+            1<=len(proposal["assignments"])<=3,"review delta shape")
+    seen=set()
+    for assignment in proposal["assignments"]:
+        require(type(assignment) is dict and set(assignment)==
+                {"q","weight","refs","episodes","tag","reminder","lesson"}
+                and type(assignment["q"]) is str and assignment["q"] in ("x","y","z")
+                and assignment["q"] not in seen and type(assignment["weight"]) is int
+                and 0<=assignment["weight"]<=100
+                and type(assignment["refs"]) is list and 1<=len(assignment["refs"])<=10
+                and all(type(r) is str for r in assignment["refs"])
+                and len(set(assignment["refs"]))==len(assignment["refs"])
+                and type(assignment["episodes"]) is list and
+                1<=len(assignment["episodes"])<=4 and
+                all(type(e) is str for e in assignment["episodes"])
+                and assignment["tag"]=="REVISIT" and
+                assignment["reminder"]=="CHECK_CONTEXT" and
+                assignment["lesson"]=="TEST_CANDIDATE","review delta assignment")
+        seen.add(assignment["q"])
     m.reserve(mc.MAX_COMPACT)
     m.model("e21.copy",len(packed)+len(proposal["assignments"])*4)
     review_rows=[]

@@ -1,0 +1,23 @@
+{
+  "profile": "E22-v1-retention-v1",
+  "execution_head": "d3434d1878a3cccb4a5cf0a03846bb42ca9ef63b",
+  "run": 47638983190,
+  "job": 146048736830,
+  "artifact_id": 15983366622,
+  "artifact_bytes": 5146348,
+  "artifact_zip_sha256": "e4530acf4e098ee53ed300531e25af466bca6227f2b3292bba5bd4521117a902",
+  "summary_bytes": 6352,
+  "summary_sha256": "3f1bf9040291b8a3d50c95d109cf0cb0ee0a012a9977d6c595837d59e90aa163",
+  "summary_git_blob": "61416a7318262d86f84bc0fc9252e7366d4a4e16",
+  "detail_gzip_bytes": 5288234,
+  "detail_gzip_sha256": "a5a71708226f1bbb3bc689fd346ad1b4f57cb692c57239f24e716a4fc1e9e34b",
+  "detail_raw_bytes": 102510545,
+  "detail_raw_sha256": "7ae448cb4243f092ae0fc7aaf26cf0517dda8138278c2c775135e0485a2e66e1",
+  "local_download_verified": true,
+  "distinct_rows": 4160,
+  "raw_detail_in_ci_artifact_only": true,
+  "retention_days": 90,
+  "unit_tests": 321,
+  "complete_chains": 200,
+  "disposition": "HOLD reflective feasibility"
+}

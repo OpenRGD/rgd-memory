@@ -44,3 +44,28 @@ receipt replay and lesson events, actual candidate chains until first
 HOLD; later reference-prior probes explicitly identified. No knowledge
 scores, allocation, recovery, held-out cohort or freeze. Preserve every
 HOLD. Require 320/320 actual chains for full operational feasibility.
+
+## V1 complete audit (retained)
+
+[Run 47638983190](https://github.com/OpenRGD/rgd-memory/actions/runs/47638983190), execution d3434d1878a3cccb4a5cf0a03846bb42ca9ef63b. 321/321 tests normal/-O, 4160/4160 rows reconciled, 3941 READY (320 init, 3621 steps including reference probes), 219 work HOLD, 200 complete actual chains. 268 digest hits, 2584 metadata reuse events, max scratch 62319 B. No unexpected HOLD. ZIP, entry and raw digests plus unique inventory independently checked outside runner; summary/manifest committed; full detail in Actions 90-day artifact.
+
+## V2 candidate: shared exact canonical support records
+
+Reject missing prior commitment even on historical/retired rows. Use fixed
+qualified slot and trace schemas to emit exact canonical support fragments.
+A bounded transition-local pool contains a typed snapshot of every row
+field plus its exact bytes. Fresh views recheck current scope/eligibility/
+closure; fragments are reused across views only after exact typed equality.
+Within one owned read-only view an identity has one row. The recipe cache
+stores every canonical input fragment, not a status. Only PRIOR can store a
+recipe; current/final admission does not allocate unused commitment snapshots.
+A digest hit requires exact equality of the complete ordered canonical
+recipe. No cross-transition storage or hash-only matching. Bound fragment
+pool to 16 entries/8192 logical bytes and recipe pool to 9/8192, all within
+unchanged shared scratch. Use the retained deterministic review gate, which
+already recomputes proposal and exact review closure; after verifying all
+base fields unchanged, validate only the new review/fence fields, including
+full field shapes and inverse reconstruction. No duplicate whole-state
+validation of unchanged fields. All earlier rates remain unchanged; new
+rates explicitly meter typed row snapshot/comparison, recipe and changed
+review validation. No general codec change, capacity uplift or score.

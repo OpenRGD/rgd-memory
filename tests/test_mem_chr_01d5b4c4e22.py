@@ -139,5 +139,56 @@ class LessonReuseTests(unittest.TestCase):
                 c.validate(s,b,prior=True)
                 self.assertEqual(lesson.ResolvedView(s,c).status(b[0],r),"LOCAL_MATCH")
         events=m.end()["lesson_events"]
-        self.assertEqual(sum(e["kind"]=="DIGEST_STORE" for e in events),2)
+        self.assertEqual(sum(e["kind"]=="DIGEST_COMPUTE" for e in events),2)
         self.assertFalse(any(e["kind"]=="DIGEST_HIT" for e in events))
+
+
+    def test_missing_historical_or_retired_commitment_rejected(self):
+        import json
+        prior=ref.initialize("M2",wire(HEADER)).state
+        for p in packets()[:7]:
+            prior=ref.step(prior,wire(p)).state
+        for retired in (None,["REVOKED",4]):
+            obj=json.loads(prior)
+            row=obj[1][1][2][0][3][0]
+            row[4]=None
+            row[5]=retired
+            r=new.step(wire(obj),wire(packets()[7]))
+            self.assertEqual(r.status,"HOLD")
+            self.assertIsNone(r.state)
+
+    def test_fixed_support_row_bytes(self):
+        s,b,_=reflective()
+        m=meter.LessonMeter(4096,100000)
+        m.begin("TEST")
+        with activate(m):
+            for key,row in s["slots"].items():
+                self.assertEqual(lesson._row_bytes("slot",key,row),
+                                 ref.mc.wire([key,row]))
+            for row in s["traces"]:
+                self.assertEqual(lesson._row_bytes("trace",row["episode"],row),
+                                 ref.mc.wire(row))
+        m.end()
+
+    def test_changed_slot_fragment_not_reused(self):
+        s,b,_=reflective()
+        m=meter.LessonMeter(4096,100000)
+        m.begin("PRIOR")
+        c=lesson.Catalog()
+        with activate(m):
+            c.validate(s,b,prior=True)
+            d=c.get(s,b[0][0],b[0][3][0][0])
+            k=d.refs[0]
+            v=lesson.ResolvedView(s,c)
+            raw=v._fragment("slot",k,s["slots"][k],d)
+        m.end()
+        m.begin("LESSON")
+        with activate(m):
+            t={**s,"cycle":5}
+            view=lesson.ResolvedView(t,c)
+            self.assertEqual(view._fragment("slot",k,dict(s["slots"][k]),d),raw)
+            # A fresh view of changed content must not get old bytes.
+            changed={**s["slots"][k],"tier":"COLD"}
+            self.assertNotEqual(lesson.ResolvedView(t,c)._fragment("slot",k,changed,d),raw)
+        events=m.end()["lesson_events"]
+        self.assertEqual(sum(e["kind"]=="FRAGMENT_HIT" for e in events),1)

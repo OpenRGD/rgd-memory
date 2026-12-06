@@ -86,6 +86,8 @@ class Catalog:
         self.items={}
         self.snapshots={}
         self.snapshot_bytes=0
+        self.fragment_pool={}
+        self.fragment_bytes=0
 
     def resolve(self,s,cut,scope,origin,q,weight,codes,ordinals,commitment):
         m=current()
@@ -163,6 +165,7 @@ class Catalog:
                 seen.add(q)
                 seen_keys.add((cut,q))
                 if prior:
+                    need(type(h) is str,"missing prior commitment")
                     d=self.resolve(s,cut,scope,origin,q,w,codes,ordinals,h)
                 else:
                     d=self.get(s,cut,q)
@@ -187,29 +190,110 @@ class Catalog:
         need(seen_keys==set(self.items),"resolved inventory")
 
 
-def _freeze(v):
-    # All source/trace fields are included, typed, ordered, immutable.
-    # No identity shortcut or digest-only comparison.
-    t=type(v)
-    if t is dict:
-        return ("d",tuple((k,_freeze(v[k])) for k in sorted(v)))
-    if t is list:
-        return ("l",tuple(_freeze(x) for x in v))
-    if t is str:
-        return ("s",v)
-    if t is int:
-        return ("i",v)
-    if t is bool:
-        return ("b",v)
-    if v is None:
-        return ("n",)
-    raise ValueError("unsupported snapshot field")
+def _string_vector(values):
+    parts=[b"["]
+    _separated(parts,[token(x) for x in values])
+    parts.append(b"]")
+    return join(parts)
+
+
+def _row_snapshot(kind,key,row):
+    """Fixed schema typed immutable projection, including every hashed field."""
+    m=current()
+    need(type(row) is dict and type(key) is str,"support row type")
+    if kind=="slot":
+        is_factor=row["kind"]=="factor"
+        fields={"capture","kind","tier","mask","roots","width"} if is_factor else {"capture","kind","tier"}
+        need(set(row)==fields and row["kind"] in ("root","factor") and
+             type(row["capture"]) is int and type(row["kind"]) is str and
+             type(row["tier"]) is str,"slot shape")
+        roots=row.get("roots",[])
+        need(type(roots) is list and all(type(x) is str for x in roots),"slot roots")
+        if is_factor:
+            need(type(row["width"]) is int and type(row["mask"]) is str,"factor fields")
+        n=64+len(key)+sum(len(x)+4 for x in roots)+len(row.get("mask",""))
+        m.model("e22.row_snapshot",n)
+        m.reserve(n)
+        sig=(kind,key,row["capture"],row["kind"],row["tier"])
+        if is_factor:
+            sig+= (row["mask"],tuple(roots),row["width"])
+    else:
+        need(kind=="trace" and set(row)=={"cycle","episode","outcome","q",
+                         "recorded_reason","refs","topic"} and
+             type(row["cycle"]) is int and all(type(row[x]) is str for x in
+                         ("episode","outcome","q","topic")) and
+             (row["recorded_reason"] is None or type(row["recorded_reason"]) is str) and
+             type(row["refs"]) is list and all(type(x) is str for x in row["refs"]) and
+             key==row["episode"],"trace shape")
+        n=96+len(key)+sum(len(x)+4 for x in row["refs"])
+        m.model("e22.row_snapshot",n)
+        m.reserve(n)
+        sig=(kind,key,row["cycle"],row["outcome"],row["q"],row["recorded_reason"],
+             tuple(row["refs"]),row["topic"])
+    return sig,n
+
+
+def _row_bytes(kind,key,row):
+    """Only these two qualified ML1 support record schemas."""
+    if kind=="slot":
+        parts=[b"[",token(key),b',{"capture":',number(row["capture"]),
+               b',"kind":',token(row["kind"])]
+        if row["kind"]=="factor":
+            parts.extend((b',"mask":',token(row["mask"]),b',"roots":',
+                          _string_vector(row["roots"])))
+        parts.extend((b',"tier":',token(row["tier"])))
+        if row["kind"]=="factor":
+            parts.extend((b',"width":',number(row["width"])))
+        parts.append(b"}]")
+        return join(parts)
+    reason=b"null" if row["recorded_reason"] is None else token(row["recorded_reason"])
+    return join((b'{"cycle":',number(row["cycle"]),b',"episode":',token(row["episode"]),
+                 b',"outcome":',token(row["outcome"]),b',"q":',token(row["q"]),
+                 b',"recorded_reason":',reason,b',"refs":',_string_vector(row["refs"]),
+                 b',"topic":',token(row["topic"]),b"}"))
 
 
 class ResolvedView(SupportView):
     def __init__(self,s,catalog):
         super().__init__(s)
         self.catalog=catalog
+        self.local={}
+
+    def _fragment(self,kind,key,row,d):
+        m=current()
+        m.model("e22.lookup",len(key)+len(kind))
+        ident=(kind,key)
+        # Within this owned read-only view, each resolved identity has one
+        # exact row. No status is cached. Across views, compare all fields.
+        if ident in self.local:
+            m.model("e21.alias")
+            return self.local[ident]
+        sig,n=_row_snapshot(kind,key,row)
+        entry=self.catalog.fragment_pool.get(ident)
+        if entry is not None:
+            prior,raw,oldn,cycle=entry
+            m.model("e22.row_compare",oldn+n)
+            if sig==prior:
+                m.lesson_event("FRAGMENT_HIT",self.s["cycle"],d.cut,d.q,
+                    domain=kind,ref=key,source_cycle=cycle,compared_bytes=n+oldn)
+                self.local[ident]=raw
+                return raw
+        raw=_row_bytes(kind,key,row)
+        total=n+len(raw)
+        # Account both immutable typed signature and canonical byte fragment.
+        # Do not silently overwrite an earlier context's value.
+        if (entry is None and len(self.catalog.fragment_pool)<16 and
+            self.catalog.fragment_bytes+total<=8192 and
+            m.base_scratch+m.retained+m.phase_reserved+total<=MAX_BUFFER):
+            m.own("resolved_support_fragment",total,self.s["cycle"])
+            self.catalog.fragment_pool[ident]=(sig,raw,n,self.s["cycle"])
+            self.catalog.fragment_bytes+=total
+            m.lesson_event("FRAGMENT_STORE",self.s["cycle"],d.cut,d.q,
+                           domain=kind,ref=key,bytes=total,snapshot_bytes=n)
+            self.local[ident]=raw
+        # A nonstored fragment remains phase-local. Avoid retaining an
+        # unaccounted local object across phases.
+        return raw
 
     def support_descriptor(self,d):
         m=current()
@@ -220,7 +304,6 @@ class ResolvedView(SupportView):
             self.exacts=old.exact_refs(s,m)
         else:
             m.model("e21.alias")
-        # Always qualify current evidence before examining digest cache.
         if not set(d.refs)<=self.exacts or not set(d.episodes)<=set(self.traces):
             return None
         selected=[self.traces[e] for e in d.episodes]
@@ -228,40 +311,39 @@ class ResolvedView(SupportView):
             {t["outcome"] for t in selected}!={"OK","FAIL"} or
             set(d.refs)!=set().union(*(set(t["refs"]) for t in selected))):
             return "CONFLICT"
-        # Bounded logical snapshot envelope: slot/trace row metadata plus all
-        # variable reference strings. Own typed values, not mutable rows.
-        n=128+sum(64+len(r)+sum(len(x)+4 for x in s["slots"][r].get("roots",[]))
-                  for r in d.refs)+sum(128+len(t["episode"])+
-                  sum(len(x)+4 for x in t["refs"]) for t in selected)
-        m.model("e22.snapshot",n)
-        m.reserve(n)
-        sig=(s["life"],s["arm"],s["scope"],d.cut,d.q,d.weight,d.refs,d.episodes,
-             tuple(_freeze(s["slots"][r]) for r in d.refs),
-             tuple(_freeze(t) for t in selected))
+        # Exact prefix of the canonical hash payload. No generic re-encoding
+        # of complete support records; every token/emission remains metered.
+        header=join((b'["ML1-support",',token(s["life"]),b",",token(s["arm"]),
+                     b",",number(d.cut),b",",d.q_token,b",",number(d.weight),b",["))
+        m.model("e22.recipe",len(d.refs)+len(d.episodes)+4)
+        parts=[header]
+        _separated(parts,[self._fragment("slot",r,s["slots"][r],d) for r in d.refs])
+        parts.append(b"],[")
+        _separated(parts,[self._fragment("trace",t["episode"],t,d) for t in selected])
+        parts.append(b"]]")
+        recipe=tuple(parts)
+        n=sum(len(x) for x in recipe)
         k=(d.cut,d.q)
         m.model("e22.lookup",2)
         entry=self.catalog.snapshots.get(k)
         if entry is not None:
-            oldsig,h,oldn,cycle=entry
+            prior,h,oldn,cycle=entry
+            # The entire canonical stream must be byte-identical. An
+            # identical immutable object is exact equality, never a hash.
             m.model("e22.equal",n+oldn)
-            if sig==oldsig:
+            if recipe==prior:
                 m.lesson_event("DIGEST_HIT",s["cycle"],d.cut,d.q,
                     source_cycle=cycle,sha256=h,compared_bytes=n+oldn)
                 return h
-        header=mc.wire(["ML1-support",s["life"],s["arm"],d.cut,d.q,d.weight])
-        m.model("e21.copy",len(d.refs)+len(d.episodes)+4)
-        parts=[memoryview(header)[:-1],b",["]
-        _separated(parts,[self.fragment("slot",r,[r,s["slots"][r]]) for r in d.refs])
-        parts.append(b"],[")
-        _separated(parts,[self.fragment("trace",t["episode"],t) for t in selected])
-        parts.append(b"]]")
-        h=stream_hash(parts,"ML1_SUPPORT")["sha256"]
-        # No overwrite, no lifetime extension, no storage of a status.
-        if (entry is None and len(self.catalog.snapshots)<MAX_COMMITMENTS and
+        h=stream_hash(recipe,"ML1_SUPPORT")["sha256"]
+        # Only PRIOR can have a later context within this transition. Do
+        # not allocate snapshots for newly admitted or final lessons.
+        if (entry is None and m.row["phase"]=="PRIOR" and
+            len(self.catalog.snapshots)<MAX_COMMITMENTS and
             self.catalog.snapshot_bytes+n<=MAX_SNAPSHOT_BYTES and
             m.base_scratch+m.retained+m.phase_reserved+n<=MAX_BUFFER):
             m.own("commitment_snapshot",n,s["cycle"])
-            self.catalog.snapshots[k]=(sig,h,n,s["cycle"])
+            self.catalog.snapshots[k]=(recipe,h,n,s["cycle"])
             self.catalog.snapshot_bytes+=n
             m.lesson_event("DIGEST_STORE",s["cycle"],d.cut,d.q,bytes=n,sha256=h)
         else:
