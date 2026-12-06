@@ -108,3 +108,36 @@ only identical owned objects, and retains exact byte/hash evidence. All
 new rates are explicit additions; no historical rate reduced. The
 semantic checks, byte equality of READY results, real candidate chain
 inventory and negative evidence remain mandatory. No CPU/heap certification.
+
+## V2 complete audit (retained)
+
+[Run 47636307079](https://github.com/OpenRGD/rgd-memory/actions/runs/47636307079), exact head dec251aa1c752dfdcd567b70ea71cae4104066f7.
+313/313 tests normal/-O, 4160/4160 receipt/reference rows reconciled,
+3899 READY (320 init, 3579 steps), 198 complete actual chains. 261
+WORK_BUDGET HOLD (M2 132, M4 129), zero unexpected HOLD. Max logical
+scratch 52814 B. Original ZIP, entries, raw gzip digests and complete
+inventory checked outside runner. Summary/manifest in Git; full detail
+Actions artifact only (90 days).
+
+## V3 candidate: finite owned emission and deferred envelope composition
+
+All older tariffs and budgets remain pinned. Use a new algorithm only
+for internally constructed finite canonical values: immutable static
+vocabulary and 0..100 integer token table, metered exact lookup and
+bounded dynamic ASCII atom encoding, no generic size/reparse pass.
+Every actual token write, fragment descriptor, sort, traversal and final
+composition is explicitly charged. Other bounded integers use the
+existing generic metered conversion. A transition-local exact string
+cache is capped at 64 entries and 4096 logical key/output bytes.
+
+ML1/SC1 are canonical fragments: hash the exact byte stream at each
+boundary, materialize UP1 once at COMMIT. No free buffer or changed
+persistent representation. Support fragments may reuse a previous
+phase's canonical bytes only after exact type-strict equality of the
+same scoped slot/trace row. Each context gets a fresh exact-ref and
+trace-closure qualification. No reused status, grant, or digest-only
+identity. Pool capped at 16 entries/8192 logically retained bytes,
+all reuse lookups and stores charged. Tests check changed rows cannot
+reuse old bytes; accepted state and plan hashes match archived E1.
+Full accounting and Python heap/CPU bounds remain uncertified. No
+capacity calibration, allocation, recovery, scores or protected cohort.

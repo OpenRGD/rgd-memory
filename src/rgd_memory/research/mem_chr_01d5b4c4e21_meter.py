@@ -78,16 +78,65 @@ EXTRA.update({
     "unit_write": 0
   }
 })
+EXTRA.update({
+  "e21.node": {
+    "fixed_scalar": 8,
+    "unit_scalar": 0,
+    "unit_read": 0,
+    "unit_write": 0
+  },
+  "e21.atom_static": {
+    "fixed_scalar": 8,
+    "unit_scalar": 0,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "e21.atom_dynamic": {
+    "fixed_scalar": 16,
+    "unit_scalar": 2,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "e21.atom_hit": {
+    "fixed_scalar": 8,
+    "unit_scalar": 0,
+    "unit_read": 1,
+    "unit_write": 0
+  },
+  "e21.part": {
+    "fixed_scalar": 4,
+    "unit_scalar": 0,
+    "unit_read": 0,
+    "unit_write": 0
+  }
+})
 MODEL = {**E2_MODEL, **EXTRA}
 need(not (set(E2_MODEL) & set(EXTRA)), "overlapping tariffs")
 
 
 class EnvelopeMeter(PhaseMeter):
+    def __init__(self,cap,work_limit):
+        super().__init__(cap,work_limit)
+        self.generation=0
+        self.atoms={}
+        self.atom_bytes=0
+        self.support_pool={}
+        self.support_bytes=0
+
     def begin(self,name):
         row=super().begin(name)
         row["envelope_events"]=[]
         row["stream_events"]=[]
+        row["atom_bytes_before"]=self.atom_bytes
+        row["atom_entries_before"]=len(self.atoms)
+        row["atom_events"]=[]
+        row["fragment_events"]=[]
         return row
+
+    def end(self):
+        self.row.update(atom_bytes_after=self.atom_bytes,
+                        atom_entries_after=len(self.atoms))
+        return super().end()
 
     def model(self,label,units=1):
         need(type(units) is int and units>=0 and label in MODEL,

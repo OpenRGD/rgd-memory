@@ -11,6 +11,7 @@ import json
 import re
 from .mem_chr_01d5b4c4e2_meter import current, need, MAX_STATE
 from .mem_chr_01d5b4c4e21_meter import exact
+from .mem_chr_01d5b4c4e21_canon import canonical
 from . import mem_chr_01d5b4c4e2_mc as mc
 from . import mem_chr_01d5b4c4e2_ml as ml
 from . import mem_chr_01d5b4c4e2_legacy as old
@@ -70,10 +71,10 @@ def splice_review(raw,old_fence,cut,review_raw):
     start=end+1
     end=raw.find(b",",start)
     need(end>start,"compact fence field")
-    fence=mc.wire(old_fence)
+    fence=canonical(old_fence)
     m.model("e21.compare",len(fence)+end-start)
     need(raw[start:end]==fence,"old fence binding")
-    replacement=mc.wire(cut)
+    replacement=canonical(cut)
     n=start+len(replacement)+len(raw)-5-end+len(review_raw)+1
     need(n<=mc.MAX_COMPACT,"spliced compact bound")
     m.model("e21.compose",n)
@@ -144,21 +145,28 @@ class SupportView:
         self.exacts=None
         self.traces={t["episode"]:t for t in s["traces"]}
         self.eligible=set(s["eligible_refs"])
-        self.cache={}
-        self.bytes=0
 
     def fragment(self,kind,key,value):
         m=current()
         m.model("e21.lookup",len(kind)+len(key))
         ident=(kind,key)
-        if ident in self.cache:
+        # Shared pure byte fragments, NOT a support status cache. A new
+        # context must still independently qualify exact local closure.
+        row=value[1] if kind=="slot" else value
+        entry=m.support_pool.get(ident)
+        if entry is not None and exact(entry[0],row):
             m.model("e21.alias")
-            return self.cache[ident]
-        raw=mc.wire(value)
-        if len(self.cache)<16 and self.bytes+len(raw)<=8192:
+            m.row["fragment_events"].append({"kind":"REUSE",
+                "domain":kind,"from_generation":entry[2],
+                "to_generation":self.s["cycle"],"bytes":len(entry[1])})
+            return entry[1]
+        raw=canonical(value)
+        if len(m.support_pool)<16 and m.support_bytes+len(raw)<=8192:
             m.own("support_fragment",len(raw),self.s["cycle"])
-            self.cache[ident]=raw
-            self.bytes+=len(raw)
+            m.support_pool[ident]=(row,raw,self.s["cycle"])
+            m.support_bytes+=len(raw)
+            m.row["fragment_events"].append({"kind":"STORE",
+                "domain":kind,"to_generation":self.s["cycle"],"bytes":len(raw)})
         return raw
 
     def _support(self,cut,q,weight,refs,episodes):
@@ -177,7 +185,7 @@ class SupportView:
             {t["outcome"] for t in selected}!={"OK","FAIL"} or
             set(refs)!=set().union(*(set(t["refs"]) for t in selected))):
             return "CONFLICT"
-        header=mc.wire(["ML1-support",s["life"],s["arm"],cut,q,weight])
+        header=canonical(["ML1-support",s["life"],s["arm"],cut,q,weight])
         m.model("e21.copy",len(refs)+len(episodes)+4)
         parts=[memoryview(header)[:-1],b",["]
         _separated(parts,[self.fragment("slot",r,[r,s["slots"][r]]) for r in refs])
@@ -225,14 +233,14 @@ def plan_artifact(plan):
         if i:
             parts.append(b",")
         v=plan[k]
-        parts.extend((mc.wire(k),b":"))
+        parts.extend((canonical(k),b":"))
         m.model("e21.lookup",8)
         entry=seen.get(id(v))
         if entry is not None and entry[0] is v:
             m.model("e21.alias")
             raw=entry[1]
         else:
-            raw=mc.wire(v)
+            raw=canonical(v)
             seen[id(v)]=(v,raw)
         parts.append(raw)
     parts.append(b"}")

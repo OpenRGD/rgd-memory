@@ -14,8 +14,8 @@ need=previous.need
 
 
 def load_spec(root):
-    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v2.json").read_text())
-    old=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v1.json").read_text())
+    spec=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v3.json").read_text())
+    old=json.loads((root/"research/mem_chr_01d5/phase-metering/envelope-reuse/tariffs-v2.json").read_text())
     need(spec["primitive_cost"]==old["primitive_cost"] and
          all(spec["model"][k]==v for k,v in old["model"].items()),"tariff reduction")
     return spec
@@ -24,9 +24,10 @@ def load_spec(root):
 def verify(result,prior,expected,spec):
     previous.verify(result,prior,expected,spec)
     r=result.receipt
-    need(r["profile"]=="UP1-E21-phase-ledger-v2" and r["qualified_envelope_reuse"],
+    need(r["profile"]=="UP1-E21-phase-ledger-v3" and r["qualified_envelope_reuse"],
          "envelope receipt profile")
     marks=[]
+    atom_bytes=atom_entries=0
     for p in r["phases"]:
         need(not p["cache_events"] and p["cache_entries_after"]==0,"hidden codec cache")
         need(not any(k in p["model"] for k in ("mc.encode","mc.decode","ml.state")),
@@ -48,7 +49,7 @@ def verify(result,prior,expected,spec):
              "ownership tariff")
         streams=p["stream_events"]
         for e in streams:
-            need(e["kind"] in ("ML1_SUPPORT","NC1_PLAN") and
+            need(e["kind"] in ("ML1_SUPPORT","NC1_PLAN","ML1_LAYER","SC1_LAYER") and
                  0<e["parts"]<=256 and 0<e["bytes"]<=16384 and
                  type(e["sha256"]) is str and len(e["sha256"])==64,
                  "stream event")
@@ -62,6 +63,39 @@ def verify(result,prior,expected,spec):
             need(len(plans)==1 and p["phase"]=="PLAN" and
                  p["artifacts"]["NC1"]=={k:plans[0][k] for k in ("bytes","sha256")},
                  "stream plan binding")
+        for kind,name,phases in (("ML1_LAYER","ML1",("LESSON","LAYER_INIT")),
+                                  ("SC1_LAYER","SC1",("STATISTICS","LAYER_INIT"))):
+            matched=[e for e in streams if e["kind"]==kind]
+            if name in p["artifacts"]:
+                need(len(matched)==1 and p["phase"] in phases and
+                     p["artifacts"][name]=={k:matched[0][k] for k in ("bytes","sha256")},
+                     "deferred layer binding")
+        need(p["atom_bytes_before"]==atom_bytes and
+             p["atom_entries_before"]==atom_entries,"atom cache chain")
+        hits=[]
+        stores=[]
+        for e in p["atom_events"]:
+            need(e["kind"] in ("HIT","STORE") and 2<=e["bytes"]<=258,"atom event")
+            if e["kind"]=="HIT":
+                hits.append(e)
+            else:
+                need(e["retained"]==2*e["bytes"]-2,"atom retained size")
+                stores.append(e)
+                atom_entries+=1
+                atom_bytes+=e["retained"]
+        need(p["atom_bytes_after"]==atom_bytes<=4096 and
+             p["atom_entries_after"]==atom_entries<=64 and
+             atom_bytes<=p["retained_after"],"atom limits")
+        need(p["model"].get("e21.atom_hit",{}).get("accepted_calls",0)==len(hits) and
+             p["model"].get("e21.atom_hit",{}).get("accepted_units",0)==
+             sum(e["bytes"] for e in hits),"atom hit charge")
+        need(sum(e["retained"] for e in stores)==sum(e["bytes"] for e in owned
+                 if e["name"]=="canonical_atom"),"atom retention binding")
+        for e in p["fragment_events"]:
+            need(e["kind"] in ("REUSE","STORE") and e["domain"] in ("slot","trace") and
+                 0<e["bytes"]<=16384 and 0<=e["to_generation"]<=12,"fragment event")
+            if e["kind"]=="REUSE":
+                need(0<=e["from_generation"]<=e["to_generation"],"fragment generation")
         marks.extend((e["kind"],e["generation"],p["phase"]) for e in other)
     kinds=[x[0] for x in marks]
     if prior is None:
@@ -164,8 +198,12 @@ def analyze(root):
                 "qualification_events":dict(Counter(e["kind"] for x in rs for p in
                     x["receipt"]["phases"] for e in p["envelope_events"])),
                 "stream_events":dict(Counter(e["kind"] for x in rs for p in
-                    x["receipt"]["phases"] for e in p["stream_events"]))}
-    return {"profile":"E21-public-transition-and-chain-v2","total":group(rows),
+                    x["receipt"]["phases"] for e in p["stream_events"])),
+                "atom_events":dict(Counter(e["kind"] for x in rs for p in
+                    x["receipt"]["phases"] for e in p["atom_events"])),
+                "fragment_events":dict(Counter(e["kind"] for x in rs for p in
+                    x["receipt"]["phases"] for e in p["fragment_events"]))}
+    return {"profile":"E21-public-transition-and-chain-v3","total":group(rows),
             "by_arm":{a:group([x for x in rows if x["arm"]==a]) for a in protocol.ARMS},
             "rows_reconciled":len(rows),"retained_e1_hashes_verified":len(rows),
             "complete_candidate_chains":completed_chains,

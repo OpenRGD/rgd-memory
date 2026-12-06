@@ -18,7 +18,8 @@ from . import mem_chr_01d5b4c4e2_legacy as old
 from .mem_chr_01d5b4c4e2_meter import current, size
 from .mem_chr_01d5b4c4e21_meter import EnvelopeMeter, exact, array
 from .mem_chr_01d5b4c4e21_fragments import (parse_array,splice_review,
-    episode_ordinal,SupportView,plan_artifact)
+    episode_ordinal,SupportView,plan_artifact,stream_hash)
+from .mem_chr_01d5b4c4e21_canon import canonical,join_fragments
 
 LAB_CAP=e2.LAB_CAP
 PHASES_INIT=e2.PHASES_INIT
@@ -39,7 +40,7 @@ class Journal(e2.Journal):
 
     def receipt(self,prior,result,plan):
         r=super().receipt(prior,result,plan)
-        r["profile"]="UP1-E21-phase-ledger-v2"
+        r["profile"]="UP1-E21-phase-ledger-v3"
         r["qualified_envelope_reuse"]=True
         r["unmetered_or_uncertified"]+=["owned_object_heap_and_static_tariff_bounds"]
         return r
@@ -72,6 +73,7 @@ def _open_prior(raw,j):
     packed=mc.sequence(lessons[1],length=11)
     batches=lessons[2]
     cycle=mc.integer(packed[4],0,12)
+    m.generation=cycle
     # A canonical subarray cannot exceed its containing canonical raw bytes.
     # Only large non-lab inputs need explicit subarray sizing.
     for obj,limit in ((stats,sc.MAX_ENVELOPE),(lessons,ml.MAX_ENVELOPE),
@@ -169,7 +171,7 @@ def _pack_context(s,j,name):
     m.reserve(mc.MAX_COMPACT)
     packed=mc.pack(s)
     _inverse_constructed(s,packed)
-    raw=mc.wire(packed)
+    raw=canonical(packed)
     require(len(raw)<=mc.MAX_COMPACT,"compact byte bound")
     m.own(name+"_tree",len(raw),s["cycle"])
     j.bytes(name,raw)
@@ -220,7 +222,7 @@ def _proposal(s,packed,raw,artifact,j):
                            "shuffled":False,"assignments":rebuilt}),
             "review inverse")
     prefit_raw=splice_review(raw,s["last_review_cycle"],cut,
-                             mc.wire([cut,False,review_rows]))
+                             canonical([cut,False,review_rows]))
     m.own("prefit_tree",len(prefit_raw),cut)
     j.bytes("prefit_MC1",prefit_raw)
     origin=j.active["artifacts"]["prefit_MC1"]["sha256"]
@@ -313,12 +315,14 @@ def _lessons(prior,batches,s,prefit,j):
 def _lesson_bytes(s,compact,batches,j):
     m=j.m
     m.model("ml.seal")
-    rows=mc.wire(batches)
+    rows=canonical(batches)
     m.own("lesson_rows_tree",len(rows),s["cycle"])
-    raw=array((b'"ML1"',compact,rows),ml.MAX_ENVELOPE)
-    j.bytes("ML1",raw)
-    return raw
-
+    m.own("lesson_rows_bytes",len(rows),s["cycle"])
+    parts=(b'["ML1",',compact,b",",rows,b"]")
+    artifact=stream_hash(parts,"ML1_LAYER")
+    require(artifact["bytes"]<=ml.MAX_ENVELOPE,"lesson byte bound")
+    j.active["artifacts"]["ML1"]=artifact
+    return parts
 
 def _statistics(prior,s,codes,packet,lesson,j):
     m=j.m
@@ -336,11 +340,14 @@ def _statistics(prior,s,codes,packet,lesson,j):
         require(s["cycle"]==0 and codes=="","initial statistics")
     sc.check_codes(s,codes)
     m.model("sc.seal")
-    raw=array((b'"SC1"',lesson,mc.wire(codes)),sc.MAX_ENVELOPE)
-    j.bytes("SC1",raw)
-    h=j.active["artifacts"]["SC1"]["sha256"]
+    signal_bytes=canonical(codes)
+    m.own("statistics_codes_bytes",len(signal_bytes),s["cycle"])
+    parts=(b'["SC1",',*lesson,b",",signal_bytes,b"]")
+    artifact=stream_hash(parts,"SC1_LAYER")
+    require(artifact["bytes"]<=sc.MAX_ENVELOPE,"statistics byte bound")
+    j.active["artifacts"]["SC1"]=artifact
     m.mark("STATS_QUALIFIED",s["cycle"])
-    return codes,raw,h
+    return codes,parts,artifact["sha256"]
 
 
 def _plan(s,batches,statuses,codes,stats_hash,j):
@@ -390,7 +397,7 @@ def _plan(s,batches,statuses,codes,stats_hash,j):
 def _finish(j,prior,s,stats,plan):
     with j.phase("COMMIT"):
         j.m.model("up.pack")
-        out=array((b'"UP1"',stats),e2.MAX_ENVELOPE)
+        out=join_fragments((b'["UP1",',*stats,b"]"),e2.MAX_ENVELOPE)
         j.bytes("candidate_UP1",out)
         require(len(out)<=j.m.cap,"CAPACITY_REQUIRES_E3")
         j.m.charge(write_byte=len(out))
@@ -450,6 +457,7 @@ def step(prior,packet,capacity=LAB_CAP,*,work_limit=100000):
             eligible,_=old.validate_packet(s,p,j.m)
         with j.phase("INGEST"):
             j.m.mark("INVALIDATE_PRIOR",s["cycle"])
+            j.m.generation=p["cycle"]
             j.m.own("current_expanded",EXPANDED_BOUND,p["cycle"])
             t=old.ingest(s,p,eligible,j.m)
             packed,compact=_pack_context(t,j,"ingested_MC1")
