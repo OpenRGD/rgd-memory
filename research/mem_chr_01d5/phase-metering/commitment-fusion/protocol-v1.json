@@ -1,0 +1,33 @@
+{
+  "profile": "E24-fusion-public-remediation-v1",
+  "parent": "241d11d729d6c8db17cd7e2b234396ce01fd8a57",
+  "baseline_execution_head": "be3c3e665c078c5c43f5ea2c29d44c83a1dc37e4",
+  "diagnostic_execution_head": "99c9015eaabcf9129564cb5fe901a20d23f596ca",
+  "diagnostic_artifact": {
+    "run": 47642206707,
+    "id": 15984003395,
+    "gzip_sha256": "e7b364800335efda9384d7e80075c4cd8845b2fe103be809353279bd7c029cfc",
+    "raw_sha256": "d384eeeef33d195c1b6da29e2076e24a3d5865a88c67b3a0fdc2635df1029ec6"
+  },
+  "worst": {
+    "life": "l2e7c198cf60aacc0c395e1f3a7639c94",
+    "arm": "M2",
+    "cycle": 12,
+    "baseline_work": 147156,
+    "required_reduction": 47156
+  },
+  "operational_limits": {
+    "work": 100000,
+    "scratch": 65536,
+    "capacity": 4096
+  },
+  "hypothesis": "Eliminate repeated scoped alias construction and inverse passes on a typed exact owned context, reuse qualified review-delta witness, emit fixed-schema lesson/plan records in one scan, defer nested envelope materialization; retain exact state, plan, support and phase artifact hashes",
+  "inventory": {
+    "rows": 4160,
+    "actual_chains": 320,
+    "baseline_diagnostics": 262
+  },
+  "acceptance": "all 4160 READY and 320 actual complete chains, exact E1 state/plan bytes and hashes, no unexpected HOLD, prior tariff entries unchanged",
+  "resource_conformance": false,
+  "comparative_execution_allowed": false
+}
