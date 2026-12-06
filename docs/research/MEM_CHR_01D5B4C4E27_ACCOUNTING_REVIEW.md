@@ -74,3 +74,7 @@ score, held-out cohort, allocation, recovery, merge, freeze or deployment.
 ## Export correction
 
 Initial run [47668516630](https://github.com/OpenRGD/rgd-memory/actions/runs/47668516630) at 66de612aba7ea7564f877b46d1638d0cc92eb963: both unit jobs passed (389 methods), public-diagnostic failed at summary assembly with KeyError source_execution_head (manifest field selected_execution_head). No complete artifact was published, so no result is accepted from that run. Correct only the export field reference, preserve source/tariff/diagnostic and acceptance semantics, and rerun.
+
+## Review result
+
+[Findings and prospective resource decision](MEM_CHR_01D5B4C4E27_FINDINGS.md). Declared arithmetic and residual characterization PASS; complete operational acceptance, physical calibration and independent external review remain HOLD.

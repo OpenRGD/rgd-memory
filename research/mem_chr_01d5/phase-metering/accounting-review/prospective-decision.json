@@ -1,0 +1,46 @@
+{
+  "profile": "E27-prospective-decision-v1",
+  "selected_operational_execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+  "selected_operational_run": 47662504822,
+  "review_execution_head": "3c5c42ab514c4171b1de7a87bcaf98c7a9630456",
+  "review_run": 47668658562,
+  "operational_work_limit": 100000,
+  "logical_scratch_limit": 65536,
+  "lab_capacity": 4096,
+  "observed_operational": {
+    "rows": 4160,
+    "ready": 4152,
+    "holds": 8,
+    "complete_chains": 312,
+    "total_chains": 320
+  },
+  "declared_arithmetic": "PASS",
+  "exact_hash_inventory": "PASS",
+  "commit_prediction": "PASS",
+  "historical_tariff_identity": "PASS",
+  "diagnostic_nonaccepting_boundary": "PASS",
+  "full_primitive_coverage": "HOLD",
+  "target_hardware_measurement": "NOT_RUN",
+  "external_independent_review": "HOLD",
+  "physical_resource_equivalence": "HOLD",
+  "comparative_execution": "HOLD",
+  "E3": "HOLD",
+  "current_budget_change": false,
+  "proposed_budget": null,
+  "reviewed_options": [
+    {
+      "id": "A",
+      "decision": "Keep current hard engineering cap and seek one common structural remediation; no further blind local codec iterations",
+      "authorized": false,
+      "requires": "measured and independently reviewed common reduction on all 4160 rows, 320 actual chains, exact digests and limits"
+    },
+    {
+      "id": "B",
+      "decision": "Prospectively calibrate common resource envelope and propose a new protocol version only if supported by physical evidence",
+      "recommended": true,
+      "authorized": false,
+      "requires": "target hardware data, predeclared resource objectives and calibration split, review of tariff semantics and coverage, owner and independent scientific/resource/security approval, new versioned protocol and rerun full public matrix without deleting original failures"
+    }
+  ],
+  "next_increment": "MEM-CHR-01D.5B.4C.4E.2.8 — Target Hardware Calibration & Prospective Budget Decision"
+}
