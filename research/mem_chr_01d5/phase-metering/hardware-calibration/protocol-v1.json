@@ -1,0 +1,82 @@
+{
+  "profile": "E28-target-calibration-v1",
+  "parent": "f51d167b36af3086777821ec3d9f5a8dc58354ca",
+  "operational_execution_head": "1523f5c93112e9717fa028a5a5773a5561617f17",
+  "review_execution_head": "3c5c42ab514c4171b1de7a87bcaf98c7a9630456",
+  "operational_limits": {
+    "work": 100000,
+    "logical_scratch": 65536,
+    "capacity": 4096
+  },
+  "diagnostic_work_limit": 250000,
+  "public_inventory": {
+    "lives": 64,
+    "strata": 8,
+    "arms": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "cycles": [
+      1,
+      4,
+      7,
+      8,
+      12
+    ],
+    "calibration_lives": 32,
+    "validation_lives": 32,
+    "rows_per_split": 800,
+    "smoke_rows": 40
+  },
+  "split": {
+    "scope": "Life, within each public stratum",
+    "order": "ascending SHA256 of ASCII 'E28-HARDWARE-V1|'+Life, tie by Life",
+    "calibration": "first four of eight",
+    "validation": "last four of eight",
+    "smoke": "first calibration Life of each stratum, cycle 12, all five arms",
+    "residual_outcome_used": false
+  },
+  "measurements": {
+    "fresh_worker_per_row": true,
+    "cold_first_call": true,
+    "warmup_after_cold": 1,
+    "warm_samples": 5,
+    "trace_separate": true,
+    "phase_profile_separate": true,
+    "attributed_observer_separate": true,
+    "serial": true,
+    "default_nice": 10,
+    "intercase_sleep_ms": 25,
+    "worker_cpu_limit_seconds": 5,
+    "worker_address_space_limit_bytes": 268435456,
+    "worker_wall_deadline_seconds": 20
+  },
+  "candidate_objectives": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "scope": "standalone asynchronous derived-memory research worker, NOT robot motion deadline",
+    "nominal_updates_per_second": 5,
+    "mean_cpu_ms_at_most": 20,
+    "warm_wall_p95_ms_at_most": 50,
+    "plain_worker_peak_rss_bytes_at_most": 67108864,
+    "rationale": "5 updates/s times 20ms mean CPU/update is 10% of one core; 50ms leaves 150ms of a 200ms illustrative period. RSS includes interpreter and ledger. Owner must confirm workload and concurrency before adopting."
+  },
+  "fit": {
+    "method": "nonnegative affine least squares on calibration per-row median CPU ns vs declared full work, no validation use",
+    "coverage": "calibration maximum positive ratio observed/predicted, descriptive only; frozen before validation",
+    "validation": "report errors, underprediction, per-arm/stratum results, no automatic ceiling selection"
+  },
+  "energy": "availability only; no process attribution or energy certification",
+  "gates": {
+    "target_measurements": false,
+    "approved_objectives": false,
+    "external_review": false,
+    "full_primitive_coverage": false,
+    "physical_equivalence": false,
+    "budget_change": false,
+    "E3": false,
+    "comparative_execution": false
+  }
+}
