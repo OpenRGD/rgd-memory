@@ -30,8 +30,9 @@ def main():
     raw=(a.calibration/"rows.json.gz").read_bytes()
     decoded=gzip.decompress(raw)
     parts=json.loads((a.calibration/"split.json").read_text())
-    need(s["profile"]=="E28-hardware-measurement-v1" and s["split"]=="calibration" and
-         s["measurement_complete"] is True and s["rows"]==s["complete"]==800 and
+    need(s["profile"]=="E28-hardware-measurement-v2" and s["split"]=="calibration" and
+         s["measurement_complete"] is True and s["primary_clock_quality_pass"] is True and
+         s["rows"]==s["complete"]==800 and
          s["target_hardware_match"] is True and
          m["summary_sha256"]==sha(sraw) and m["rows_gzip_sha256"]==sha(raw) and
          m["rows_raw_sha256"]==sha(decoded) and s["split_sha256"]==sha(wire(parts)) and
@@ -46,7 +47,8 @@ def main():
     lock={"profile":"E28-validation-lock-v1","calibration_summary_sha256":sha(sraw),
           "calibration_rows_sha256":sha(raw),"model":model,"split_sha256":s["split_sha256"],
           "measurement_head":s["execution_head"],"environment_identity":s["environment_identity"],
-          "review_reference":a.review_reference}
+          "worker_schedule":s["worker_schedule"],"protocol_sha256":s["protocol_sha256"],
+          "tariff_sha256":s["tariff_sha256"],"review_reference":a.review_reference}
     with a.out.open("x") as f:
         json.dump(lock,f,sort_keys=True,indent=2);f.write("\n")
     print("Frozen validation lock SHA256:",sha(a.out.read_bytes()))

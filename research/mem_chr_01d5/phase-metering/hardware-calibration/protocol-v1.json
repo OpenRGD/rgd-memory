@@ -52,7 +52,13 @@
     "intercase_sleep_ms": 25,
     "worker_cpu_limit_seconds": 5,
     "worker_address_space_limit_bytes": 268435456,
-    "worker_wall_deadline_seconds": 20
+    "worker_wall_deadline_seconds": 20,
+    "primary_cpu_clock": "thread_time_ns, single thread verified by parent",
+    "secondary_cpu_clock": "process_time_ns retained, not used in fit",
+    "primary_clock_tolerance": "max(100000 ns, 4x maximum thread/wall clock resolution)",
+    "clock_quality_gate": "No fit or validation result if any primary cold/warm sample exceeds enclosed wall plus tolerance.",
+    "process_memory": "parent /proc/<worker pid>/status VmHWM and VmRSS at blocked bootstrap, after plain, after trace and after all; require Threads=1, monotone HWM; retain getrusage separately as potentially inherited",
+    "calibration_requires_same_environment_smoke": true
   },
   "candidate_objectives": {
     "status": "PROPOSED_NOT_APPROVED",
@@ -64,9 +70,18 @@
     "rationale": "5 updates/s times 20ms mean CPU/update is 10% of one core; 50ms leaves 150ms of a 200ms illustrative period. RSS includes interpreter and ledger. Owner must confirm workload and concurrency before adopting."
   },
   "fit": {
-    "method": "nonnegative affine least squares on calibration per-row median CPU ns vs declared full work, no validation use",
+    "method": "nonnegative affine least squares on calibration per-row median thread CPU ns vs declared full work, no validation use",
     "coverage": "calibration maximum positive ratio observed/predicted, descriptive only; frozen before validation",
-    "validation": "report errors, underprediction, per-arm/stratum results, no automatic ceiling selection"
+    "validation": "report errors, underprediction, per-arm/stratum results, no automatic ceiling selection",
+    "validation_lock_pins": [
+      "calibration summary and rows hashes",
+      "split",
+      "execution head",
+      "environment identity",
+      "worker scheduling",
+      "protocol and tariff hashes",
+      "review reference"
+    ]
   },
   "energy": "availability only; no process attribution or energy certification",
   "gates": {

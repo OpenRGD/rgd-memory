@@ -26,7 +26,7 @@ class HardwareCalibrationTests(unittest.TestCase):
             self.assertEqual(len(row["validation"]),4)
 
     def test_fit_and_validation_without_refit(self):
-        rows=[{"split":"calibration","status":"COMPLETE","arm":p.ARMS[i%5],
+        rows=[{"split":"calibration","status":"COMPLETE","clock_quality":{"valid":True},"arm":p.ARMS[i%5],
                "stratum":str(i%8),"measurement":{"report":{"full_work":100+i},
                           "warm_cpu_median_ns":1000+5*(100+i)}} for i in range(800)]
         model=p.fit(rows)
@@ -54,3 +54,9 @@ class HardwareCalibrationTests(unittest.TestCase):
         self.assertEqual(p.describe(list(range(1,101)))["p95"],95)
         self.assertEqual(p.describe(list(range(1,101)))["p99"],99)
         self.assertIsNone(p.describe([]))
+
+
+    def test_fit_rejects_clock_invalid(self):
+        rows=[{"split":"calibration","status":"COMPLETE","clock_quality":{"valid":False}}]*800
+        with self.assertRaises(ValueError):
+            p.fit(rows)

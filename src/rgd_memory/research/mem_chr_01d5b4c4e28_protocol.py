@@ -58,7 +58,8 @@ def fit(rows):
     confidence bound. Validation cannot alter these parameters.
     """
     need(len(rows)==800 and all(r["split"]=="calibration" and
-         r["status"]=="COMPLETE" for r in rows),"complete calibration required")
+         r["status"]=="COMPLETE" and r.get("clock_quality",{}).get("valid") is True
+         for r in rows),"complete clock-valid calibration required")
     x,y=zip(*(point(r) for r in rows))
     need(all(v>0 for v in x+y),"positive observations")
     mx,my=statistics.mean(x),statistics.mean(y)

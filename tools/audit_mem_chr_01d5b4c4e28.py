@@ -107,6 +107,23 @@ def stage(folder,head):
     return pins
 
 
+def process_status(pid):
+    """Linux post-exec address-space highwater, read while child is blocked."""
+    fields={}
+    for line in Path("/proc",str(pid),"status").read_text().splitlines():
+        if line.startswith(("VmHWM:","VmRSS:","Threads:")):
+            key,value=line.split(":",1)
+            parts=value.split()
+            if key=="Threads":
+                fields["threads"]=int(parts[0])
+            else:
+                NEED(len(parts)==2 and parts[1]=="kB","proc memory units")
+                fields["vm_hwm_bytes" if key=="VmHWM" else "vm_rss_bytes"]=int(parts[0])*1024
+    NEED(set(fields)=={"threads","vm_hwm_bytes","vm_rss_bytes"} and fields["threads"]==1 and
+         0<fields["vm_rss_bytes"]<=fields["vm_hwm_bytes"],"worker process snapshot")
+    return fields
+
+
 def exchange(folder,request,cpu,nice):
     """Bounded two-frame IPC, deadline and clean worker exit required."""
     start=time.perf_counter_ns()
@@ -147,13 +164,31 @@ def exchange(folder,request,cpu,nice):
                  (cpu<0 or hello["affinity"]==[cpu]) and hello["nice"]>=nice,
                  "worker isolation handshake")
             bootstrap=time.perf_counter_ns()-start
-            data=memoryview(frame(request))
-            while data:
-                ready(outfd,selectors.EVENT_WRITE)
-                size=os.write(outfd,data)
-                NEED(size>0,"worker write")
-                data=data[size:]
+            snapshots={"bootstrap":process_status(proc.pid)}
+            def send_message(message):
+                data=memoryview(frame(message))
+                while data:
+                    ready(outfd,selectors.EVENT_WRITE)
+                    size=os.write(outfd,data)
+                    NEED(size>0,"worker write")
+                    data=data[size:]
+            send_message(request)
             reply=recv()
+            stages=("after_plain","after_trace","after_all")
+            index=0
+            while reply.get("kind")=="checkpoint":
+                NEED(request["mode"]=="measure" and index<len(stages) and
+                     set(reply)=={"kind","stage"} and reply["stage"]==stages[index],
+                     "checkpoint sequence")
+                name=stages[index]
+                snapshots[name]=process_status(proc.pid)
+                send_message({"kind":"ack","stage":name})
+                index+=1
+                reply=recv()
+            if reply.get("kind")=="result" and request["mode"]=="measure" and \
+                    reply["result"]["measurement_status"]=="COMPLETE":
+                NEED(index==3,"complete memory checkpoints")
+            NEED(index<=3,"checkpoint inventory")
             if reply.get("kind")=="fault":
                 raise ValueError("worker: "+reply.get("error_type","fault")+" "+reply.get("detail",""))
             NEED(set(reply)=={"kind","result"} and reply["kind"]=="result","worker result")
@@ -162,7 +197,8 @@ def exchange(folder,request,cpu,nice):
             NEED(os.read(infd,1)==b"","extra worker output")
             return reply["result"],{"bootstrap_wall_ns":bootstrap,
                 "whole_process_wall_ns":time.perf_counter_ns()-start,
-                "worker_affinity":hello["affinity"],"worker_nice":hello["nice"]}
+                "worker_affinity":hello["affinity"],"worker_nice":hello["nice"],
+                "clocks":hello["clocks"],"process_snapshots":snapshots}
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -203,7 +239,7 @@ def environment():
             "energy_sensor_availability":sensors,"energy_measured":False}
 
 
-def verify_report(result,expected,spec):
+def verify_report(result,expected,spec,process):
     r=result["report"]
     NEED(not any(r[k] for k in ("accepted_state","chain_continuation","policy_consumption",
            "allocation_executed","recovery_executed","source_attempts","source_bytes",
@@ -227,7 +263,34 @@ def verify_report(result,expected,spec):
     NEED(result["usage_before"]["peak_rss_bytes"]<=result["usage_after_plain"]["peak_rss_bytes"]
          <=result["usage_after_trace"]["peak_rss_bytes"]<=result["usage_after_all"]["peak_rss_bytes"],
          "process peak monotonic")
+    snapshots=process["process_snapshots"]
+    NEED(set(snapshots)=={"bootstrap","after_plain","after_trace","after_all"} and
+         all(s["threads"]==1 for s in snapshots.values()),"single-thread process snapshots")
+    hwm=[snapshots[k]["vm_hwm_bytes"] for k in ("bootstrap","after_plain","after_trace","after_all")]
+    NEED(hwm==sorted(hwm),"post-exec RSS highwater monotonic")
     return True
+
+
+def clock_quality(result,process):
+    c=process["clocks"]
+    NEED(set(c)=={"perf_counter","process_time","thread_time"} and
+         all(v["monotonic"] is True and type(v["resolution_ns"]) is int and
+             v["resolution_ns"]>0 for v in c.values()),"clock metadata")
+    # Primary single-thread CPU interval is contained inside wall time.
+    # Allow timestamp/clock-resolution noise, but do not use a primary
+    # inconsistent sample in a calibration fit. Preserve process-clock
+    # anomalies separately; do not silently clamp or discard samples.
+    tol=max(100000,4*max(c[k]["resolution_ns"] for k in ("thread_time","perf_counter")))
+    samples=[result["cold"],*result["warm"]]
+    NEED(all(type(s["cpu_ns"]) is int and s["cpu_ns"]>0 and
+             type(s["process_cpu_ns"]) is int and s["process_cpu_ns"]>0 for s in samples),
+         "raw CPU sample domain")
+    bad=sum(s["cpu_ns"]>s["wall_ns"]+tol for s in samples)
+    process_bad=sum(s["process_cpu_ns"]>s["wall_ns"]+tol for s in samples)
+    divergence=sum(abs(s["process_cpu_ns"]-s["cpu_ns"])>tol for s in samples)
+    return {"primary":"thread_time_ns","tolerance_ns":tol,"samples":len(samples),
+            "primary_over_wall":bad,"process_over_wall":process_bad,
+            "process_thread_divergence":divergence,"valid":bad==0}
 
 
 def cases(lives,partitions,mode):
@@ -268,7 +331,12 @@ def summarize(rows,mode):
                 "warm_wall_median_ns":protocol.describe([x["warm_wall_median_ns"] for x in m]),
                 "all_warm_cpu_ns":protocol.describe([s["cpu_ns"] for x in m for s in x["warm"]]),
                 "all_warm_wall_ns":protocol.describe([s["wall_ns"] for x in m for s in x["warm"]]),
-                "plain_process_peak_rss_bytes":protocol.describe([x["usage_after_plain"]["peak_rss_bytes"] for x in m]),
+                "plain_process_peak_rss_bytes":protocol.describe([r["process"]["process_snapshots"]["after_plain"]["vm_hwm_bytes"] for r in rs]),
+                "bootstrap_process_rss_bytes":protocol.describe([r["process"]["process_snapshots"]["bootstrap"]["vm_rss_bytes"] for r in rs]),
+                "plain_rusage_peak_bytes_secondary":protocol.describe([x["usage_after_plain"]["peak_rss_bytes"] for x in m]),
+                "primary_clock_inconsistent_samples":sum(r["clock_quality"]["primary_over_wall"] for r in rs),
+                "secondary_process_clock_inconsistent_samples":sum(r["clock_quality"]["process_over_wall"] for r in rs),
+                "process_thread_divergent_samples":sum(r["clock_quality"]["process_thread_divergence"] for r in rs),
                 "traced_python_peak_bytes":protocol.describe([x["python_traced_peak_bytes"] for x in m]),
                 "logical_scratch_bytes":protocol.describe([x["report"]["scratch_highwater"] for x in m]),
                 "bootstrap_wall_ns":protocol.describe([r["process"]["bootstrap_wall_ns"] for r in rs]),
@@ -280,16 +348,18 @@ def summarize(rows,mode):
                         for c in sorted({r["cycle"] for r in ok})}}
 
 
-def validation_model(path,partitions,host,head):
+def validation_model(path,partitions,host,head,schedule):
     """Freeze is a custody pin, not authentication of reviewer signatures."""
     lock=json.loads(path.read_text())
     NEED(set(lock)=={"profile","calibration_summary_sha256","calibration_rows_sha256",
                     "model","split_sha256","measurement_head","environment_identity",
-                    "review_reference"} and lock["profile"]=="E28-validation-lock-v1" and
+                    "review_reference","worker_schedule","protocol_sha256","tariff_sha256"} and lock["profile"]=="E28-validation-lock-v1" and
          type(lock["review_reference"]) is str and bool(lock["review_reference"].strip()),
          "prospective review lock")
     NEED(lock["split_sha256"]==sha(wire(partitions)) and lock["measurement_head"]==head and
-         lock["environment_identity"]==identity(host),"locked environment/split/source")
+         lock["environment_identity"]==identity(host) and lock["worker_schedule"]==schedule and
+         lock["protocol_sha256"]==sha((ROOT/PROTOCOL).read_bytes()) and
+         lock["tariff_sha256"]==sha((ROOT/ledger.SPEC).read_bytes()),"locked environment/split/source/schedule")
     NEED(all(ledger.digest(lock[k]) for k in ("calibration_summary_sha256","calibration_rows_sha256")),
          "calibration archive pins")
     return lock
@@ -300,6 +370,30 @@ def identity(host):
                                 "visible_cpu_count","affinity")}
 
 
+def verify_smoke(directory,parts,host,head,schedule):
+    sraw=(directory/"summary.json").read_bytes()
+    s=json.loads(sraw)
+    m=json.loads((directory/"manifest.json").read_text())
+    packed=(directory/"rows.json.gz").read_bytes()
+    raw=gzip.decompress(packed)
+    NEED(s["profile"]=="E28-hardware-measurement-v2" and s["split"]=="smoke" and
+         s["complete"]==s["rows"]==40 and s["measurement_complete"] is True and
+         s["primary_clock_quality_pass"] is True and
+         s["execution_head"]==head and s["environment_identity"]==identity(host) and
+         s["worker_schedule"]==schedule and s["split_sha256"]==sha(wire(parts)) and
+         s["protocol_sha256"]==sha((ROOT/PROTOCOL).read_bytes()) and
+         s["tariff_sha256"]==sha((ROOT/ledger.SPEC).read_bytes()) and
+         m["summary_sha256"]==sha(sraw) and m["rows_gzip_sha256"]==sha(packed) and
+         m["rows_raw_sha256"]==sha(raw) and s["rows_gzip_sha256"]==sha(packed) and
+         s["rows_raw_sha256"]==sha(raw),"same-environment smoke gate")
+    rows=json.loads(raw)
+    NEED(len(rows)==40 and {(r["life"],r["arm"],r["cycle"]) for r in rows}==
+         set(protocol.inventory(parts,"smoke")) and
+         all(r["status"]=="COMPLETE" and r["clock_quality"]["valid"] is True for r in rows),
+         "smoke inventory")
+    return sha(sraw)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split",choices=("smoke","calibration","validation"),required=True)
@@ -307,6 +401,7 @@ def main():
     parser.add_argument("--cpu",type=int,default=-1,help="optional worker-only CPU, default inherited")
     parser.add_argument("--nice",type=int,default=10)
     parser.add_argument("--validation-lock",type=Path)
+    parser.add_argument("--smoke-dir",type=Path,help="required same-environment smoke archive for calibration")
     args=parser.parse_args()
     NEED(sys.platform=="linux" and platform.machine()=="x86_64" and
          sys.version_info>=(3,10) and 0<=args.nice<=19 and
@@ -319,10 +414,17 @@ def main():
     parts=protocol.split(lives)
     selected=protocol.inventory(parts,args.split)
     NEED(len(selected)==len(set(selected))==(40 if args.split=="smoke" else 800),"sample inventory")
+    schedule={"cpu":args.cpu,"nice":args.nice,"intercase_sleep_ms":25}
+    smoke_sha=None
     lock=None
+    if args.split=="calibration":
+        NEED(args.smoke_dir is not None,"calibration requires a complete same-environment smoke archive")
+        smoke_sha=verify_smoke(args.smoke_dir,parts,host,head,schedule)
+    else:
+        NEED(args.smoke_dir is None,"unexpected smoke directory")
     if args.split=="validation":
         NEED(args.validation_lock is not None,"validation requires reviewed prospective lock")
-        lock=validation_model(args.validation_lock,parts,host,head)
+        lock=validation_model(args.validation_lock,parts,host,head,schedule)
     else:
         NEED(args.validation_lock is None,"unexpected validation lock")
     spec,_=ledger.load_spec(ROOT)
@@ -343,7 +445,9 @@ def main():
                               "packet":packet.decode("ascii")},args.cpu,args.nice)
                     row["measurement"]=result
                     row["process"]=process
-                    row["status"]="COMPLETE" if verify_report(result,expected,spec) else "CENSORED_OR_FAULT"
+                    row["status"]="COMPLETE" if verify_report(result,expected,spec,process) else "CENSORED_OR_FAULT"
+                    if row["status"]=="COMPLETE":
+                        row["clock_quality"]=clock_quality(result,process)
                 except (ValueError,TimeoutError,OSError,subprocess.SubprocessError) as exc:
                     row["status"]="FAULT"
                     row["error_type"]=type(exc).__name__
@@ -362,24 +466,27 @@ def main():
     (out/"rows.json.gz").write_bytes(packed)
     summary=summarize(rows,args.split)
     complete=summary["complete"]==len(rows)
-    summary.update(profile="E28-hardware-measurement-v1",execution_head=head,
+    clock_pass=complete and all(r["clock_quality"]["valid"] is True for r in rows)
+    summary.update(profile="E28-hardware-measurement-v2",execution_head=head,
                    operational_source="1523f5c93112e9717fa028a5a5773a5561617f17",
                    review_parent=PARENT,protocol_sha256=sha((ROOT/PROTOCOL).read_bytes()),
                    tariff_sha256=sha((ROOT/ledger.SPEC).read_bytes()),split_sha256=sha(wire(parts)),
                    rows_raw_sha256=sha(raw),rows_gzip_sha256=sha(packed),rows_raw_bytes=len(raw),
                    rows_gzip_bytes=len(packed),environment_before=host,environment_after=environment(),
                    environment_identity=identity(host),staged_blobs=pins,isolation_probe=probe,
-                   worker_cpu=args.cpu,worker_nice=args.nice,measurement_complete=complete,
+                   worker_cpu=args.cpu,worker_nice=args.nice,worker_schedule=schedule,measurement_complete=complete,
+                   primary_clock_quality_pass=clock_pass,primary_cpu_clock="thread_time_ns",
+                   calibration_smoke_summary_sha256=smoke_sha,
                    target_hardware_match=("N150" in host["cpu_model"]),
                    target_hardware_identity_attested=False,calibration_validated=False,
                    energy_measured=False,physical_resource_equivalence=False,
                    full_primitive_coverage=False,external_review=False,operational_budget_changed=False,
                    proposed_operational_work_limit=None,comparative_execution_allowed=False,E3_allowed=False)
-    if complete and args.split=="calibration":
+    if clock_pass and args.split=="calibration":
         model=protocol.fit(rows)
         summary["calibration_fit"]=model
         summary["calibration_fit_diagnostic"]=protocol.evaluate(rows,model)
-    elif complete and args.split=="validation":
+    elif clock_pass and args.split=="validation":
         summary["validation_lock_sha256"]=sha(args.validation_lock.read_bytes())
         summary["frozen_model_evaluation"]=protocol.evaluate(rows,lock["model"])
     summary_raw=(json.dumps(summary,sort_keys=True,indent=2)+"\n").encode()
@@ -392,7 +499,7 @@ def main():
     print("E28_SUMMARY",json.dumps({k:v for k,v in summary.items() if k not in
           ("staged_blobs","environment_after","by_cycle","calibration_fit_diagnostic",
            "frozen_model_evaluation")},sort_keys=True),flush=True)
-    return 0 if complete else 2
+    return 0 if clock_pass else 2
 
 
 if __name__=="__main__":

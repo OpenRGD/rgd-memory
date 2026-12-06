@@ -102,3 +102,14 @@ Example (from checkout root):
 After review (not now), generate a lock with
 tools/freeze_mem_chr_01d5b4c4e28.py and use --split validation
 --validation-lock <lock>. No approval inferred from the runner's output.
+
+## Commissioning correction before target measurement
+
+Initial run [47673906757](https://github.com/OpenRGD/rgd-memory/actions/runs/47673906757), exact 30f8bd482d05a01396c7d9286c4f8fa1230fccf4: 393 tests normal/-O, 40/40 complete smoke diagnostic rows and all eight sandbox checks. The independent downloaded archive has 74/200 warm process-CPU intervals above enclosed wall time; getrusage peak RSS is identical 125763584 B before and after the plain calls across all 40 workers. These are measurement-quality warnings, not operational resource findings. A Linux fork/exec inherited highwater or clock accounting issue cannot be excluded. Retain the entire first artifact and do not use it as calibration. No target data has been collected.
+
+V2 measures thread CPU as primary (single thread verified), process CPU as secondary, with clock implementation/resolution and an explicit enclosed-wall tolerance. Invalid primary samples block fitting and validation, never dropped or clamped. The parent samples post-exec VmHWM/VmRSS from /proc at IPC pauses before any measurement, after plain, after trace and after all instruments. This is the primary process RSS measure; getrusage remains secondary. Checkpoint IPC is outside timed intervals. Calibration requires a complete, clock-valid same-environment smoke archive. The validation lock binds worker scheduling, protocol and tariff hash in addition to prior pins. No algorithm, tariff, sample split or candidate objective changed. Supersede the target commands above with:
+
+    python3 tools/audit_mem_chr_01d5b4c4e28.py --split smoke --out "$HOME/rgd-memory-e28-smoke"
+    python3 tools/audit_mem_chr_01d5b4c4e28.py --split calibration --smoke-dir "$HOME/rgd-memory-e28-smoke" --out "$HOME/rgd-memory-e28-calibration"
+
+Use the same detached execution commit and worker scheduling for both. Validation only after review and a frozen lock.

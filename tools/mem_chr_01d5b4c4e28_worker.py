@@ -105,10 +105,12 @@ def same(plain,other):
 def timed(fn,prior,packet):
     w=time.perf_counter_ns()
     c=time.process_time_ns()
+    thread=time.thread_time_ns()
     report=fn(prior,packet).report
-    cpu=time.process_time_ns()-c
+    thread_cpu=time.thread_time_ns()-thread
+    process_cpu=time.process_time_ns()-c
     wall=time.perf_counter_ns()-w
-    return report,{"cpu_ns":cpu,"wall_ns":wall}
+    return report,{"cpu_ns":thread_cpu,"process_cpu_ns":process_cpu,"wall_ns":wall}
 
 
 def phase_sample(prior,packet):
@@ -121,11 +123,12 @@ def phase_sample(prior,packet):
         nonlocal active
         if frame.f_code is begin and event=="call":
             need(active is None,"profile nested phase")
-            active=(frame.f_locals["name"],time.process_time_ns(),time.perf_counter_ns())
+            active=(frame.f_locals["name"],time.thread_time_ns(),time.process_time_ns(),time.perf_counter_ns())
         elif frame.f_code is end and event=="return":
             need(active is not None,"profile unmatched phase")
-            phases.append({"phase":active[0],"cpu_ns":time.process_time_ns()-active[1],
-                           "wall_ns":time.perf_counter_ns()-active[2]})
+            phases.append({"phase":active[0],"cpu_ns":time.thread_time_ns()-active[1],
+                           "process_cpu_ns":time.process_time_ns()-active[2],
+                           "wall_ns":time.perf_counter_ns()-active[3]})
             active=None
     sys.setprofile(profile)
     try:
@@ -135,6 +138,21 @@ def phase_sample(prior,packet):
     need(active is None and [p["phase"] for p in phases]==[p["phase"] for p in report["phases"]],
          "profile phase inventory")
     return report,elapsed,phases
+
+
+def checkpoint(stage):
+    # The worker is blocked on the existing IPC channel; the parent reads
+    # only this disposable process's /proc status, outside timing windows.
+    send(1,{"kind":"checkpoint","stage":stage})
+    need(receive(0)=={"kind":"ack","stage":stage},"checkpoint ack")
+
+
+def clocks():
+    import math
+    return {k:{"implementation":time.get_clock_info(k).implementation,
+               "resolution_ns":max(1,math.ceil(time.get_clock_info(k).resolution*1e9)),
+               "monotonic":time.get_clock_info(k).monotonic}
+            for k in ("perf_counter","process_time","thread_time")}
 
 
 def measure(request):
@@ -162,6 +180,7 @@ def measure(request):
         samples.append(sample)
         del report
     plain_usage=usage()
+    checkpoint("after_plain")
     gc.collect()
     tracemalloc.start()
     try:
@@ -172,6 +191,7 @@ def measure(request):
     same(cold,trace)
     del trace
     trace_usage=usage()
+    checkpoint("after_trace")
     gc.collect()
     profiled,profiled_time,phases=phase_sample(prior,packet)
     same(cold,profiled)
@@ -180,6 +200,7 @@ def measure(request):
     attributed,attributed_time=timed(lab.observe,prior,packet)
     same(cold,attributed)
     del attributed
+    checkpoint("after_all")
     return {"report":cold,"measurement_status":"COMPLETE","cold":cold_time,
             "warm":samples,"warm_cpu_median_ns":statistics.median(s["cpu_ns"] for s in samples),
             "warm_wall_median_ns":statistics.median(s["wall_ns"] for s in samples),
@@ -203,9 +224,10 @@ def main():
         os.nice(nice)
     affinity=sorted(os.sched_getaffinity(0))
     priority=os.nice(0)
+    clock_info=clocks()
     lockdown()
     send(1,{"kind":"ready","sandbox":"linux-x86_64-seccomp-e28-v1",
-            "pid":os.getpid(),"affinity":affinity,"nice":priority})
+            "pid":os.getpid(),"affinity":affinity,"nice":priority,"clocks":clock_info})
     request=receive(0)
     if request.get("mode")=="probe":
         need(set(request)=={"mode","sentinel"},"probe shape")
