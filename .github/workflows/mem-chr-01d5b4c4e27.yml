@@ -1,0 +1,51 @@
+name: MEM-CHR-01D.5B.4C.4E.2.7 independent accounting review
+on:
+  pull_request:
+    branches: [research/mem-chr-01d5b4c4e26-nine-life-closure]
+    paths: ['src/rgd_memory/research/mem_chr_01d5b4c4e27.py','src/rgd_memory/research/mem_chr_01d5b4c4e27_observer.py','src/rgd_memory/research/mem_chr_01d5b4c4e27_audit.py','src/rgd_memory/research/mem_chr_01d5b4c4e27_ledger.py','tests/test_mem_chr_01d5b4c4e27.py','.github/workflows/mem-chr-01d5b4c4e27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-mode: ["normal", "optimized"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Retained and E27 tests
+        run: |
+          if [ "${{ matrix.python-mode }}" = optimized ]; then
+            PYTHONPATH=src python3 -O -m unittest discover -s tests -v
+          else
+            PYTHONPATH=src python3 -m unittest discover -s tests -v
+          fi
+  public-diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Download exact original E26 selected V1 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: OpenRGD/rgd-memory
+        run: gh run download 47662504822 --name mem-chr-01d5b4c4e26-closure-47662504822-1 --dir "$RUNNER_TEMP/e26-original"
+      - name: Fixed 12-row non-accepting diagnostic
+        run: PYTHONPATH=src python3 tools/audit_mem_chr_01d5b4c4e27.py "$RUNNER_TEMP/e26-original" "$RUNNER_TEMP/accounting-review"
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mem-chr-01d5b4c4e27-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/accounting-review/
+          if-no-files-found: warn
+          retention-days: 90
